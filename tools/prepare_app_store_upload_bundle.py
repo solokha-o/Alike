@@ -308,7 +308,7 @@ UK_DESCRIPTION = """\
 - Без облікового запису, без входу, без сервера Alike.
 - Без аналітики, відстеження та рекламних ідентифікаторів.
 - Без реклами в застосунку.
-- Сканування, перегляд і прибирання працюють у режимі польоту — фото лише в iCloud видно як прев’ю.
+- Сканування, перегляд і прибирання працюють у режимі польоту — фото, що є лише в iCloud, показано як попередній перегляд.
 - Нічого не видаляється без вашого явного підтвердження.
 
 СТВОРЕНО ДЛЯ СПРАВЖНІХ МЕДІАТЕК
@@ -428,7 +428,7 @@ LA CONFIDENTIALITÉ EST TOUT L'INTÉRÊT
 - Aucun compte, aucune connexion, aucun serveur Alike.
 - Aucune mesure d'audience, aucun suivi, aucun identifiant publicitaire.
 - Aucune publicité dans l'app.
-- Analyse, tri et nettoyage en mode Avion — les photos restées dans iCloud s'affichent en aperçu.
+- Analyse, tri et nettoyage en mode Avion — les photos stockées uniquement dans iCloud s'affichent en aperçu.
 - Rien n'est supprimé sans votre confirmation explicite.
 
 CONÇU POUR DE VRAIES PHOTOTHÈQUES
@@ -780,7 +780,7 @@ PRIVACY IS DE HELE BEDOELING
 - Geen account, geen inloggen, geen Alike-server.
 - Geen analytics, geen tracking, geen advertentie-id's.
 - Nergens in de app advertenties.
-- Scannen, beoordelen en opruimen werkt in vliegtuigmodus — foto's alleen in iCloud tonen een voorvertoning.
+- Scannen, beoordelen en opruimen werkt in vliegtuigmodus — foto's die alleen in iCloud staan, worden als voorvertoning getoond.
 - Er wordt niets verwijderd zonder je uitdrukkelijke bevestiging.
 
 GEMAAKT VOOR ECHTE BIBLIOTHEKEN
@@ -1376,7 +1376,7 @@ METADATA['uk'].update(
                 '- Без облікового запису, без входу, без сервера Alike.\n'
                 '- Без аналітики, відстеження та рекламних ідентифікаторів.\n'
                 '- Без реклами в застосунку.\n'
-                '- Сканування, перегляд і прибирання працюють у режимі польоту — фото лише в iCloud видно як прев’ю.\n'
+                '- Сканування, перегляд і прибирання працюють у режимі польоту — фото, що є лише в iCloud, показано як попередній перегляд.\n'
                 '- Нічого не видаляється без вашого явного підтвердження.\n'
                 '\n'
                 'СТВОРЕНО ДЛЯ СПРАВЖНІХ ФОТОТЕК\n'
@@ -1689,8 +1689,8 @@ METADATA['nl-NL'].update(
                 '- Geen account, geen inloggen, geen Alike-server.\n'
                 "- Geen analytics, geen tracking, geen advertentie-id's.\n"
                 '- Nergens in de app advertenties.\n'
-                "- Scannen, beoordelen en opruimen werkt in vliegtuigmodus — foto's alleen in "
-                'iCloud tonen een voorvertoning.\n'
+                "- Scannen, beoordelen en opruimen werkt in vliegtuigmodus — foto's die alleen in "
+                'iCloud staan, worden als voorvertoning getoond.\n'
                 '- Er wordt niets verwijderd zonder je uitdrukkelijke bevestiging.\n'
                 '\n'
                 'GEMAAKT VOOR ECHTE BIBLIOTHEKEN\n'
@@ -1849,8 +1849,8 @@ METADATA['fr-FR'].update(
                 '- Aucun compte, aucune connexion, aucun serveur Alike.\n'
                 "- Aucune mesure d'audience, aucun suivi, aucun identifiant publicitaire.\n"
                 "- Aucune publicité dans l'app.\n"
-                "- Analyse, tri et nettoyage en mode Avion — les photos restées dans iCloud s'affichent "
-                'en aperçu.\n'
+                "- Analyse, tri et nettoyage en mode Avion — les photos stockées uniquement dans iCloud "
+                "s'affichent en aperçu.\n"
                 "- Rien n'est supprimé sans votre confirmation explicite.\n"
                 '\n'
                 'CONÇU POUR DE VRAIES PHOTOTHÈQUES\n'
@@ -2087,8 +2087,8 @@ METADATA['fr-CA'].update(
                 '- Aucun compte, aucune connexion, aucun serveur Alike.\n'
                 "- Aucune mesure d'audience, aucun suivi, aucun identifiant publicitaire.\n"
                 "- Aucune publicité dans l'app.\n"
-                "- Analyse, tri et nettoyage en mode Avion — les photos restées dans iCloud s'affichent "
-                'en aperçu.\n'
+                "- Analyse, tri et nettoyage en mode Avion — les photos stockées uniquement dans iCloud "
+                "s'affichent en aperçu.\n"
                 "- Rien n'est supprimé sans votre confirmation explicite.\n"
                 '\n'
                 'CONÇU POUR DE VRAIES PHOTOTHÈQUES\n'

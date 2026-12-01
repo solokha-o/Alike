@@ -19592,13 +19592,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después de un análisis, puedes revisar grupos y limpiar sin conexión a internet. Si Fotos de iCloud guarda tus originales en iCloud, Alike muestra la vista previa guardada en tu iPhone. iOS descarga la foto con calidad completa cuando vuelves a tener conexión."
+            "value" : "Después de un análisis, puedes revisar grupos y limpiar sin conexión a internet. Si Fotos en iCloud guarda tus originales en iCloud, Alike muestra la vista previa guardada en tu iPhone. iOS descarga la foto con calidad completa cuando vuelves a tener conexión."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después de un análisis, puedes revisar grupos y limpiar sin conexión a internet. Si Fotos de iCloud guarda tus originales en iCloud, Alike muestra la vista previa guardada en tu iPhone. iOS descarga la foto con calidad completa cuando vuelves a tener conexión."
+            "value" : "Después de un análisis, puedes revisar grupos y limpiar sin conexión a internet. Si Fotos en iCloud guarda tus originales en iCloud, Alike muestra la vista previa guardada en tu iPhone. iOS descarga la foto con calidad completa cuando vuelves a tener conexión."
           }
         },
         "fr" : {
@@ -19616,7 +19616,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopo una scansione puoi rivedere i gruppi e fare pulizia senza connessione a Internet. Se Foto di iCloud conserva gli originali su iCloud, Alike mostra l’anteprima salvata sul tuo iPhone. iOS scarica la foto in qualità piena quando torni online."
+            "value" : "Dopo una scansione puoi rivedere i gruppi e fare pulizia senza connessione a Internet. Se «Foto di iCloud» conserva gli originali su iCloud, Alike mostra l’anteprima salvata sul tuo iPhone. iOS scarica la foto in qualità piena quando torni online."
           }
         },
         "nl" : {
@@ -19652,7 +19652,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Після сканування ви можете переглядати групи й прибирати фото без інтернету. Якщо Фото iCloud зберігає оригінали в iCloud, Alike показує прев’ю, яке є на iPhone. Фото в повній якості iOS завантажить, коли ви знову будете онлайн."
+            "value" : "Після сканування ви можете переглядати групи й прибирати фото без інтернету. Якщо Фото iCloud зберігає оригінали в iCloud, Alike показує попередній перегляд, збережений на iPhone. Фото в повній якості iOS завантажить, коли ви знову будете онлайн."
           }
         },
         "zh-Hant" : {
