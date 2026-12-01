@@ -5,74 +5,19 @@ import Photos
 import UIKit
 
 extension PHAsset {
-    /// Load the asset as a UIImage
+    /// Load the asset as a UIImage.
+    ///
+    /// Without a network connection, an iCloud-only photo returns its
+    /// on-device preview. See ``loadImageProgressively(targetSize:onPreview:)``.
     @MainActor
     public func loadImage(targetSize: CGSize = CGSize(width: 300, height: 300)) async throws -> UIImage? {
-        guard PhotoImageRequestSizePolicy.isValid(targetSize) else {
-            throw PhotoImageRequestError.invalidTargetSize
-        }
-
-        let cacheKey = PhotoImageCacheKey(
-            assetIdentifier: localIdentifier,
-            modificationDate: modificationDate,
-            targetSize: targetSize
-        )
-        if let cachedImage = PhotoImageCache.shared.image(for: cacheKey) {
-            return cachedImage
-        }
-
-        let options = PHImageRequestOptions()
-        options.deliveryMode = .highQualityFormat
-        options.isNetworkAccessAllowed = true
-        options.isSynchronous = false
-
-        let manager = PHImageManager.default()
-        let request = PhotoKitRequestCoordinator<UIImage?>(manager: manager)
-
-        let image = try await withTaskCancellationHandler {
-            try Task.checkCancellation()
-
-            return try await withCheckedThrowingContinuation { continuation in
-                guard request.install(continuation) else { return }
-                request.startTimeout()
-
-                let requestID = manager.requestImage(
-                    for: self,
-                    targetSize: targetSize,
-                    // Always bounded: `isValid` above rejects the maximum-size sentinel, which is
-                    // the only size PhotoKit would want `.default` for.
-                    contentMode: .aspectFit,
-                    options: options
-                ) { image, info in
-                    if photoInfoFlag(PHImageCancelledKey, in: info) {
-                        request.finish(with: .failure(CancellationError()))
-                    } else if let error = info?[PHImageErrorKey] as? Error {
-                        request.finish(with: .failure(error))
-                    } else if photoInfoFlag(PHImageResultIsDegradedKey, in: info) {
-                        return
-                    } else if let image {
-                        request.finish(with: .success(image))
-                    } else {
-                        request.finish(with: .failure(PhotoImageRequestError.imageUnavailable))
-                    }
-                }
-
-                request.register(requestID)
-            }
-        } onCancel: {
-            request.cancel()
-        }
-
-        if let image {
-            PhotoImageCache.shared.insert(image, for: cacheKey)
-        }
-        return image
+        try await loadImageProgressively(targetSize: targetSize).image
     }
 }
 #endif
 
 final class PhotoKitRequestCoordinator<Value: Sendable & ExpressibleByNilLiteral>: @unchecked Sendable {
-    private let manager: PHImageManager
+    private let cancelRequest: @Sendable (PHImageRequestID) -> Void
     private let lock = NSLock()
     private var continuation: CheckedContinuation<Value, Error>?
     private var requestID: PHImageRequestID?
@@ -80,8 +25,12 @@ final class PhotoKitRequestCoordinator<Value: Sendable & ExpressibleByNilLiteral
     private var isCancelled = false
     private var isFinished = false
 
-    init(manager: PHImageManager) {
-        self.manager = manager
+    init(cancel: @escaping @Sendable (PHImageRequestID) -> Void) {
+        cancelRequest = cancel
+    }
+
+    convenience init(manager: PHImageManager) {
+        self.init(cancel: { manager.cancelImageRequest($0) })
     }
 
     func install(_ continuation: CheckedContinuation<Value, Error>) -> Bool {
@@ -103,16 +52,16 @@ final class PhotoKitRequestCoordinator<Value: Sendable & ExpressibleByNilLiteral
         lock.unlock()
 
         if shouldCancel {
-            manager.cancelImageRequest(requestID)
+            cancelRequest(requestID)
         }
     }
 
     /// PhotoKit's completion handler can fail to fire (stalled iCloud fetch, a
     /// suspended app, etc.). Without a timeout that leaves the caller's
     /// `PhotoImageLoadState` stuck at `.loading` forever with no retry path.
-    func startTimeout() {
+    func startTimeout(after duration: Duration = .seconds(15)) {
         let timeoutTask = Task.detached { [weak self] in
-            try? await Task.sleep(for: .seconds(15))
+            try? await Task.sleep(for: duration)
             guard !Task.isCancelled else { return }
             self?.timeout()
         }
@@ -137,7 +86,7 @@ final class PhotoKitRequestCoordinator<Value: Sendable & ExpressibleByNilLiteral
         lock.unlock()
 
         if let requestID {
-            manager.cancelImageRequest(requestID)
+            cancelRequest(requestID)
         }
         timeoutTask?.cancel()
         continuation?.resume(throwing: CancellationError())
@@ -179,14 +128,10 @@ final class PhotoKitRequestCoordinator<Value: Sendable & ExpressibleByNilLiteral
         lock.unlock()
 
         if let requestID {
-            manager.cancelImageRequest(requestID)
+            cancelRequest(requestID)
         }
         continuation?.resume(returning: nil)
     }
-}
-
-private func photoInfoFlag(_ key: String, in info: [AnyHashable: Any]?) -> Bool {
-    (info?[key] as? NSNumber)?.boolValue ?? false
 }
 
 public enum PhotoImageRequestError: Error, Equatable, LocalizedError, Sendable {
@@ -244,7 +189,7 @@ extension PHAsset {
                     for: self,
                     options: options
                 ) { data, _, _, info in
-                    if photoInfoFlag(PHImageCancelledKey, in: info) {
+                    if photoImageInfoFlag(PHImageCancelledKey, in: info) {
                         request.finish(with: .failure(CancellationError()))
                     } else if let error = info?[PHImageErrorKey] as? Error {
                         request.finish(with: .failure(error))

@@ -130,7 +130,11 @@ private struct PhotoInfoPreview: View {
         .frame(maxWidth: .infinity)
         .task(id: asset.localIdentifier) {
             defer { isLoading = false }
-            image = try? await asset.loadImage(targetSize: CGSize(width: 800, height: 600))
+            image = try? await asset.loadImageProgressively(
+                targetSize: CGSize(width: 800, height: 600)
+            ) { preview in
+                image = preview
+            }.image
         }
     }
 }
