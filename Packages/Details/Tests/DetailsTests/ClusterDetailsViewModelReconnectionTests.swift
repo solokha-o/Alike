@@ -68,7 +68,7 @@ struct ClusterDetailsViewModelReconnectionTests: ClusterDetailsViewModelFixture 
         #expect(await analyzer.callCount == 1)
     }
 
-    @Test("A reconnection during the first ranking runs the ranking once more")
+    @Test("A reconnection during the first ranking runs the ranking once more", .timeLimit(.minutes(1)))
     func reconnectionDuringFirstRankingIsKept() async {
         let analyzer = SequencedPhotoQualityAnalyzer(
             answers: [
@@ -105,6 +105,24 @@ struct ClusterDetailsViewModelReconnectionTests: ClusterDetailsViewModelFixture 
 
         #expect(await analyzer.callCount == 1)
         #expect(viewModel.bestShotAssetID == "favorite")
+    }
+
+    @Test("Continue free counts as a user action, so its selection stays")
+    func continueFreeBlocksReconnectionRanking() async {
+        let analyzer = SequencedPhotoQualityAnalyzer(answers: [
+            [("favorite", nil), ("sharp", nil)],
+            [("favorite", 12), ("sharp", 60)],
+        ])
+        let viewModel = makeViewModel(analyzer: analyzer)
+        await viewModel.load()
+        viewModel.selectedAssetIDs = ["sharp"]
+
+        await viewModel.continueWithSingleFreeSelection()
+        await viewModel.refineAfterReconnection()
+
+        #expect(await analyzer.callCount == 1)
+        #expect(viewModel.selectedAssetIDs == ["sharp"])
+        #expect(viewModel.isDeleteConfirmationPresented)
     }
 
     @Test("Photos that can never be measured do not trigger a new ranking")

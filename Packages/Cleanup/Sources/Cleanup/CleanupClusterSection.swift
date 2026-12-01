@@ -72,6 +72,9 @@ private struct CleanupClusterCard: View {
     @State private var image: UIImage?
     @State private var imageLoadState = PhotoImageLoadState()
     @State private var imageLoadAttempt = 0
+    /// The asset `image` shows. The card keeps its identity when the group's
+    /// Best Shot changes, so a kept image must belong to the asset loading now.
+    @State private var imageAssetID: String?
 #endif
 
     var body: some View {
@@ -175,9 +178,13 @@ private struct CleanupClusterCard: View {
         guard let asset = previewAsset else { return }
 
         // A reload after reconnection keeps the preview on screen until the
-        // original replaces it; any other load starts from the placeholder.
-        if !imageLoadState.isPreviewOnly, imageLoadState.phase != .loading {
+        // original replaces it; any other load, or another asset, starts from
+        // the placeholder.
+        if imageAssetID != asset.localIdentifier
+            || (!imageLoadState.isPreviewOnly && imageLoadState.phase != .loading)
+        {
             image = nil
+            imageAssetID = asset.localIdentifier
         }
         let generation = imageLoadState.begin()
         do {

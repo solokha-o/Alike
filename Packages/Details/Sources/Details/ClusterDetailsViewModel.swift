@@ -465,6 +465,9 @@ final class ClusterDetailsViewModel {
             .first(where: selectedAssetIDs.contains)
         else { return }
 
+        // It changes the selection and opens the delete confirmation: a
+        // ranking that lands afterwards must not change either.
+        interactionGeneration &+= 1
         selectionFeedbackTrigger &+= 1
         withAnimation(.appInteractive) {
             selectedAssetIDs = [retainedID]
