@@ -24,6 +24,8 @@ public enum DetailsL10n {
     }
 
     public enum ClusterDetails {
+        /// Some photos are in iCloud. Without internet you see previews; full quality loads when you're back online.
+        public static var iCloudPreviewOnlyNotice: String { DetailsL10n.string("details.clusterDetails.iCloudPreviewOnlyNotice") }
         /// Choose a Best Shot before selecting photos for cleanup
         public static var chooseBestShotBeforeSelecting: String { DetailsL10n.string("details.clusterDetails.chooseBestShotBeforeSelecting") }
         /// Move %1$lld Selected Photos to Recently Deleted? (plural)

@@ -26,6 +26,8 @@ public struct ClusterDetailsView: View {
     private let onCleanupCompleted: ((CleanupCompletionRecord) -> Void)?
     private let subscriptionStore: SubscriptionStore?
 
+    /// Set from the photo tiles: some show only an on-device preview.
+    @State private var hasPreviewOnlyPhotos = false
     @State private var viewModel: ClusterDetailsViewModel
     @PhotoGridColumnPreference private var selectedGridColumnCount
     @State private var selectedAsset: SelectedAsset?
@@ -48,6 +50,7 @@ public struct ClusterDetailsView: View {
         ScrollView {
             if viewModel.hasLoadedReviewState {
                 loadedContent
+                    .onPreferenceChange(PreviewOnlyPhotoPreferenceKey.self) { hasPreviewOnlyPhotos = $0 }
                     .transition(.opacity)
             } else {
                 ProgressView()
@@ -239,6 +242,12 @@ public struct ClusterDetailsView: View {
                     // A single card above the grid: on iPad it keeps the readable
                     // column, so its status and artwork stay next to the text.
                     .dsReadableContentWidth()
+                }
+
+                if hasPreviewOnlyPhotos {
+                    ICloudPreviewOnlyNotice()
+                        .dsReadableContentWidth()
+                        .transition(.opacity)
                 }
 
                 if viewModel.requiresPremiumForCurrentSelection {

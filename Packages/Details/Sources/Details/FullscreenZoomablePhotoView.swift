@@ -209,8 +209,7 @@ struct FullscreenZoomablePhotoView: View {
     }
 }
 
-/// Retry affordance for the black fullscreen pager, styled for a dark background regardless of
-/// the system color scheme.
+/// Shown over a preview when the original is in iCloud and was not downloaded.
 struct FullscreenPreviewOnlyNotice: View {
     let retry: () -> Void
 
@@ -237,6 +236,8 @@ struct FullscreenPreviewOnlyNotice: View {
     }
 }
 
+/// Retry affordance for the black fullscreen pager, styled for a dark background regardless of
+/// the system color scheme.
 struct FullscreenPhotoLoadFailureView: View {
     let retry: () -> Void
 

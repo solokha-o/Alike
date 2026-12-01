@@ -19,6 +19,10 @@ enum AnalysisImageProvider {
         /// would make sharpness a measurement of PhotoKit's cache, not of the
         /// photo.
         case precise
+        /// Best Shot scoring's first try: the same request with network access
+        /// off. PhotoKit downloads only when no local resource is large enough,
+        /// so a result here is the image `precise` would return.
+        case preciseLocal
 
         var requestOptions: PHImageRequestOptions {
             let options = PHImageRequestOptions()
@@ -32,6 +36,10 @@ enum AnalysisImageProvider {
                 options.deliveryMode = .highQualityFormat
                 options.resizeMode = .exact
                 options.isNetworkAccessAllowed = true
+            case .preciseLocal:
+                options.deliveryMode = .highQualityFormat
+                options.resizeMode = .exact
+                options.isNetworkAccessAllowed = false
             }
             return options
         }
@@ -42,9 +50,37 @@ enum AnalysisImageProvider {
         try await requestImage(asset: asset, targetSize: targetSize, fidelity: .fastPass)
     }
 
-    /// Best Shot scoring's image request.
+    /// Best Shot scoring's image request: the photo on the device first, and
+    /// an iCloud download only with a network path. Offline, a photo kept
+    /// only in iCloud returns `nil` at once instead of after the timeout; the
+    /// scorer records that as a failure, which is not cached, and the ranking
+    /// falls back to metadata.
     static func requestPreciseImage(asset: PHAsset, targetSize: CGSize) async throws -> CGImage? {
-        try await requestImage(asset: asset, targetSize: targetSize, fidelity: .precise)
+        try await requestPreciseImage(
+            asset: asset,
+            targetSize: targetSize,
+            isOffline: { NetworkPathStatus.shared.isOffline },
+            request: requestImage
+        )
+    }
+
+    static func requestPreciseImage(
+        asset: PHAsset,
+        targetSize: CGSize,
+        isOffline: () -> Bool,
+        request: (PHAsset, CGSize, Fidelity) async throws -> CGImage?
+    ) async throws -> CGImage? {
+        do {
+            if let local = try await request(asset, targetSize, .preciseLocal) {
+                return local
+            }
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            // Not on the device; the download below may still work.
+        }
+        guard !isOffline() else { return nil }
+        return try await request(asset, targetSize, .precise)
     }
 
     /// One PhotoKit thumbnail request path, shared by blur detection and quality

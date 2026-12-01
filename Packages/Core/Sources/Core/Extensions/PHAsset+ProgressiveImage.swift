@@ -111,6 +111,9 @@ struct ProgressivePhotoImageLoader {
     let cache: PhotoImageCache
     var localTimeout: Duration = Defaults.localTimeout
     var networkTimeout: Duration = Defaults.networkTimeout
+    /// Without a network path the download cannot succeed: skip it, so the
+    /// preview-only state shows at once instead of after the timeout.
+    var isOffline: @Sendable () -> Bool = { NetworkPathStatus.shared.isOffline }
 
     func load(
         targetSize: CGSize,
@@ -129,6 +132,11 @@ struct ProgressivePhotoImageLoader {
         let preview = local?.image
         if let preview {
             onPreview(preview)
+        }
+
+        if isOffline() {
+            guard let preview else { throw PhotoImageRequestError.imageUnavailable }
+            return .previewOnly(preview)
         }
 
         do {
