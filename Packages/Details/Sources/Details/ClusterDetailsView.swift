@@ -50,6 +50,7 @@ public struct ClusterDetailsView: View {
             if viewModel.hasLoadedReviewState {
                 loadedContent
                     .latchingPreviewOnlyPhotos($hasPreviewOnlyPhotos)
+                    .task { await refreshOnReconnection() }
                     .transition(.opacity)
             } else {
                 ProgressView()
@@ -363,6 +364,19 @@ extension ClusterDetailsView {
             return
         }
         onReviewStateChanged?()
+    }
+}
+
+extension ClusterDetailsView {
+    /// Back online: the tiles reload their originals on their own; here the
+    /// notice clears (a tile that is still preview-only sets it again) and the
+    /// ranking measures the photos it could not download.
+    @MainActor
+    private func refreshOnReconnection() async {
+        for await _ in NetworkPathStatus.shared.reconnections() {
+            hasPreviewOnlyPhotos = false
+            await viewModel.refineAfterReconnection()
+        }
     }
 }
 

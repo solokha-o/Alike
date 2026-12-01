@@ -146,6 +146,12 @@ struct SelectablePhotoThumbnail: View {
         .contentShape(.interaction, thumbnailShape)
         .contentShape(.contextMenuPreview, thumbnailShape)
         .preference(key: PreviewOnlyPhotoPreferenceKey.self, value: imageLoadState.isPreviewOnly)
+        // Back online: load the original for a tile that has only its preview.
+        .task {
+            for await _ in NetworkPathStatus.shared.reconnections() where imageLoadState.isPreviewOnly {
+                imageLoadAttempt += 1
+            }
+        }
         .photoTileSwipeActions(swipeActions, perform: onSwipeAction)
         .contextMenu {
             enhancementMenuItems

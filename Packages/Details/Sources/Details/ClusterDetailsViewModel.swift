@@ -59,6 +59,10 @@ final class ClusterDetailsViewModel {
     /// Bumped by every user action on this screen, so a slow ranking that
     /// arrives afterwards knows not to overwrite what the user just did.
     var interactionGeneration = 0
+    /// What the ranking started from, so it can run again when the network
+    /// returns: the persisted review and the interaction count at load.
+    var persistedStateAtLoad: ClusterReviewState?
+    var interactionGenerationAtLoad = 0
     var alikeReactionResolver = AlikeReactionResolver()
     let cleanupSelectionID = UUID()
     var reviewCompletionGeneration = 0
@@ -289,6 +293,8 @@ final class ClusterDetailsViewModel {
             await refreshEnhancementAvailability()
             isRankingQualityPending = true
             hasLoadedReviewState = true
+            persistedStateAtLoad = persistedState
+            interactionGenerationAtLoad = interactionGeneration
 
             await refineWithQualityScores(
                 assetSnapshots: preparedSnapshots,

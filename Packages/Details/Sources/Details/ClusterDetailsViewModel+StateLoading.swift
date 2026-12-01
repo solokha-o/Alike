@@ -42,6 +42,29 @@ extension ClusterDetailsViewModel {
 }
 
 extension ClusterDetailsViewModel {
+    /// Whether the last ranking had photos it could not measure, for example
+    /// iCloud-only photos while the device was offline.
+    var hasUnmeasuredPhotos: Bool {
+        assetSnapshots.contains { qualityScores[$0.localIdentifier]?.signals.isUsable != true }
+    }
+
+    /// Runs the measured ranking again after the network returns, so photos
+    /// that could not be downloaded offline count now. It runs only while the
+    /// user has not acted on this screen: their choice outranks a new ranking.
+    func refineAfterReconnection() async {
+        guard hasLoadedReviewState, !isRankingQualityPending else { return }
+        guard interactionGeneration == interactionGenerationAtLoad else { return }
+        guard hasUnmeasuredPhotos else { return }
+
+        isRankingQualityPending = true
+        await refineWithQualityScores(
+            assetSnapshots: assetSnapshots,
+            savedState: persistedStateAtLoad
+        )
+    }
+}
+
+extension ClusterDetailsViewModel {
     /// Counts one recommendation per cluster — the repository dedupes revisits —
     /// and only when the ranking recommended something the user had not already
     /// chosen for themselves.

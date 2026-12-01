@@ -115,6 +115,12 @@ struct FullscreenZoomablePhotoView: View {
             .task(id: imageLoadTaskID(for: targetSize)) {
                 await loadImage(targetSize: targetSize)
             }
+            // Back online: load the original over the preview.
+            .task {
+                for await _ in NetworkPathStatus.shared.reconnections() where imageLoadState.isPreviewOnly {
+                    imageLoadAttempt += 1
+                }
+            }
             // On iPad a rotation or a Split View resize shrinks the viewport
             // under a zoomed photo; only a drag clamps, so clamp here too.
             .onChange(of: proxy.size) { _, newSize in

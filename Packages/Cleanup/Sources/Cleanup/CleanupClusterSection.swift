@@ -142,6 +142,12 @@ private struct CleanupClusterCard: View {
         .task(id: imageLoadTaskID) {
             await loadThumbnail()
         }
+        // Back online: load the original over the preview.
+        .task {
+            for await _ in NetworkPathStatus.shared.reconnections() where imageLoadState.isPreviewOnly {
+                imageLoadAttempt += 1
+            }
+        }
 #else
         PhotoThumbnailAspectRatioLayout(aspectRatio: 1) {
             placeholder
