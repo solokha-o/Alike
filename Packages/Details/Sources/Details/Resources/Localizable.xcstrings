@@ -4583,109 +4583,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بعض الصور موجودة في iCloud. دون اتصال بالإنترنت ترى معاينات، وتُحمَّل الجودة الكاملة عند عودتك إلى الاتصال."
+            "value" : "بعض الصور موجودة في iCloud. دون اتصال بالإنترنت ترى معاينات. للحصول على الجودة الكاملة، افتح هذه المجموعة مجددًا عند الاتصال."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einige Fotos liegen in iCloud. Ohne Internet siehst du Vorschauen; die volle Qualität lädt, sobald du wieder online bist."
+            "value" : "Einige Fotos liegen in iCloud. Ohne Internet siehst du Vorschauen. Für volle Qualität öffne diese Gruppe erneut, wenn du online bist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some photos are in iCloud. Without internet you see previews; full quality loads when you’re back online."
+            "value" : "Some photos are in iCloud. Without internet you see previews. For full quality, open this group again when you’re online."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some photos are in iCloud. Without internet you see previews; full quality loads when you’re back online."
+            "value" : "Some photos are in iCloud. Without internet you see previews. For full quality, open this group again when you’re online."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some photos are in iCloud. Without internet you see previews; full quality loads when you’re back online."
+            "value" : "Some photos are in iCloud. Without internet you see previews. For full quality, open this group again when you’re online."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some photos are in iCloud. Without internet you see previews; full quality loads when you’re back online."
+            "value" : "Some photos are in iCloud. Without internet you see previews. For full quality, open this group again when you’re online."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algunas fotos están en iCloud. Sin internet ves vistas previas; la calidad completa se carga cuando vuelves a tener conexión."
+            "value" : "Algunas fotos están en iCloud. Sin internet ves vistas previas. Para verlas con calidad completa, vuelve a abrir este grupo cuando tengas conexión."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algunas fotos están en iCloud. Sin internet ves vistas previas; la calidad completa se carga cuando vuelves a tener conexión."
+            "value" : "Algunas fotos están en iCloud. Sin internet ves vistas previas. Para verlas con calidad completa, vuelve a abrir este grupo cuando tengas conexión."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certaines photos sont dans iCloud. Sans Internet, vous voyez des aperçus ; la pleine qualité se charge dès que vous êtes de nouveau en ligne."
+            "value" : "Certaines photos sont dans iCloud. Sans Internet, vous voyez des aperçus. Pour la pleine qualité, rouvrez ce groupe une fois en ligne."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certaines photos sont dans iCloud. Sans Internet, vous voyez des aperçus ; la pleine qualité se charge dès que vous êtes de nouveau en ligne."
+            "value" : "Certaines photos sont dans iCloud. Sans Internet, vous voyez des aperçus. Pour la pleine qualité, rouvrez ce groupe une fois en ligne."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alcune foto sono su iCloud. Senza Internet vedi le anteprime; la qualità piena si carica quando torni online."
+            "value" : "Alcune foto sono su iCloud. Senza Internet vedi le anteprime. Per la qualità piena, riapri questo gruppo quando sei online."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sommige foto's staan in iCloud. Zonder internet zie je voorvertoningen; de volle kwaliteit laadt zodra je weer online bent."
+            "value" : "Sommige foto's staan in iCloud. Zonder internet zie je voorvertoningen. Open deze groep opnieuw als je online bent voor de volle kwaliteit."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niektóre zdjęcia są w iCloud. Bez internetu widzisz podglądy; pełna jakość wczyta się, gdy znów będziesz online."
+            "value" : "Niektóre zdjęcia są w iCloud. Bez internetu widzisz podglądy. Aby zobaczyć pełną jakość, otwórz tę grupę ponownie, gdy będziesz online."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algumas fotos estão no iCloud. Sem internet, você vê prévias; a qualidade total carrega quando você voltar a ficar online."
+            "value" : "Algumas fotos estão no iCloud. Sem internet, você vê prévias. Para ver a qualidade total, abra este grupo de novo quando estiver online."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algumas fotografias estão em iCloud. Sem internet, vês pré-visualizações; a qualidade total carrega quando voltares a estar online."
+            "value" : "Algumas fotografias estão em iCloud. Sem internet, vês pré-visualizações. Para veres a qualidade total, abre este grupo de novo quando estiveres online."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bazı fotoğraflar iCloud’da. İnternet olmadan önizlemeleri görürsün; tam kalite tekrar çevrimiçi olduğunda yüklenir."
+            "value" : "Bazı fotoğraflar iCloud’da. İnternet olmadan önizlemeleri görürsün. Tam kalite için çevrimiçi olduğunda bu grubu yeniden aç."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Деякі фото зберігаються в iCloud. Без інтернету видно попередній перегляд; повна якість з’явиться, коли ви знову будете онлайн."
+            "value" : "Деякі фото зберігаються в iCloud. Без інтернету видно попередній перегляд. Щоб побачити повну якість, відкрийте цю групу знову, коли будете онлайн."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "部分照片存放在 iCloud 中。沒有網路時會顯示預覽；重新連線後會載入完整畫質。"
+            "value" : "部分照片存放在 iCloud 中。沒有網路時會顯示預覽。如需完整畫質，請在連線後重新打開這個群組。"
           }
         }
       }

@@ -48,7 +48,10 @@ extension PHAsset {
         guard PhotoImageRequestSizePolicy.isValid(targetSize) else {
             throw PhotoImageRequestError.invalidTargetSize
         }
-        let loader = ProgressivePhotoImageLoader(
+        // Read before the first request, so the path monitor has started by
+        // the time the loader asks whether it is offline.
+        let networkPath = NetworkPathStatus.shared
+        var loader = ProgressivePhotoImageLoader(
             requester: PhotoKitAssetImageRequester(asset: self, manager: .default()),
             cacheKey: PhotoImageCacheKey(
                 assetIdentifier: localIdentifier,
@@ -57,6 +60,7 @@ extension PHAsset {
             ),
             cache: .shared
         )
+        loader.isOffline = { networkPath.isOffline }
         return try await loader.load(targetSize: targetSize, onPreview: onPreview)
     }
 }

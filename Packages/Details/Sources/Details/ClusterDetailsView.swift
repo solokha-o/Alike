@@ -26,7 +26,6 @@ public struct ClusterDetailsView: View {
     private let onCleanupCompleted: ((CleanupCompletionRecord) -> Void)?
     private let subscriptionStore: SubscriptionStore?
 
-    /// Set from the photo tiles: some show only an on-device preview.
     @State private var hasPreviewOnlyPhotos = false
     @State private var viewModel: ClusterDetailsViewModel
     @PhotoGridColumnPreference private var selectedGridColumnCount
@@ -50,7 +49,7 @@ public struct ClusterDetailsView: View {
         ScrollView {
             if viewModel.hasLoadedReviewState {
                 loadedContent
-                    .onPreferenceChange(PreviewOnlyPhotoPreferenceKey.self) { hasPreviewOnlyPhotos = $0 }
+                    .latchingPreviewOnlyPhotos($hasPreviewOnlyPhotos)
                     .transition(.opacity)
             } else {
                 ProgressView()

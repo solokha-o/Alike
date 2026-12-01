@@ -56,10 +56,13 @@ enum AnalysisImageProvider {
     /// scorer records that as a failure, which is not cached, and the ranking
     /// falls back to metadata.
     static func requestPreciseImage(asset: PHAsset, targetSize: CGSize) async throws -> CGImage? {
-        try await requestPreciseImage(
+        // Read before the first request, so the path monitor has started by
+        // the time the answer matters.
+        let networkPath = NetworkPathStatus.shared
+        return try await requestPreciseImage(
             asset: asset,
             targetSize: targetSize,
-            isOffline: { NetworkPathStatus.shared.isOffline },
+            isOffline: { networkPath.isOffline },
             request: requestImage
         )
     }
@@ -71,7 +74,9 @@ enum AnalysisImageProvider {
         request: (PHAsset, CGSize, Fidelity) async throws -> CGImage?
     ) async throws -> CGImage? {
         do {
-            if let local = try await request(asset, targetSize, .preciseLocal) {
+            if let local = try await request(asset, targetSize, .preciseLocal),
+               isFullSize(local, for: asset, targetSize: targetSize)
+            {
                 return local
             }
         } catch is CancellationError {
@@ -81,6 +86,19 @@ enum AnalysisImageProvider {
         }
         guard !isOffline() else { return nil }
         return try await request(asset, targetSize, .precise)
+    }
+
+    /// A score is cached as fresh, so a local image smaller than the online
+    /// request would give must not be scored: it would measure PhotoKit's
+    /// local derivative, not the photo.
+    static func isFullSize(_ image: CGImage, for asset: PHAsset, targetSize: CGSize) -> Bool {
+        let requested = min(
+            max(targetSize.width, targetSize.height),
+            CGFloat(max(asset.pixelWidth, asset.pixelHeight))
+        )
+        let delivered = CGFloat(max(image.width, image.height))
+        // `.exact` resizing can round the long side by a few pixels.
+        return delivered >= requested * 0.95
     }
 
     /// One PhotoKit thumbnail request path, shared by blur detection and quality
@@ -112,6 +130,16 @@ enum AnalysisImageProvider {
 
                     if (info?[PHImageCancelledKey] as? Bool) == true {
                         requestState.finish(.failure(CancellationError()))
+                        return
+                    }
+
+                    // Without network access, an image flagged as in iCloud or
+                    // degraded is not the one a download would give.
+                    if fidelity == .preciseLocal,
+                       (info?[PHImageResultIsInCloudKey] as? Bool) == true
+                       || (info?[PHImageResultIsDegradedKey] as? Bool) == true
+                    {
+                        requestState.finish(.success(nil))
                         return
                     }
 
