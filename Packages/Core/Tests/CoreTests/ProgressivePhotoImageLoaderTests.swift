@@ -53,17 +53,38 @@ struct ProgressivePhotoImageLoaderTests {
     @Test("A full-quality image on the device skips the network request")
     func localFullQualitySkipsNetwork() async throws {
         let requester = FakePhotoImageRequester(
-            local: [.degraded(preview), .final(full)],
+            local: [.final(full)],
             network: [.error(networkError)]
         )
+        var previews = 0
 
         let outcome = try await makeLoader(requester, cache: PhotoImageCache())
-            .load(targetSize: Self.size) { _ in }
+            .load(targetSize: Self.size) { _ in previews += 1 }
 
         #expect(outcome.kind == .final)
         #expect(outcome.image === full)
+        #expect(previews == 0)
         #expect(requester.networkRequestCount == 0)
         #expect(requester.localOptions?.isNetworkAccessAllowed == false)
+    }
+
+    @Test("The preview shows on the first callback, not after a later one")
+    func previewDoesNotWaitForLastLocalCallback() async throws {
+        // The local request never sends its last callback. With a long timeout,
+        // the test only ends quickly if the first image ends step 1.
+        let requester = FakePhotoImageRequester(
+            local: [.degraded(preview)],
+            network: [.final(full)]
+        )
+        var loader = makeLoader(requester, cache: PhotoImageCache())
+        loader.localTimeout = .seconds(30)
+        var previews: [UIImage] = []
+
+        let outcome = try await loader.load(targetSize: Self.size) { previews.append($0) }
+
+        #expect(previews.count == 1 && previews.first === preview)
+        #expect(outcome.image === full)
+        #expect(requester.cancelledRequestCount == 1)
     }
 
     @Test("Without a preview, a failed download is still an error")
@@ -79,21 +100,79 @@ struct ProgressivePhotoImageLoaderTests {
         }
     }
 
-    @Test("Stalled requests time out to the preview instead of waiting forever")
-    func stalledRequestsTimeOut() async throws {
+    @Test("A stalled download times out to the preview")
+    func stalledDownloadTimesOutToPreview() async throws {
         let requester = FakePhotoImageRequester(
             local: [.degraded(preview)],
             network: []
         )
         var loader = makeLoader(requester, cache: PhotoImageCache())
-        loader.localTimeout = .milliseconds(50)
         loader.networkTimeout = .milliseconds(50)
 
         let outcome = try await loader.load(targetSize: Self.size) { _ in }
 
         #expect(outcome.kind == .previewOnly)
         #expect(outcome.image === preview)
+        // Step 1 is cancelled when it ends on the preview; step 2 on its timeout.
         #expect(requester.cancelledRequestCount == 2)
+    }
+
+    @Test("Stalled requests with no preview time out to an error")
+    func stalledRequestsWithoutPreviewFail() async {
+        let requester = FakePhotoImageRequester(local: [], network: [])
+        var loader = makeLoader(requester, cache: PhotoImageCache())
+        loader.localTimeout = .milliseconds(50)
+        loader.networkTimeout = .milliseconds(50)
+
+        await #expect(throws: PhotoImageRequestError.imageUnavailable) {
+            _ = try await loader.load(targetSize: Self.size) { _ in }
+        }
+        #expect(requester.cancelledRequestCount == 2)
+    }
+
+    @Test("Cancelling during the local request throws and shows no preview")
+    func cancelDuringLocalRequest() async {
+        let requester = FakePhotoImageRequester(local: [], network: [])
+        var loader = makeLoader(requester, cache: PhotoImageCache())
+        loader.localTimeout = .seconds(30)
+        var previews = 0
+
+        let task = Task { @MainActor in
+            try await loader.load(targetSize: Self.size) { _ in previews += 1 }
+        }
+        await requester.waitForRequests(1)
+        task.cancel()
+
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(previews == 0)
+        #expect(requester.cancelledRequestCount == 1)
+        #expect(requester.networkRequestCount == 0)
+    }
+
+    @Test("Cancelling during the download throws instead of ending preview-only")
+    func cancelDuringDownload() async {
+        let requester = FakePhotoImageRequester(local: [.degraded(preview)], network: [])
+        var loader = makeLoader(requester, cache: PhotoImageCache())
+        loader.networkTimeout = .seconds(30)
+
+        let task = Task { @MainActor in
+            try await loader.load(targetSize: Self.size) { _ in }
+        }
+        await requester.waitForRequests(2)
+        task.cancel()
+
+        await #expect(throws: CancellationError.self) { try await task.value }
+    }
+
+    @Test("A cancelled PhotoKit callback ends the load as cancelled")
+    func photoKitCancellationCallback() async {
+        let requester = FakePhotoImageRequester(local: [.cancelled], network: [.final(full)])
+
+        await #expect(throws: CancellationError.self) {
+            _ = try await makeLoader(requester, cache: PhotoImageCache())
+                .load(targetSize: Self.size) { _ in }
+        }
+        #expect(requester.networkRequestCount == 0)
     }
 
     @Test("A cached image returns without any request")
@@ -150,6 +229,7 @@ private final class FakePhotoImageRequester: PhotoImageRequesting, @unchecked Se
         case degraded(UIImage)
         case final(UIImage)
         case inCloud
+        case cancelled
         case error(Error)
     }
 
@@ -196,12 +276,26 @@ private final class FakePhotoImageRequester: PhotoImageRequesting, @unchecked Se
                     resultHandler(image, [PHImageResultIsDegradedKey: NSNumber(value: false)])
                 case .inCloud:
                     resultHandler(nil, [PHImageResultIsInCloudKey: NSNumber(value: true)])
+                case .cancelled:
+                    resultHandler(nil, [PHImageCancelledKey: NSNumber(value: true)])
                 case .error(let error):
                     resultHandler(nil, [PHImageErrorKey: error])
                 }
             }
         }
         return requestID
+    }
+
+    private var requestCount: Int {
+        lock.withLock { localRequestCount + networkRequestCount }
+    }
+
+    /// Waits until the loader has made `count` requests in all.
+    func waitForRequests(_ count: Int) async {
+        while true {
+            if requestCount >= count { return }
+            await Task.yield()
+        }
     }
 
     func cancelImageRequest(_: PHImageRequestID) {

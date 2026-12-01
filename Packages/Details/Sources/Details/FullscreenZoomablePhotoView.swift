@@ -97,6 +97,9 @@ struct FullscreenZoomablePhotoView: View {
                             including: scale > 1 ? .all : .subviews
                         )
                         .accessibilityLabel(Text(DetailsL10n.Common.photoPreview))
+                        .overlay(alignment: .bottom) {
+                            previewStatusOverlay
+                        }
                 } else if imageLoadState.phase == .failed {
                     FullscreenPhotoLoadFailureView {
                         imageLoadAttempt += 1
@@ -129,6 +132,22 @@ struct FullscreenZoomablePhotoView: View {
         \(asset.localIdentifier)#\(asset.modificationDate?.timeIntervalSinceReferenceDate ?? 0)\
         #\(Int(targetSize.width))x\(Int(targetSize.height))#\(imageLoadAttempt)
         """
+    }
+
+    /// A preview can be on screen before the original: say so, so nobody
+    /// judges sharpness on it. Offline, the retry loads the original later.
+    @ViewBuilder
+    private var previewStatusOverlay: some View {
+        if imageLoadState.isPreviewOnly {
+            FullscreenPreviewOnlyNotice {
+                imageLoadAttempt += 1
+            }
+        } else if imageLoadState.phase == .loading {
+            ProgressView()
+                .tint(.white)
+                .padding(Spacing.medium)
+                .accessibilityLabel(Text(DetailsL10n.Common.loadingPhotoPreview))
+        }
     }
 
     @MainActor
@@ -192,6 +211,32 @@ struct FullscreenZoomablePhotoView: View {
 
 /// Retry affordance for the black fullscreen pager, styled for a dark background regardless of
 /// the system color scheme.
+struct FullscreenPreviewOnlyNotice: View {
+    let retry: () -> Void
+
+    var body: some View {
+        HStack(spacing: Spacing.small) {
+            Label(DetailsL10n.FullscreenZoomablePhoto.previewOnlyOriginalInICloud, systemImage: "icloud.slash")
+                .font(.footnote)
+
+            Button(action: retry) {
+                Label(DetailsL10n.FullscreenZoomablePhoto.retry, systemImage: "arrow.clockwise")
+                    .labelStyle(.iconOnly)
+            }
+            .buttonStyle(.bordered)
+            .tint(.white)
+            .accessibilityLabel(Text(DetailsL10n.FullscreenZoomablePhoto.retry))
+            .accessibilityHint(Text(DetailsL10n.FullscreenZoomablePhoto.tryLoadingThePhotoAgain))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, Spacing.medium)
+        .padding(.vertical, Spacing.small)
+        .background(.black.opacity(0.6), in: Capsule())
+        .padding(Spacing.medium)
+        .accessibilityElement(children: .contain)
+    }
+}
+
 struct FullscreenPhotoLoadFailureView: View {
     let retry: () -> Void
 

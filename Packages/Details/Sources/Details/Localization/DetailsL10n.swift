@@ -263,6 +263,8 @@ public enum DetailsL10n {
     }
 
     public enum FullscreenZoomablePhoto {
+        /// Preview only. The original is in iCloud.
+        public static var previewOnlyOriginalInICloud: String { DetailsL10n.string("details.fullscreenZoomablePhoto.previewOnlyOriginalInICloud") }
         /// Retry
         public static var retry: String { DetailsL10n.string("details.fullscreenZoomablePhoto.retry") }
         /// Try loading the photo again

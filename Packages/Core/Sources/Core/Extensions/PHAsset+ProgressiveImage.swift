@@ -32,10 +32,11 @@ extension PHAsset {
     /// Loads the image in two steps, so a photo stored only in iCloud still
     /// shows something without a network connection.
     ///
-    /// 1. The on-device image, with network access off. If it is already at
-    ///    full quality, the load ends here.
-    /// 2. Otherwise `onPreview` gets the on-device preview at once, and PhotoKit
-    ///    downloads the original. If that fails, the result is `.previewOnly`.
+    /// 1. The first on-device image, with network access off. If it is already
+    ///    at full quality, the load ends here.
+    /// 2. Otherwise `onPreview` gets that preview at once, and PhotoKit loads
+    ///    the original (from iCloud if needed). If that fails, the result is
+    ///    `.previewOnly`.
     ///
     /// Alike itself makes no network request: only PhotoKit downloads from
     /// iCloud Photos. Only a `.final` image enters `PhotoImageCache`.
@@ -149,8 +150,9 @@ struct ProgressivePhotoImageLoader {
         return .previewOnly(preview)
     }
 
-    /// Step 1: the best image already on the device. `.opportunistic` gives
-    /// the local preview first, then the full-quality image if it is local too.
+    /// Step 1: the first image already on the device. `.opportunistic` calls
+    /// back with a low-quality preview first when it has one; this step ends on
+    /// that first image, so the preview never waits for a later callback.
     private func requestLocalImage(targetSize: CGSize) async throws -> LocalPhotoImage? {
         let options = PHImageRequestOptions()
         options.deliveryMode = .opportunistic
@@ -221,14 +223,13 @@ struct LocalPhotoImage: Sendable {
     let isDegraded: Bool
 }
 
-/// The on-device request. Unlike `PhotoKitRequestCoordinator`, a timeout or a
-/// failed last callback still returns the preview it already has.
+/// The on-device request. It ends on the first callback with an image, on
+/// the last callback, or on the timeout, and then cancels the PhotoKit request.
 final class LocalPhotoImageRequest: Sendable {
     private struct State {
         var continuation: CheckedContinuation<LocalPhotoImage?, Error>?
         var requestID: PHImageRequestID?
         var timeoutTask: Task<Void, Never>?
-        var preview: UIImage?
         var isCancelled = false
         var isFinished = false
     }
@@ -266,7 +267,7 @@ final class LocalPhotoImageRequest: Sendable {
         let timeoutTask = Task.detached { [weak self] in
             try? await Task.sleep(for: duration)
             guard !Task.isCancelled else { return }
-            self?.finishWithPreview(cancelRequest: true)
+            self?.finish(with: .success(nil))
         }
         let shouldCancel = state.withLock { state in
             guard !state.isFinished else { return true }
@@ -279,66 +280,43 @@ final class LocalPhotoImageRequest: Sendable {
     func receive(image: UIImage?, info: [AnyHashable: Any]?) {
         if photoImageInfoFlag(PHImageCancelledKey, in: info) {
             finish(with: .failure(CancellationError()))
-            return
-        }
-        if photoImageInfoFlag(PHImageResultIsDegradedKey, in: info) {
-            if let image {
-                state.withLock { $0.preview = image }
-            }
-            return
-        }
-        if let image, info?[PHImageErrorKey] == nil {
-            finish(with: .success(LocalPhotoImage(image: image, isDegraded: false)))
-        } else {
-            // The last callback has no local full-quality image: the original
-            // is in iCloud. Keep the preview, if there was one.
-            finishWithPreview(cancelRequest: false)
+        } else if let image, info?[PHImageErrorKey] == nil {
+            let isDegraded = photoImageInfoFlag(PHImageResultIsDegradedKey, in: info)
+            finish(with: .success(LocalPhotoImage(image: image, isDegraded: isDegraded)))
+        } else if !photoImageInfoFlag(PHImageResultIsDegradedKey, in: info) {
+            // The last callback has no image on the device: the original is in iCloud.
+            finish(with: .success(nil))
         }
     }
 
     func cancel() {
-        let cancellation = state.withLock { state in
-            state.isCancelled = true
-            let requestID = state.requestID
-            guard !state.isFinished else {
-                return (requestID, CheckedContinuation<LocalPhotoImage?, Error>?.none, Task<Void, Never>?.none)
-            }
-            state.isFinished = true
-            defer {
-                state.continuation = nil
-                state.timeoutTask = nil
-            }
-            return (requestID, state.continuation, state.timeoutTask)
-        }
-        if let requestID = cancellation.0 {
-            requester.cancelImageRequest(requestID)
-        }
-        cancellation.2?.cancel()
-        cancellation.1?.resume(throwing: CancellationError())
+        finish(with: .failure(CancellationError()), markCancelled: true)
     }
 
-    private func finishWithPreview(cancelRequest: Bool) {
-        let (preview, requestID) = state.withLock { state in
-            (state.preview, cancelRequest ? state.requestID : nil)
-        }
-        finish(with: .success(preview.map { LocalPhotoImage(image: $0, isDegraded: true) }))
-        if let requestID {
-            requester.cancelImageRequest(requestID)
-        }
-    }
-
-    private func finish(with result: Result<LocalPhotoImage?, Error>) {
-        let completion = state.withLock { state -> (CheckedContinuation<LocalPhotoImage?, Error>?, Task<Void, Never>?)? in
+    /// Claims the result under the lock, cancels the PhotoKit request and the
+    /// timeout, and only then resumes the caller: when the caller runs, this
+    /// request no longer holds PhotoKit work.
+    private func finish(with result: Result<LocalPhotoImage?, Error>, markCancelled: Bool = false) {
+        let completion = state.withLock { state -> (
+            CheckedContinuation<LocalPhotoImage?, Error>?,
+            Task<Void, Never>?,
+            PHImageRequestID?
+        )? in
+            if markCancelled { state.isCancelled = true }
             guard !state.isFinished else { return nil }
             state.isFinished = true
             defer {
                 state.continuation = nil
                 state.timeoutTask = nil
             }
-            return (state.continuation, state.timeoutTask)
+            return (state.continuation, state.timeoutTask, state.requestID)
         }
-        completion?.1?.cancel()
-        completion?.0?.resume(with: result)
+        guard let completion else { return }
+        completion.1?.cancel()
+        if let requestID = completion.2 {
+            requester.cancelImageRequest(requestID)
+        }
+        completion.0?.resume(with: result)
     }
 }
 #endif

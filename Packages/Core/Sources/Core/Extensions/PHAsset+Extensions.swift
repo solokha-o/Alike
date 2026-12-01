@@ -5,13 +5,19 @@ import Photos
 import UIKit
 
 extension PHAsset {
-    /// Load the asset as a UIImage.
+    /// Load the asset as a UIImage at the requested quality.
     ///
-    /// Without a network connection, an iCloud-only photo returns its
-    /// on-device preview. See ``loadImageProgressively(targetSize:onPreview:)``.
+    /// Returns `nil` when only a low-quality preview is available, for example
+    /// an iCloud photo without a network connection. Callers that can show a
+    /// preview use ``loadImageProgressively(targetSize:onPreview:)``.
     @MainActor
     public func loadImage(targetSize: CGSize = CGSize(width: 300, height: 300)) async throws -> UIImage? {
-        try await loadImageProgressively(targetSize: targetSize).image
+        switch try await loadImageProgressively(targetSize: targetSize) {
+        case .final(let image):
+            image
+        case .previewOnly:
+            nil
+        }
     }
 }
 #endif

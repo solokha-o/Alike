@@ -129,13 +129,27 @@ private struct PhotoInfoPreview: View {
         .frame(height: 180)
         .frame(maxWidth: .infinity)
         .task(id: asset.localIdentifier) {
-            defer { isLoading = false }
-            image = try? await asset.loadImageProgressively(
-                targetSize: CGSize(width: 800, height: 600)
-            ) { preview in
-                image = preview
-            }.image
+            await loadPreview()
         }
+    }
+
+    /// A cancelled load (the asset changed) must not touch the newer load's
+    /// image or spinner, so every write checks cancellation first.
+    @MainActor
+    private func loadPreview() async {
+        image = nil
+        isLoading = true
+        let outcome = try? await asset.loadImageProgressively(
+            targetSize: CGSize(width: 800, height: 600)
+        ) { preview in
+            guard !Task.isCancelled else { return }
+            image = preview
+        }
+        guard !Task.isCancelled else { return }
+        if let outcome {
+            image = outcome.image
+        }
+        isLoading = false
     }
 }
 
