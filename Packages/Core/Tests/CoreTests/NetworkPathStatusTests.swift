@@ -31,7 +31,7 @@ struct NetworkPathStatusTests {
         #expect(status.receive(.satisfied))
     }
 
-    @Test("Each subscriber receives the reconnection")
+    @Test("Each subscriber receives the reconnection", .timeLimit(.minutes(1)))
     func subscribersReceiveReconnection() async {
         let status = NetworkPathStatus(startsMonitor: false)
         status.receive(.unsatisfied)
@@ -42,5 +42,21 @@ struct NetworkPathStatusTests {
 
         #expect(await first.next() != nil)
         #expect(await second.next() != nil)
+    }
+
+    @Test("A cancelled subscriber's stream ends", .timeLimit(.minutes(1)))
+    func cancelledSubscriberEnds() async {
+        let status = NetworkPathStatus(startsMonitor: false)
+        status.receive(.unsatisfied)
+        let stream = status.reconnections()
+
+        let listener = Task {
+            var count = 0
+            for await _ in stream { count += 1 }
+            return count
+        }
+        listener.cancel()
+
+        #expect(await listener.value == 0)
     }
 }

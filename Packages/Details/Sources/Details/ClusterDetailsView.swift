@@ -26,7 +26,7 @@ public struct ClusterDetailsView: View {
     private let onCleanupCompleted: ((CleanupCompletionRecord) -> Void)?
     private let subscriptionStore: SubscriptionStore?
 
-    @State private var hasPreviewOnlyPhotos = false
+    @State private var previewOnlyNotice = PreviewOnlyNoticeState()
     @State private var viewModel: ClusterDetailsViewModel
     @PhotoGridColumnPreference private var selectedGridColumnCount
     @State private var selectedAsset: SelectedAsset?
@@ -49,7 +49,7 @@ public struct ClusterDetailsView: View {
         ScrollView {
             if viewModel.hasLoadedReviewState {
                 loadedContent
-                    .latchingPreviewOnlyPhotos($hasPreviewOnlyPhotos)
+                    .tracksPreviewOnlyPhotos($previewOnlyNotice)
                     .task { await refreshOnReconnection() }
                     .transition(.opacity)
             } else {
@@ -244,7 +244,7 @@ public struct ClusterDetailsView: View {
                     .dsReadableContentWidth()
                 }
 
-                if hasPreviewOnlyPhotos {
+                if previewOnlyNotice.isShown {
                     ICloudPreviewOnlyNotice()
                         .dsReadableContentWidth()
                         .transition(.opacity)
@@ -369,12 +369,12 @@ extension ClusterDetailsView {
 
 extension ClusterDetailsView {
     /// Back online: the tiles reload their originals on their own; here the
-    /// notice clears (a tile that is still preview-only sets it again) and the
-    /// ranking measures the photos it could not download.
+    /// notice is released and the ranking measures the photos it could not
+    /// download.
     @MainActor
     private func refreshOnReconnection() async {
         for await _ in NetworkPathStatus.shared.reconnections() {
-            hasPreviewOnlyPhotos = false
+            previewOnlyNotice.reconnected()
             await viewModel.refineAfterReconnection()
         }
     }

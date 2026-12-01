@@ -34,13 +34,38 @@ struct ICloudPreviewOnlyNotice: View {
     }
 }
 
+/// Whether the notice shows. It latches on, so it does not appear and
+/// disappear as lazy grid cells come and go while scrolling. A reconnection
+/// releases it: at once if no tile reports a preview, or at the next change
+/// to "no preview" once the tiles reload.
+struct PreviewOnlyNoticeState: Equatable {
+    private(set) var isShown = false
+    private var lastReported = false
+    private var clearsOnNextFalse = false
+
+    mutating func report(_ isPreviewOnly: Bool) {
+        lastReported = isPreviewOnly
+        if isPreviewOnly {
+            isShown = true
+        } else if clearsOnNextFalse {
+            isShown = false
+            clearsOnNextFalse = false
+        }
+    }
+
+    mutating func reconnected() {
+        if lastReported {
+            clearsOnNextFalse = true
+        } else {
+            isShown = false
+        }
+    }
+}
+
 extension View {
-    /// Sets `flag` once any photo tile below shows only its on-device preview.
-    /// Latched for the screen: lazy cells come and go while scrolling, and the
-    /// notice must not appear and disappear with them.
-    func latchingPreviewOnlyPhotos(_ flag: Binding<Bool>) -> some View {
+    func tracksPreviewOnlyPhotos(_ state: Binding<PreviewOnlyNoticeState>) -> some View {
         onPreferenceChange(PreviewOnlyPhotoPreferenceKey.self) { isPreviewOnly in
-            if isPreviewOnly { flag.wrappedValue = true }
+            state.wrappedValue.report(isPreviewOnly)
         }
     }
 }

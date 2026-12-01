@@ -42,25 +42,44 @@ extension ClusterDetailsViewModel {
 }
 
 extension ClusterDetailsViewModel {
-    /// Whether the last ranking had photos it could not measure, for example
-    /// iCloud-only photos while the device was offline.
+    /// Whether the last ranking had photos it could not read, for example
+    /// iCloud-only photos while the device was offline. Photos that can never
+    /// be measured (too small, render failure) do not count: a new network
+    /// path changes nothing for them.
     var hasUnmeasuredPhotos: Bool {
-        assetSnapshots.contains { qualityScores[$0.localIdentifier]?.signals.isUsable != true }
+        assetSnapshots.contains { snapshot in
+            guard let score = qualityScores[snapshot.localIdentifier] else { return true }
+            return score.signals.analysisFailure == .assetUnavailable
+        }
     }
 
     /// Runs the measured ranking again after the network returns, so photos
     /// that could not be downloaded offline count now. It runs only while the
     /// user has not acted on this screen: their choice outranks a new ranking.
+    /// A reconnection during a running ranking is kept and runs after it.
     func refineAfterReconnection() async {
-        guard hasLoadedReviewState, !isRankingQualityPending else { return }
-        guard interactionGeneration == interactionGenerationAtLoad else { return }
-        guard hasUnmeasuredPhotos else { return }
+        guard hasLoadedReviewState else { return }
+        guard !isRankingQualityPending else {
+            needsRankingAfterReconnection = true
+            return
+        }
+        repeat {
+            needsRankingAfterReconnection = false
+            guard !isDeleteConfirmationPresented, !isDeleting,
+                  interactionGeneration == interactionGenerationAtLoad,
+                  hasUnmeasuredPhotos
+            else { return }
 
-        isRankingQualityPending = true
-        await refineWithQualityScores(
-            assetSnapshots: assetSnapshots,
-            savedState: persistedStateAtLoad
-        )
+            isRankingQualityPending = true
+            await refineWithQualityScores(
+                assetSnapshots: assetSnapshots,
+                savedState: persistedStateAtLoad
+            )
+            if Task.isCancelled {
+                isRankingQualityPending = false
+                return
+            }
+        } while needsRankingAfterReconnection
     }
 }
 

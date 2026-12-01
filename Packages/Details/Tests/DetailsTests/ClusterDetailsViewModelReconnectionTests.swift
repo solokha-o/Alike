@@ -68,6 +68,58 @@ struct ClusterDetailsViewModelReconnectionTests: ClusterDetailsViewModelFixture 
         #expect(await analyzer.callCount == 1)
     }
 
+    @Test("A reconnection during the first ranking runs the ranking once more")
+    func reconnectionDuringFirstRankingIsKept() async {
+        let analyzer = SequencedPhotoQualityAnalyzer(
+            answers: [
+                [("favorite", nil), ("sharp", nil)],
+                [("favorite", 12), ("sharp", 60)],
+            ],
+            holdsFirstCall: true
+        )
+        let viewModel = makeViewModel(analyzer: analyzer)
+
+        let loading = Task { await viewModel.load() }
+        await analyzer.waitForFirstCall()
+        await viewModel.refineAfterReconnection()
+        #expect(viewModel.needsRankingAfterReconnection)
+        await analyzer.releaseFirstCall()
+        await loading.value
+
+        #expect(await analyzer.callCount == 2)
+        #expect(viewModel.bestShotAssetID == "sharp")
+        #expect(!viewModel.isRankingQualityPending)
+    }
+
+    @Test("An open delete confirmation is not changed by a reconnection")
+    func reconnectionSkipsWhileDeleteConfirmationIsOpen() async {
+        let analyzer = SequencedPhotoQualityAnalyzer(answers: [
+            [("favorite", nil), ("sharp", nil)],
+            [("favorite", 12), ("sharp", 60)],
+        ])
+        let viewModel = makeViewModel(analyzer: analyzer)
+        await viewModel.load()
+
+        viewModel.isDeleteConfirmationPresented = true
+        await viewModel.refineAfterReconnection()
+
+        #expect(await analyzer.callCount == 1)
+        #expect(viewModel.bestShotAssetID == "favorite")
+    }
+
+    @Test("Photos that can never be measured do not trigger a new ranking")
+    func permanentFailuresDoNotCount() async {
+        let analyzer = SequencedPhotoQualityAnalyzer(answers: [
+            [("favorite", 12), ("sharp", -1)],
+        ])
+        let viewModel = makeViewModel(analyzer: analyzer)
+        await viewModel.load()
+
+        #expect(!viewModel.hasUnmeasuredPhotos)
+        await viewModel.refineAfterReconnection()
+        #expect(await analyzer.callCount == 1)
+    }
+
     private func makeViewModel(analyzer: SequencedPhotoQualityAnalyzer) -> ClusterDetailsViewModel {
         ClusterDetailsViewModel(
             cluster: PhotoCluster(id: clusterID, assets: []),
@@ -83,18 +135,43 @@ struct ClusterDetailsViewModelReconnectionTests: ClusterDetailsViewModelFixture 
 }
 
 /// Answers each scoring call with the next scripted set. A `nil` sharpness is
-/// a photo that could not be read, as an iCloud-only photo offline.
+/// a photo that could not be read, as an iCloud-only photo offline; a negative
+/// one is a photo too small to analyze. With `holdsFirstCall`, the first call
+/// waits until the test releases it.
 actor SequencedPhotoQualityAnalyzer: PhotoQualityAnalyzing {
     private let answers: [[(String, Double?)]]
+    private let holdsFirstCall: Bool
     private(set) var callCount = 0
+    private var firstCallRelease: CheckedContinuation<Void, Never>?
+    private var firstCallWaiters: [CheckedContinuation<Void, Never>] = []
+    private var isFirstCallReleased = false
 
-    init(answers: [[(String, Double?)]]) {
+    init(answers: [[(String, Double?)]], holdsFirstCall: Bool = false) {
         self.answers = answers
+        self.holdsFirstCall = holdsFirstCall
+    }
+
+    func waitForFirstCall() async {
+        guard callCount == 0 else { return }
+        await withCheckedContinuation { firstCallWaiters.append($0) }
+    }
+
+    func releaseFirstCall() {
+        isFirstCallReleased = true
+        firstCallRelease?.resume()
+        firstCallRelease = nil
     }
 
     func scores(for _: [PHAsset]) async throws -> [PhotoQualityScore] {
         let answer = answers[min(callCount, answers.count - 1)]
         callCount += 1
+        if callCount == 1, holdsFirstCall {
+            firstCallWaiters.forEach { $0.resume() }
+            firstCallWaiters.removeAll()
+            if !isFirstCallReleased {
+                await withCheckedContinuation { firstCallRelease = $0 }
+            }
+        }
         let config = PhotoQualityScoringConfig.current
         return answer.map { identifier, sharpness in
             PhotoQualityScore(
@@ -102,16 +179,20 @@ actor SequencedPhotoQualityAnalyzer: PhotoQualityAnalyzing {
                 sourceModificationDate: nil,
                 scoringModelVersion: config.scoringModelVersion,
                 thumbnailConfigVersion: config.thumbnailConfigVersion,
-                signals: sharpness.map {
-                    PhotoQualitySignals(
-                        globalSharpness: $0,
-                        subjectLumaStdDev: 0.25,
-                        noiseEstimate: 0.1,
-                        pixelArea: 1_000
-                    )
-                } ?? .failed(.assetUnavailable, pixelArea: 1_000),
+                signals: Self.signals(sharpness),
                 isAlikeEnhanced: false
             )
         }
+    }
+
+    private static func signals(_ sharpness: Double?) -> PhotoQualitySignals {
+        guard let sharpness else { return .failed(.assetUnavailable, pixelArea: 1_000) }
+        guard sharpness >= 0 else { return .failed(.tooSmallToAnalyze, pixelArea: 1_000) }
+        return PhotoQualitySignals(
+            globalSharpness: sharpness,
+            subjectLumaStdDev: 0.25,
+            noiseEstimate: 0.1,
+            pixelArea: 1_000
+        )
     }
 }

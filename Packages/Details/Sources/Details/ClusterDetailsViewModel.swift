@@ -63,6 +63,8 @@ final class ClusterDetailsViewModel {
     /// returns: the persisted review and the interaction count at load.
     var persistedStateAtLoad: ClusterReviewState?
     var interactionGenerationAtLoad = 0
+    /// A reconnection arrived while a ranking was running; run once more after it.
+    var needsRankingAfterReconnection = false
     var alikeReactionResolver = AlikeReactionResolver()
     let cleanupSelectionID = UUID()
     var reviewCompletionGeneration = 0
@@ -300,6 +302,9 @@ final class ClusterDetailsViewModel {
                 assetSnapshots: preparedSnapshots,
                 savedState: persistedState
             )
+            if needsRankingAfterReconnection, !Task.isCancelled {
+                await refineAfterReconnection()
+            }
         } catch is CancellationError {
             return
         } catch {
@@ -491,6 +496,9 @@ final class ClusterDetailsViewModel {
             context: .cleanupSelection(count: selectedCount)
         )
         guard decision.isAllowed else { return decision }
+        // The photos in the alert are the ones the user confirms: a ranking
+        // that lands while it is open must not change them.
+        interactionGeneration &+= 1
         isDeleteConfirmationPresented = true
         return .allowed
     }
