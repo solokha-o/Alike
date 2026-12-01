@@ -251,7 +251,7 @@ PRIVACY IS THE WHOLE POINT
 - No account, no sign-in, no Alike server.
 - No analytics, no tracking, no advertising identifiers.
 - No ads anywhere in the app.
-- Scanning and cleanup need no connection at all — Alike works in Airplane Mode.
+- Scan, review and clean up in Airplane Mode — photos kept only in iCloud show a preview.
 - Nothing is deleted without your explicit confirmation.
 
 BUILT FOR REAL LIBRARIES
@@ -308,7 +308,7 @@ UK_DESCRIPTION = """\
 - Без облікового запису, без входу, без сервера Alike.
 - Без аналітики, відстеження та рекламних ідентифікаторів.
 - Без реклами в застосунку.
-- Сканування та прибирання не потребують інтернету — Alike працює в режимі польоту.
+- Сканування, перегляд і прибирання працюють у режимі польоту — фото лише в iCloud видно як прев’ю.
 - Нічого не видаляється без вашого явного підтвердження.
 
 СТВОРЕНО ДЛЯ СПРАВЖНІХ МЕДІАТЕК
@@ -371,7 +371,7 @@ DATENSCHUTZ IST DER GANZE PUNKT
 - Kein Konto, keine Anmeldung, kein Alike-Server.
 - Keine Nutzungsanalyse, kein Tracking, keine Werbe-IDs.
 - Keine Werbung, nirgendwo in der App.
-- Scannen und Aufräumen brauchen überhaupt keine Verbindung — Alike arbeitet im Flugmodus.
+- Scannen, Prüfen und Aufräumen klappen im Flugmodus — Fotos nur in iCloud erscheinen als Vorschau.
 - Nichts wird ohne deine ausdrückliche Bestätigung gelöscht.
 
 FÜR ECHTE MEDIATHEKEN GEBAUT
@@ -428,7 +428,7 @@ LA CONFIDENTIALITÉ EST TOUT L'INTÉRÊT
 - Aucun compte, aucune connexion, aucun serveur Alike.
 - Aucune mesure d'audience, aucun suivi, aucun identifiant publicitaire.
 - Aucune publicité dans l'app.
-- L'analyse et le nettoyage ne demandent aucune connexion — Alike fonctionne en mode Avion.
+- Analyse, tri et nettoyage en mode Avion — les photos restées dans iCloud s'affichent en aperçu.
 - Rien n'est supprimé sans votre confirmation explicite.
 
 CONÇU POUR DE VRAIES PHOTOTHÈQUES
@@ -485,7 +485,7 @@ LA PRIVACIDAD ES TODO EL SENTIDO
 - Sin cuenta, sin inicio de sesión, sin servidor de Alike.
 - Sin analíticas, sin seguimiento, sin identificadores publicitarios.
 - Sin anuncios en ninguna parte de la app.
-- Analizar y limpiar no necesitan conexión: Alike funciona en modo avión.
+- Analizar, revisar y limpiar en modo avión; las fotos que solo están en iCloud se ven en vista previa.
 - No se elimina nada sin tu confirmación explícita.
 
 HECHO PARA FOTOTECAS REALES
@@ -542,7 +542,7 @@ LA PRIVACIDAD ES TODO EL SENTIDO
 - Sin cuenta, sin inicio de sesión, sin servidor de Alike.
 - Sin analíticas, sin rastreo, sin identificadores publicitarios.
 - Sin anuncios en ninguna parte de la app.
-- Analizar y limpiar no necesitan conexión: Alike funciona en modo avión.
+- Analizar, revisar y limpiar en modo avión; las fotos que solo están en iCloud se ven en vista previa.
 - No se elimina nada sin tu confirmación explícita.
 
 HECHO PARA FOTOTECAS REALES
@@ -599,7 +599,7 @@ PRIVACIDADE É O PONTO PRINCIPAL
 - Sem conta, sem login, sem servidor do Alike.
 - Sem analytics, sem rastreamento, sem identificadores de publicidade.
 - Sem anúncios em nenhuma parte do app.
-- Analisar e limpar não precisam de conexão alguma — o Alike funciona em modo avião.
+- Analisar, revisar e limpar em modo avião — fotos só no iCloud aparecem como prévia.
 - Nada é apagado sem a sua confirmação explícita.
 
 FEITO PARA FOTOTECAS DE VERDADE
@@ -661,7 +661,7 @@ A PRIVACIDADE É O ESSENCIAL
 - Sem conta, sem início de sessão, sem servidor do Alike.
 - Sem analytics, sem rastreamento, sem identificadores de publicidade.
 - Sem anúncios em parte alguma da app.
-- Analisar e limpar não precisam de qualquer ligação — o Alike funciona em modo de voo.
+- Analisar, rever e limpar em modo de voo — fotos só no iCloud surgem como pré-visualização.
 - Nada é eliminado sem a sua confirmação explícita.
 
 FEITO PARA FOTOTECAS A SÉRIO
@@ -723,7 +723,7 @@ LA PRIVACY È TUTTO IL PUNTO
 - Nessun account, nessun accesso, nessun server Alike.
 - Nessuna analisi statistica, nessun tracciamento, nessun identificativo pubblicitario.
 - Nessuna pubblicità in nessuna parte dell'app.
-- La scansione e la pulizia non richiedono alcuna connessione: Alike funziona in modalità aereo.
+- Scansione, revisione e pulizia in modalità aereo: le foto solo su iCloud appaiono in anteprima.
 - Niente viene eliminato senza la tua conferma esplicita.
 
 PENSATA PER LIBRERIE VERE
@@ -780,7 +780,7 @@ PRIVACY IS DE HELE BEDOELING
 - Geen account, geen inloggen, geen Alike-server.
 - Geen analytics, geen tracking, geen advertentie-id's.
 - Nergens in de app advertenties.
-- Scannen en opruimen hebben helemaal geen verbinding nodig — Alike werkt in vliegtuigmodus.
+- Scannen, beoordelen en opruimen werkt in vliegtuigmodus — foto's alleen in iCloud tonen een voorvertoning.
 - Er wordt niets verwijderd zonder je uitdrukkelijke bevestiging.
 
 GEMAAKT VOOR ECHTE BIBLIOTHEKEN
@@ -836,7 +836,7 @@ PRYWATNOŚĆ PRZEDE WSZYSTKIM
 - Bez konta, bez logowania, bez serwera Alike.
 - Bez analityki, bez śledzenia, bez identyfikatorów reklamowych.
 - Bez reklam w jakiejkolwiek części aplikacji.
-- Skanowanie i porządki nie potrzebują żadnego połączenia — Alike działa w trybie samolotowym.
+- Skanowanie, przegląd i porządki działają w trybie samolotowym — zdjęcia tylko w iCloud widać jako podgląd.
 - Nic nie zostaje usunięte bez Twojego wyraźnego potwierdzenia.
 
 ZROBIONE DLA PRAWDZIWYCH BIBLIOTEK
@@ -893,7 +893,7 @@ MESELENİN TAMAMI GİZLİLİK
 - Hesap yok, oturum açma yok, Alike sunucusu yok.
 - Analitik yok, izleme yok, reklam tanımlayıcısı yok.
 - Uygulamanın hiçbir yerinde reklam yok.
-- Tarama ve temizlik hiçbir bağlantı gerektirmez — Alike uçak modunda da çalışır.
+- Tarama, inceleme ve temizlik uçak modunda çalışır — yalnızca iCloud’daki fotoğraflar önizleme olarak görünür.
 - Açık onayın olmadan hiçbir şey silinmez.
 
 GERÇEK KİTAPLIKLAR İÇİN
@@ -950,7 +950,7 @@ ZH_HANT_DESCRIPTION = """\
 - 沒有帳戶、不需登入，也沒有 Alike 伺服器。
 - 沒有分析追蹤，沒有行為追蹤，沒有廣告識別碼。
 - App 裡任何地方都沒有廣告。
-- 掃描與清理完全不需要連線——Alike 在飛航模式下照樣運作。
+- 掃描、檢視與清理都能在飛航模式下進行——僅存於 iCloud 的照片會顯示預覽。
 - 未經你明確確認，不會刪除任何東西。
 
 為真實的照片圖庫而設計
@@ -1008,7 +1008,7 @@ AR_DESCRIPTION = """\
 - لا حساب، ولا تسجيل دخول، ولا خادم خاص بـ Alike.
 - لا تحليلات، ولا تتبّع، ولا معرّفات إعلانية.
 - لا إعلانات في أي مكان داخل التطبيق.
-- لا يحتاج الفحص والتنظيف إلى اتصال إطلاقًا — يعمل Alike في وضع الطيران.
+- يعمل الفحص والمراجعة والتنظيف في وضع الطيران — وتظهر الصور المخزنة في iCloud فقط كمعاينة.
 - لا يُحذف أي شيء دون تأكيدك الصريح.
 
 مصمَّم لمكتبات حقيقية
@@ -1309,7 +1309,7 @@ METADATA['zh-Hant'].update(
                 '- 沒有帳戶、不需登入，也沒有 Alike 伺服器。\n'
                 '- 沒有分析追蹤，沒有行為追蹤，沒有廣告識別碼。\n'
                 '- App 裡任何地方都沒有廣告。\n'
-                '- 掃描與清理完全不需要連線——Alike 在飛航模式下照樣運作。\n'
+                '- 掃描、檢視與清理都能在飛航模式下進行——僅存於 iCloud 的照片會顯示預覽。\n'
                 '- 未經你明確確認，不會刪除任何東西。\n'
                 '\n'
                 '為真實的照片圖庫而設計\n'
@@ -1376,7 +1376,7 @@ METADATA['uk'].update(
                 '- Без облікового запису, без входу, без сервера Alike.\n'
                 '- Без аналітики, відстеження та рекламних ідентифікаторів.\n'
                 '- Без реклами в застосунку.\n'
-                '- Сканування та прибирання не потребують інтернету — Alike працює в режимі польоту.\n'
+                '- Сканування, перегляд і прибирання працюють у режимі польоту — фото лише в iCloud видно як прев’ю.\n'
                 '- Нічого не видаляється без вашого явного підтвердження.\n'
                 '\n'
                 'СТВОРЕНО ДЛЯ СПРАВЖНІХ ФОТОТЕК\n'
@@ -1454,7 +1454,7 @@ METADATA['pt-BR'].update(
                 '- Sem conta, sem login, sem servidor do Alike.\n'
                 '- Sem analytics, sem rastreamento, sem identificadores de publicidade.\n'
                 '- Sem anúncios em nenhuma parte do app.\n'
-                '- Analisar e limpar não precisam de conexão alguma — o Alike funciona em modo avião.\n'
+                '- Analisar, revisar e limpar em modo avião — fotos só no iCloud aparecem como prévia.\n'
                 '- Nada é apagado sem a sua confirmação explícita.\n'
                 '\n'
                 'FEITO PARA FOTOTECAS DE VERDADE\n'
@@ -1533,7 +1533,7 @@ METADATA['es-MX'].update(
                 '- Sin cuenta, sin inicio de sesión, sin servidor de Alike.\n'
                 '- Sin analíticas, sin rastreo, sin identificadores publicitarios.\n'
                 '- Sin anuncios en ninguna parte de la app.\n'
-                '- Analizar y limpiar no necesitan conexión: Alike funciona en modo avión.\n'
+                '- Analizar, revisar y limpiar en modo avión; las fotos que solo están en iCloud se ven en vista previa.\n'
                 '- No se elimina nada sin tu confirmación explícita.\n'
                 '\n'
                 'HECHO PARA FOTOTECAS REALES\n'
@@ -1611,7 +1611,7 @@ METADATA['es-ES'].update(
                 '- Sin cuenta, sin inicio de sesión, sin servidor de Alike.\n'
                 '- Sin analíticas, sin seguimiento, sin identificadores publicitarios.\n'
                 '- Sin anuncios en ninguna parte de la app.\n'
-                '- Analizar y limpiar no necesitan conexión: Alike funciona en modo avión.\n'
+                '- Analizar, revisar y limpiar en modo avión; las fotos que solo están en iCloud se ven en vista previa.\n'
                 '- No se elimina nada sin tu confirmación explícita.\n'
                 '\n'
                 'HECHO PARA FOTOTECAS REALES\n'
@@ -1689,8 +1689,8 @@ METADATA['nl-NL'].update(
                 '- Geen account, geen inloggen, geen Alike-server.\n'
                 "- Geen analytics, geen tracking, geen advertentie-id's.\n"
                 '- Nergens in de app advertenties.\n'
-                '- Scannen en opruimen hebben helemaal geen verbinding nodig — Alike werkt in '
-                'vliegtuigmodus.\n'
+                "- Scannen, beoordelen en opruimen werkt in vliegtuigmodus — foto's alleen in "
+                'iCloud tonen een voorvertoning.\n'
                 '- Er wordt niets verwijderd zonder je uitdrukkelijke bevestiging.\n'
                 '\n'
                 'GEMAAKT VOOR ECHTE BIBLIOTHEKEN\n'
@@ -1769,8 +1769,8 @@ METADATA['it'].update(
                 '- Nessun account, nessun accesso, nessun server Alike.\n'
                 '- Nessuna analisi statistica, nessun tracciamento, nessun identificativo pubblicitario.\n'
                 "- Nessuna pubblicità in nessuna parte dell'app.\n"
-                '- La scansione e la pulizia non richiedono alcuna connessione: Alike funziona in modalità '
-                'aereo.\n'
+                '- Scansione, revisione e pulizia in modalità aereo: le foto solo su iCloud appaiono '
+                'in anteprima.\n'
                 '- Niente viene eliminato senza la tua conferma esplicita.\n'
                 '\n'
                 'PENSATA PER LIBRERIE VERE\n'
@@ -1849,8 +1849,8 @@ METADATA['fr-FR'].update(
                 '- Aucun compte, aucune connexion, aucun serveur Alike.\n'
                 "- Aucune mesure d'audience, aucun suivi, aucun identifiant publicitaire.\n"
                 "- Aucune publicité dans l'app.\n"
-                "- L'analyse et le nettoyage ne demandent aucune connexion — Alike fonctionne en mode "
-                'Avion.\n'
+                "- Analyse, tri et nettoyage en mode Avion — les photos restées dans iCloud s'affichent "
+                'en aperçu.\n'
                 "- Rien n'est supprimé sans votre confirmation explicite.\n"
                 '\n'
                 'CONÇU POUR DE VRAIES PHOTOTHÈQUES\n'
@@ -1929,7 +1929,7 @@ METADATA['de-DE'].update(
                 '- Kein Konto, keine Anmeldung, kein Alike-Server.\n'
                 '- Keine Nutzungsanalyse, kein Tracking, keine Werbe-IDs.\n'
                 '- Keine Werbung, nirgendwo in der App.\n'
-                '- Scannen und Aufräumen brauchen überhaupt keine Verbindung — Alike arbeitet im Flugmodus.\n'
+                '- Scannen, Prüfen und Aufräumen klappen im Flugmodus — Fotos nur in iCloud erscheinen als Vorschau.\n'
                 '- Nichts wird ohne deine ausdrückliche Bestätigung gelöscht.\n'
                 '\n'
                 'FÜR ECHTE MEDIATHEKEN GEBAUT\n'
@@ -2009,7 +2009,7 @@ METADATA['pt-PT'].update(
                 '- Sem conta, sem início de sessão, sem servidor do Alike.\n'
                 '- Sem análise de utilização, sem seguimento, sem identificadores de publicidade.\n'
                 '- Sem anúncios em parte alguma da app.\n'
-                '- Analisar e limpar não precisam de qualquer ligação — o Alike funciona em modo de voo.\n'
+                '- Analisar, rever e limpar em modo de voo — fotos só no iCloud surgem como pré-visualização.\n'
                 '- Nada é eliminado sem a tua confirmação explícita.\n'
                 '\n'
                 'FEITO PARA FOTOTECAS A SÉRIO\n'
@@ -2087,8 +2087,8 @@ METADATA['fr-CA'].update(
                 '- Aucun compte, aucune connexion, aucun serveur Alike.\n'
                 "- Aucune mesure d'audience, aucun suivi, aucun identifiant publicitaire.\n"
                 "- Aucune publicité dans l'app.\n"
-                "- L'analyse et le nettoyage ne demandent aucune connexion — Alike fonctionne en mode "
-                'Avion.\n'
+                "- Analyse, tri et nettoyage en mode Avion — les photos restées dans iCloud s'affichent "
+                'en aperçu.\n'
                 "- Rien n'est supprimé sans votre confirmation explicite.\n"
                 '\n'
                 'CONÇU POUR DE VRAIES PHOTOTHÈQUES\n'
@@ -2167,7 +2167,7 @@ METADATA['tr'].update(
                 '- Hesap yok, oturum açma yok, Alike sunucusu yok.\n'
                 '- Analitik yok, izleme yok, reklam tanımlayıcısı yok.\n'
                 '- Uygulamanın hiçbir yerinde reklam yok.\n'
-                '- Tarama ve temizlik hiçbir bağlantı gerektirmez — Alike uçak modunda da çalışır.\n'
+                '- Tarama, inceleme ve temizlik uçak modunda çalışır — yalnızca iCloud’daki fotoğraflar önizleme olarak görünür.\n'
                 '- Açık onayın olmadan hiçbir şey silinmez.\n'
                 '\n'
                 'FOTOĞRAF ARŞİVİN İÇİN\n'
