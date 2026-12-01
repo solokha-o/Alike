@@ -75,15 +75,15 @@ struct ClusterDetailsViewModelReconnectionTests: ClusterDetailsViewModelFixture 
                 [("favorite", nil), ("sharp", nil)],
                 [("favorite", 12), ("sharp", 60)],
             ],
-            holdsFirstCall: true
+            heldCall: 1
         )
         let viewModel = makeViewModel(analyzer: analyzer)
 
         let loading = Task { await viewModel.load() }
-        await analyzer.waitForFirstCall()
+        await analyzer.waitForHeldCall()
         await viewModel.refineAfterReconnection()
         #expect(viewModel.needsRankingAfterReconnection)
-        await analyzer.releaseFirstCall()
+        await analyzer.releaseHeldCall()
         await loading.value
 
         #expect(await analyzer.callCount == 2)
@@ -107,22 +107,30 @@ struct ClusterDetailsViewModelReconnectionTests: ClusterDetailsViewModelFixture 
         #expect(viewModel.bestShotAssetID == "favorite")
     }
 
-    @Test("Continue free counts as a user action, so its selection stays")
-    func continueFreeBlocksReconnectionRanking() async {
-        let analyzer = SequencedPhotoQualityAnalyzer(answers: [
-            [("favorite", nil), ("sharp", nil)],
-            [("favorite", 12), ("sharp", 60)],
-        ])
+    @Test("Continue free during a reconnection ranking keeps its selection", .timeLimit(.minutes(1)))
+    func continueFreeWinsOverRunningRanking() async {
+        let analyzer = SequencedPhotoQualityAnalyzer(
+            answers: [
+                [("favorite", nil), ("sharp", nil)],
+                [("favorite", 12), ("sharp", 60)],
+            ],
+            heldCall: 2
+        )
         let viewModel = makeViewModel(analyzer: analyzer)
         await viewModel.load()
         viewModel.selectedAssetIDs = ["sharp"]
 
+        let ranking = Task { await viewModel.refineAfterReconnection() }
+        await analyzer.waitForHeldCall()
         await viewModel.continueWithSingleFreeSelection()
-        await viewModel.refineAfterReconnection()
+        await analyzer.releaseHeldCall()
+        await ranking.value
 
-        #expect(await analyzer.callCount == 1)
+        #expect(await analyzer.callCount == 2)
+        #expect(viewModel.bestShotAssetID == "favorite")
         #expect(viewModel.selectedAssetIDs == ["sharp"])
         #expect(viewModel.isDeleteConfirmationPresented)
+        #expect(!viewModel.isRankingQualityPending)
     }
 
     @Test("Photos that can never be measured do not trigger a new ranking")
@@ -154,40 +162,40 @@ struct ClusterDetailsViewModelReconnectionTests: ClusterDetailsViewModelFixture 
 
 /// Answers each scoring call with the next scripted set. A `nil` sharpness is
 /// a photo that could not be read, as an iCloud-only photo offline; a negative
-/// one is a photo too small to analyze. With `holdsFirstCall`, the first call
+/// one is a photo too small to analyze. With `heldCall`, that call (1-based)
 /// waits until the test releases it.
 actor SequencedPhotoQualityAnalyzer: PhotoQualityAnalyzing {
     private let answers: [[(String, Double?)]]
-    private let holdsFirstCall: Bool
+    private let heldCall: Int?
     private(set) var callCount = 0
-    private var firstCallRelease: CheckedContinuation<Void, Never>?
-    private var firstCallWaiters: [CheckedContinuation<Void, Never>] = []
-    private var isFirstCallReleased = false
+    private var heldCallRelease: CheckedContinuation<Void, Never>?
+    private var heldCallWaiters: [CheckedContinuation<Void, Never>] = []
+    private var isHeldCallReleased = false
 
-    init(answers: [[(String, Double?)]], holdsFirstCall: Bool = false) {
+    init(answers: [[(String, Double?)]], heldCall: Int? = nil) {
         self.answers = answers
-        self.holdsFirstCall = holdsFirstCall
+        self.heldCall = heldCall
     }
 
-    func waitForFirstCall() async {
-        guard callCount == 0 else { return }
-        await withCheckedContinuation { firstCallWaiters.append($0) }
+    func waitForHeldCall() async {
+        guard let heldCall, callCount < heldCall else { return }
+        await withCheckedContinuation { heldCallWaiters.append($0) }
     }
 
-    func releaseFirstCall() {
-        isFirstCallReleased = true
-        firstCallRelease?.resume()
-        firstCallRelease = nil
+    func releaseHeldCall() {
+        isHeldCallReleased = true
+        heldCallRelease?.resume()
+        heldCallRelease = nil
     }
 
     func scores(for _: [PHAsset]) async throws -> [PhotoQualityScore] {
         let answer = answers[min(callCount, answers.count - 1)]
         callCount += 1
-        if callCount == 1, holdsFirstCall {
-            firstCallWaiters.forEach { $0.resume() }
-            firstCallWaiters.removeAll()
-            if !isFirstCallReleased {
-                await withCheckedContinuation { firstCallRelease = $0 }
+        if callCount == heldCall {
+            heldCallWaiters.forEach { $0.resume() }
+            heldCallWaiters.removeAll()
+            if !isHeldCallReleased {
+                await withCheckedContinuation { heldCallRelease = $0 }
             }
         }
         let config = PhotoQualityScoringConfig.current
