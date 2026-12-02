@@ -25,7 +25,7 @@ the iPad orientations, as `xcodebuild` arguments only:
 ```bash
 ~/.agent-skills/local/dev-machine-load/scripts/heavy_slot.sh --label "Alike: iPad native build-for-testing" -- \
   xcodebuild -project Alike/Alike.xcodeproj -scheme Alike -destination 'generic/platform=iOS Simulator' \
-  -derivedDataPath /Volumes/KINGSTON/DeveloperData/Xcode/ProjectBuilds/Alike/ipad-native -jobs 6 \
+  -derivedDataPath ~/Library/Developer/Xcode/ProjectBuilds/Alike/ipad-native -jobs 6 \
   TARGETED_DEVICE_FAMILY=1,2 \
   "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad=UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight" \
   build-for-testing
@@ -51,7 +51,7 @@ Then, for each simulator:
    ```bash
    ~/.agent-skills/local/dev-machine-load/scripts/heavy_slot.sh --label "Alike: iPad native captures" -- \
      xcodebuild -project Alike/Alike.xcodeproj -scheme Alike -destination 'id=<udid>' \
-     -derivedDataPath /Volumes/KINGSTON/DeveloperData/Xcode/ProjectBuilds/Alike/ipad-native -jobs 6 \
+     -derivedDataPath ~/Library/Developer/Xcode/ProjectBuilds/Alike/ipad-native -jobs 6 \
      -parallel-testing-enabled NO TARGETED_DEVICE_FAMILY=1,2 \
      "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad=UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight" \
      -only-testing:AlikeTests/FakeLibraryScreenCaptureTests test-without-building
