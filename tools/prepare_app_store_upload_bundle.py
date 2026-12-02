@@ -308,7 +308,7 @@ UK_DESCRIPTION = """\
 - Без облікового запису, без входу, без сервера Alike.
 - Без аналітики, відстеження та рекламних ідентифікаторів.
 - Без реклами в застосунку.
-- Сканування, перегляд і прибирання працюють у режимі польоту — фото, що є лише в iCloud, показано як попередній перегляд.
+- У режимі польоту: сканування, перегляд і очищення. Для фото лише в iCloud — прев’ю.
 - Нічого не видаляється без вашого явного підтвердження.
 
 СТВОРЕНО ДЛЯ СПРАВЖНІХ МЕДІАТЕК
@@ -371,7 +371,7 @@ DATENSCHUTZ IST DER GANZE PUNKT
 - Kein Konto, keine Anmeldung, kein Alike-Server.
 - Keine Nutzungsanalyse, kein Tracking, keine Werbe-IDs.
 - Keine Werbung, nirgendwo in der App.
-- Scannen, Prüfen und Aufräumen klappen im Flugmodus — Fotos nur in iCloud erscheinen als Vorschau.
+- Scanne, prüfe und räume im Flugmodus auf. Für Fotos, die nur in iCloud liegen, siehst du eine Vorschau.
 - Nichts wird ohne deine ausdrückliche Bestätigung gelöscht.
 
 FÜR ECHTE MEDIATHEKEN GEBAUT
@@ -428,7 +428,7 @@ LA CONFIDENTIALITÉ EST TOUT L'INTÉRÊT
 - Aucun compte, aucune connexion, aucun serveur Alike.
 - Aucune mesure d'audience, aucun suivi, aucun identifiant publicitaire.
 - Aucune publicité dans l'app.
-- Analyse, tri et nettoyage en mode Avion — les photos stockées uniquement dans iCloud s'affichent en aperçu.
+- Analyse, examen et nettoyage en mode Avion. Aperçus des photos stockées uniquement dans iCloud.
 - Rien n'est supprimé sans votre confirmation explicite.
 
 CONÇU POUR DE VRAIES PHOTOTHÈQUES
@@ -484,8 +484,8 @@ LA PRIVACIDAD ES TODO EL SENTIDO
 - Ninguna foto, miniatura ni huella de características se sube nunca.
 - Sin cuenta, sin inicio de sesión, sin servidor de Alike.
 - Sin analíticas, sin seguimiento, sin identificadores publicitarios.
-- Sin anuncios en ninguna parte de la app.
-- Analizar, revisar y limpiar en modo avión; las fotos que solo están en iCloud se ven en vista previa.
+- Sin anuncios.
+- Analiza, revisa y limpia en modo avión. Vista previa para fotos solo en iCloud.
 - No se elimina nada sin tu confirmación explícita.
 
 HECHO PARA FOTOTECAS REALES
@@ -541,8 +541,8 @@ LA PRIVACIDAD ES TODO EL SENTIDO
 - Ninguna foto, miniatura ni huella de características se sube nunca.
 - Sin cuenta, sin inicio de sesión, sin servidor de Alike.
 - Sin analíticas, sin rastreo, sin identificadores publicitarios.
-- Sin anuncios en ninguna parte de la app.
-- Analizar, revisar y limpiar en modo avión; las fotos que solo están en iCloud se ven en vista previa.
+- Sin anuncios.
+- Analiza, revisa y limpia en modo avión. Vista previa para fotos solo en iCloud.
 - No se elimina nada sin tu confirmación explícita.
 
 HECHO PARA FOTOTECAS REALES
@@ -599,7 +599,7 @@ PRIVACIDADE É O PONTO PRINCIPAL
 - Sem conta, sem login, sem servidor do Alike.
 - Sem analytics, sem rastreamento, sem identificadores de publicidade.
 - Sem anúncios em nenhuma parte do app.
-- Analisar, revisar e limpar em modo avião — fotos só no iCloud aparecem como prévia.
+- Analise, revise e limpe em modo avião. Fotos só no iCloud aparecem em prévia.
 - Nada é apagado sem a sua confirmação explícita.
 
 FEITO PARA FOTOTECAS DE VERDADE
@@ -661,7 +661,7 @@ A PRIVACIDADE É O ESSENCIAL
 - Sem conta, sem início de sessão, sem servidor do Alike.
 - Sem analytics, sem rastreamento, sem identificadores de publicidade.
 - Sem anúncios em parte alguma da app.
-- Analisar, rever e limpar em modo de voo — fotos só no iCloud surgem como pré-visualização.
+- Analisa, revê e limpa em modo de voo. Pré-visualizações de fotografias só em iCloud.
 - Nada é eliminado sem a sua confirmação explícita.
 
 FEITO PARA FOTOTECAS A SÉRIO
@@ -723,7 +723,7 @@ LA PRIVACY È TUTTO IL PUNTO
 - Nessun account, nessun accesso, nessun server Alike.
 - Nessuna analisi statistica, nessun tracciamento, nessun identificativo pubblicitario.
 - Nessuna pubblicità in nessuna parte dell'app.
-- Scansione, revisione e pulizia in modalità aereo: le foto solo su iCloud appaiono in anteprima.
+- Scansione, revisione e pulizia in modalità aereo. Anteprime delle foto salvate solo su iCloud.
 - Niente viene eliminato senza la tua conferma esplicita.
 
 PENSATA PER LIBRERIE VERE
@@ -780,7 +780,7 @@ PRIVACY IS DE HELE BEDOELING
 - Geen account, geen inloggen, geen Alike-server.
 - Geen analytics, geen tracking, geen advertentie-id's.
 - Nergens in de app advertenties.
-- Scannen, beoordelen en opruimen werkt in vliegtuigmodus — foto's die alleen in iCloud staan, worden als voorvertoning getoond.
+- Scan, beoordeel en ruim op in vliegtuigmodus. Voorvertoningen voor foto's die alleen in iCloud staan.
 - Er wordt niets verwijderd zonder je uitdrukkelijke bevestiging.
 
 GEMAAKT VOOR ECHTE BIBLIOTHEKEN
@@ -836,7 +836,7 @@ PRYWATNOŚĆ PRZEDE WSZYSTKIM
 - Bez konta, bez logowania, bez serwera Alike.
 - Bez analityki, bez śledzenia, bez identyfikatorów reklamowych.
 - Bez reklam w jakiejkolwiek części aplikacji.
-- Skanowanie, przegląd i porządki działają w trybie samolotowym — zdjęcia tylko w iCloud widać jako podgląd.
+- Skanuj, przeglądaj i porządkuj w trybie samolotowym. Podglądy zdjęć dostępnych tylko w iCloud.
 - Nic nie zostaje usunięte bez Twojego wyraźnego potwierdzenia.
 
 ZROBIONE DLA PRAWDZIWYCH BIBLIOTEK
@@ -893,7 +893,7 @@ MESELENİN TAMAMI GİZLİLİK
 - Hesap yok, oturum açma yok, Alike sunucusu yok.
 - Analitik yok, izleme yok, reklam tanımlayıcısı yok.
 - Uygulamanın hiçbir yerinde reklam yok.
-- Tarama, inceleme ve temizlik uçak modunda çalışır — yalnızca iCloud’daki fotoğraflar önizleme olarak görünür.
+- Uçak modunda tara, incele ve temizle. Sadece iCloud’da saklanan fotoğrafların önizlemesini görürsün.
 - Açık onayın olmadan hiçbir şey silinmez.
 
 GERÇEK KİTAPLIKLAR İÇİN
@@ -1008,7 +1008,7 @@ AR_DESCRIPTION = """\
 - لا حساب، ولا تسجيل دخول، ولا خادم خاص بـ Alike.
 - لا تحليلات، ولا تتبّع، ولا معرّفات إعلانية.
 - لا إعلانات في أي مكان داخل التطبيق.
-- يعمل الفحص والمراجعة والتنظيف في وضع الطيران — وتظهر الصور المخزنة في iCloud فقط كمعاينة.
+- افحص وراجع ونظّف في وضع الطيران. تظهر معاينات للصور المحفوظة في iCloud وحده.
 - لا يُحذف أي شيء دون تأكيدك الصريح.
 
 مصمَّم لمكتبات حقيقية
@@ -1080,7 +1080,7 @@ METADATA = {
         # new build. It opens on the benefit and the privacy promise; the trial
         # sits in the middle rather than as the closing line.
         "promotional_text": "See how much space you could free. Photos stay on your iPhone. Yearly Pro: 7 days free for eligible new subscribers. No ads, no account.",
-        "release_notes": "Groups now open without internet. In Airplane Mode or with no signal, you see previews of your photos, and Best Shot still marks the best photo in each group.\n\nIf iCloud Photos keeps some originals only in iCloud, Alike tells you so. Full quality loads on its own as soon as you’re back online.\n\nAlike makes no network requests of its own: only Apple Photos downloads originals from iCloud.\n\nSpotted something? Tell me through the support link on the App Store page.",
+        "release_notes": "Groups now open without internet. In Airplane Mode or with no signal, you see previews of your photos, and Best Shot still marks the best photo in each group.\n\nIf iCloud Photos keeps some originals only in iCloud, Alike tells you so. Your photos load automatically at full quality when you’re back online.\n\nAlike makes no network requests of its own. The Photos app handles downloads of originals from iCloud.\n\nSpotted something? Tell me through the support link on the App Store page.",
     },
     "uk": {
         "subtitle": "Дублікати й очищення фото",
@@ -1089,7 +1089,7 @@ METADATA = {
         # hence the four English words at the end.
         "keywords": "видалити,видалення,памʼяті,галерея,схожі,скріншот,місце,сховище,клінер,cleanup,storage,clean,up",
         "promotional_text": "Поверніть місце: видно, скільки звільниться, ще до видалення, і жодне фото не залишає iPhone. Pro: 7 днів безкоштовно на річному плані. Без реклами й акаунта.",
-        "release_notes": "Тепер групи відкриваються без інтернету. У режимі польоту чи без зв’язку ви бачите попередній перегляд фото, а Best Shot і далі позначає найкраще фото в кожній групі.\n\nЯкщо Фото iCloud зберігає деякі оригінали лише в iCloud, Alike про це повідомить. Повна якість завантажиться сама, щойно ви знову будете онлайн.\n\nAlike не робить власних мережевих запитів: оригінали з iCloud завантажує лише застосунок Фото від Apple.\n\nПомітили щось? Напишіть мені через посилання на підтримку на сторінці App Store.",
+        "release_notes": "Тепер групи відкриваються без інтернету. У режимі польоту чи без зв’язку ви бачите прев’ю фото, а функція «Найкращий кадр» і далі позначає найкраще фото в кожній групі.\n\nЯкщо Фото iCloud зберігає деякі оригінали лише в iCloud, Alike про це повідомить. Фото в повній якості завантажаться автоматично, коли ви знову під’єднаєтеся до інтернету.\n\nAlike не робить власних мережевих запитів. Оригінали з iCloud завантажує лише застосунок Фото від Apple.\n\nПомітили щось? Напишіть мені через посилання на підтримку на сторінці App Store.",
     },
     # Subtitle and keyword words below come from each storefront's own search
     # suggestions and Search Popularity (September 2026), not from a translation
@@ -1101,35 +1101,35 @@ METADATA = {
         "description": DE_DE_DESCRIPTION,
         "keywords": "aussortieren,bilder,duplikate,speicher,reinigen,aufräumen,galerie,sortieren,ähnliche,cleanup",
         "promotional_text": "Hol dir Speicher zurück: Du siehst vor dem Löschen, wie viel frei wird, und kein Foto verlässt dein iPhone. Pro: 7 Tage gratis im Jahresplan. Keine Werbung, kein Konto.",
-        "release_notes": "Gruppen öffnen sich jetzt auch ohne Internet. Im Flugmodus oder ohne Empfang siehst du Vorschauen deiner Fotos, und Best Shot markiert weiterhin das beste Foto jeder Gruppe.\n\nWenn iCloud-Fotos manche Originale nur in iCloud aufbewahrt, sagt Alike dir das. Die volle Qualität lädt von selbst, sobald du wieder online bist.\n\nAlike stellt keine eigenen Netzwerkanfragen: Nur Apples Fotos-App lädt Originale aus iCloud.\n\nIst dir etwas aufgefallen? Schreib mir über den Support-Link auf der App-Store-Seite.",
+        "release_notes": "Gruppen öffnen sich jetzt auch ohne Internet. Im Flugmodus oder ohne Empfang siehst du Vorschauen deiner Fotos, und die Funktion „Beste Aufnahme“ markiert weiterhin das beste Foto jeder Gruppe.\n\nWenn iCloud-Fotos manche Originale nur in iCloud aufbewahrt, sagt Alike dir das. Sobald du wieder online bist, werden die Fotos automatisch in voller Qualität geladen.\n\nAlike stellt keine eigenen Netzwerkanfragen: Nur Apples Fotos-App lädt Originale aus iCloud.\n\nIst dir etwas aufgefallen? Schreib mir über den Support-Link auf der App-Store-Seite.",
     },
     "fr-FR": {
         "subtitle": "Tri et nettoyage des doublons",
         "description": FR_FR_DESCRIPTION,
         "keywords": "supprimer,trier,nettoyeur,nettoyer,liberer,espace,stockage,galerie,similaires,double,capture,cleanup",
         "promotional_text": "Gagnez de l'espace : voyez combien vous libérez avant de supprimer, et aucune photo ne quitte votre iPhone. Pro : 7 jours offerts en formule annuelle. Ni pub ni compte.",
-        "release_notes": "Les groupes s’ouvrent désormais sans Internet. En mode Avion ou sans réseau, vous voyez des aperçus de vos photos, et Best Shot indique toujours la meilleure photo de chaque groupe.\n\nSi Photos iCloud conserve certains originaux uniquement dans iCloud, Alike vous le signale. La pleine qualité se charge d’elle-même dès que vous êtes de nouveau en ligne.\n\nAlike n’effectue aucune requête réseau de son côté : seule l’app Photos d’Apple télécharge les originaux depuis iCloud.\n\nVous avez remarqué quelque chose ? Écrivez-moi via le lien d’assistance de la page App Store.",
+        "release_notes": "Les groupes s’ouvrent désormais sans Internet. En mode Avion ou sans réseau, vous voyez des aperçus de vos photos, et la fonction « Meilleure photo » continue d’indiquer la meilleure photo de chaque groupe.\n\nSi Photos iCloud conserve certains originaux uniquement dans iCloud, Alike vous le signale. Les photos s’affichent automatiquement en qualité d’origine dès que vous êtes de nouveau en ligne.\n\nAlike n’effectue aucune requête réseau de son côté : seule l’app Photos d’Apple télécharge les originaux depuis iCloud.\n\nVous avez remarqué quelque chose ? Écrivez-moi via le lien d’assistance de la page App Store.",
     },
     "es-ES": {
         "subtitle": "Borrar fotos duplicadas",
         "description": ES_ES_DESCRIPTION,
         "keywords": "eliminar,repetidas,similares,limpiar,limpiador,liberar,espacio,almacenamiento,galería,captura",
         "promotional_text": "Recupera espacio: ves cuánto liberas antes de borrar nada y ninguna foto sale de tu iPhone. Pro: 7 días gratis en el plan anual. Sin anuncios ni cuenta.",
-        "release_notes": "Ahora los grupos se abren sin internet. En modo avión o sin cobertura, ves vistas previas de tus fotos, y Best Shot sigue marcando la mejor foto de cada grupo.\n\nSi Fotos de iCloud guarda algunos originales solo en iCloud, Alike te lo indica. La calidad completa se carga sola en cuanto vuelves a tener conexión.\n\nAlike no hace ninguna petición de red propia: solo la app Fotos de Apple descarga los originales de iCloud.\n\n¿Has visto algo raro? Cuéntamelo con el enlace de soporte de la página de App Store.",
+        "release_notes": "Ahora los grupos se abren sin internet. En modo avión o sin cobertura, se muestran vistas previas de tus fotos y la función «Mejor toma» sigue marcando la mejor foto de cada grupo.\n\nSi Fotos en iCloud guarda algunos originales solo en iCloud, Alike te lo indica. Las fotos se cargan automáticamente con su calidad original cuando te vuelves a conectar.\n\nAlike no hace ninguna petición de red propia: solo la app Fotos de Apple descarga los originales de iCloud.\n\n¿Has visto algo raro? Cuéntamelo con el enlace de soporte de la página de App Store.",
     },
     "es-MX": {
         "subtitle": "Eliminar fotos duplicadas",
         "description": ES_MX_DESCRIPTION,
         "keywords": "borrar,repetidas,limpiar,limpiador,liberar,espacio,almacenamiento,galería,swipe,tidy,sort,picture",
         "promotional_text": "Recupera espacio: ves cuánto liberas antes de eliminar nada y ninguna foto sale de tu iPhone. Pro: 7 días gratis en el plan anual. Sin anuncios ni cuenta.",
-        "release_notes": "Ahora los grupos se abren sin internet. En modo avión o sin señal, ves vistas previas de tus fotos, y Best Shot sigue marcando la mejor foto de cada grupo.\n\nSi Fotos de iCloud guarda algunos originales solo en iCloud, Alike te lo indica. La calidad completa se carga sola en cuanto vuelves a tener conexión.\n\nAlike no hace ninguna solicitud de red propia: solo la app Fotos de Apple descarga los originales de iCloud.\n\n¿Notaste algo raro? Cuéntame con el enlace de soporte de la página de App Store.",
+        "release_notes": "Ahora los grupos se abren sin internet. En modo avión o sin señal, se muestran vistas previas de tus fotos y la función «Mejor toma» sigue marcando la mejor foto de cada grupo.\n\nSi Fotos de iCloud guarda algunos originales solo en iCloud, Alike te lo indica. Las fotos se cargan automáticamente con su calidad original cuando te vuelves a conectar.\n\nAlike no hace ninguna solicitud de red propia: solo la app Fotos de Apple descarga los originales de iCloud.\n\n¿Notaste algo raro? Cuéntame con el enlace de soporte de la página de App Store.",
     },
     "pt-BR": {
         "subtitle": "Apagar fotos duplicadas",
         "description": PT_BR_DESCRIPTION,
         "keywords": "limpar,limpeza,limpador,repetidas,iguais,excluir,liberar,espaço,armazenamento,galeria,organizar",
         "promotional_text": "Recupere espaço: veja quanto vai liberar antes de apagar qualquer coisa, e nenhuma foto sai do seu iPhone. Pro: 7 dias grátis no plano anual. Sem anúncios, sem conta.",
-        "release_notes": "Agora os grupos abrem sem internet. No modo avião ou sem sinal, você vê prévias das suas fotos, e o Best Shot continua marcando a melhor foto de cada grupo.\n\nSe as Fotos do iCloud mantêm alguns originais só no iCloud, o Alike avisa. A qualidade total carrega sozinha assim que você volta a ficar online.\n\nO Alike não faz nenhuma solicitação de rede própria: só o app Fotos da Apple baixa os originais do iCloud.\n\nNotou algo? Conte pelo link de suporte na página da App Store.",
+        "release_notes": "Agora os grupos abrem sem internet. No modo avião ou sem sinal, você vê prévias das suas fotos, e o recurso “Melhor foto” continua marcando a melhor foto de cada grupo.\n\nSe o Fotos do iCloud mantém alguns originais só no iCloud, o Alike avisa. As fotos carregam automaticamente com a qualidade original quando você volta a ter conexão.\n\nO Alike não faz nenhuma solicitação de rede própria: só o app Fotos da Apple baixa os originais do iCloud.\n\nNotou algo? Conte pelo link de suporte na página da App Store.",
     },
     # pt-PT: Portugal indexes en-GB next to pt-PT, so none of these repeats an
     # en-GB keyword (cross_indexed_keyword_errors() enforces it). The words
@@ -1140,7 +1140,7 @@ METADATA = {
         "description": PT_PT_DESCRIPTION,
         "keywords": "limpar,limpeza,repetidas,iguais,apagar,libertar,espaço,armazenamento,galeria,organizar,telemóvel",
         "promotional_text": "Recupere espaço: veja quanto vai libertar antes de eliminar o que quer que seja, e nenhuma foto sai do seu iPhone. Pro: 7 dias grátis no plano anual. Sem anúncios.",
-        "release_notes": "Agora os grupos abrem sem internet. Em modo de voo ou sem rede, vês pré-visualizações das tuas fotografias, e o Best Shot continua a marcar a melhor fotografia de cada grupo.\n\nSe as Fotografias em iCloud guardam alguns originais só em iCloud, o Alike avisa-te. A qualidade total carrega sozinha assim que voltares a estar online.\n\nO Alike não faz pedidos de rede próprios: só a app Fotografias da Apple descarrega os originais de iCloud.\n\nReparaste em algo? Conta-me pela ligação de suporte na página da App Store.",
+        "release_notes": "Agora os grupos abrem sem internet. Em modo de voo ou sem rede, vês pré-visualizações das tuas fotografias, e a funcionalidade «Melhor fotografia» continua a marcar a melhor fotografia de cada grupo.\n\nSe as Fotografias em iCloud guardam alguns originais só em iCloud, o Alike avisa-te. As fotografias são carregadas automaticamente com a qualidade original quando voltares a ter ligação à internet.\n\nO Alike não faz pedidos de rede próprios: só a app Fotografias da Apple descarrega os originais de iCloud.\n\nReparaste em algo? Conta-me pela ligação de suporte na página da App Store.",
     },
     # The same rules hold for the six locales below. tr keeps English words
     # because that is what that storefront measurably searches for, and the
@@ -1179,35 +1179,35 @@ METADATA = {
         "description": IT_DESCRIPTION,
         "keywords": "doppioni,galleria,pulisci,ordina,immagini,duplicati,scatti,raffica,sfocate,uguali,doppie,rimuovi",
         "promotional_text": "Recupera spazio: vedi quanto liberi prima di eliminare qualcosa, e nessuna foto lascia il tuo iPhone. Pro: 7 giorni gratis nel piano annuale. Senza pubblicità né account.",
-        "release_notes": "Ora i gruppi si aprono anche senza Internet. In modalità aereo o senza campo vedi le anteprime delle foto, e Best Shot continua a indicare la foto migliore di ogni gruppo.\n\nSe Foto di iCloud tiene alcuni originali solo su iCloud, Alike te lo segnala. La qualità piena si carica da sola appena torni online.\n\nAlike non fa richieste di rete proprie: solo l’app Foto di Apple scarica gli originali da iCloud.\n\nHai notato qualcosa? Scrivimi dal link di assistenza nella pagina App Store.",
+        "release_notes": "Ora i gruppi si aprono anche senza Internet. In modalità aereo o senza campo vedi le anteprime delle foto, e la funzione «Scatto migliore» continua a indicare la foto migliore di ogni gruppo.\n\nSe Foto di iCloud tiene alcuni originali solo su iCloud, Alike te lo segnala. Le foto vengono caricate automaticamente alla qualità originale quando torni online.\n\nAlike non fa richieste di rete proprie: solo l’app Foto di Apple scarica gli originali da iCloud.\n\nHai notato qualcosa? Scrivimi tramite il link di assistenza sulla pagina dell’App Store.",
     },
     "nl-NL": {
         "subtitle": "Dubbele foto's verwijderen",
         "description": NL_NL_DESCRIPTION,
         "keywords": "opruimen,opschonen,opslag,galerij,telefoon,sorteren,ruimte,vergelijkbare,wazige,fotos,swipe,clean",
         "promotional_text": "Win ruimte terug: je ziet vóór het verwijderen hoeveel er vrijkomt, en geen foto verlaat je iPhone. Pro: 7 dagen gratis op het jaarabonnement. Geen reclame, geen account.",
-        "release_notes": "Groepen openen nu ook zonder internet. In vliegtuigmodus of zonder bereik zie je voorvertoningen van je foto's, en Best Shot markeert nog steeds de beste foto van elke groep.\n\nAls iCloud-foto's sommige originelen alleen in iCloud bewaart, laat Alike je dat weten. De volle kwaliteit laadt vanzelf zodra je weer online bent.\n\nAlike doet zelf geen netwerkverzoeken: alleen de Foto's-app van Apple downloadt originelen uit iCloud.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
+        "release_notes": "Groepen openen nu ook zonder internet. In vliegtuigmodus of zonder bereik zie je voorvertoningen van je foto's en markeert de functie ‘Beste opname’ nog steeds de beste foto van elke groep.\n\nAls iCloud-foto's sommige originelen alleen in iCloud bewaart, laat Alike je dat weten. Zodra je weer online bent, worden de foto's automatisch in volledige kwaliteit geladen.\n\nAlike doet zelf geen netwerkverzoeken: alleen de Foto's-app van Apple downloadt originelen uit iCloud.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
     },
     "pl": {
         "subtitle": "Czyszczenie galerii, duplikaty",
         "description": PL_DESCRIPTION,
         "keywords": "usuwanie,zdjec,zdjęcia,podobne,pamieci,telefonu,sortowanie,porządki,miejsce,clean,swipe",
         "promotional_text": "Zobacz szacowane miejsce do odzyskania. Zdjęcia zostają na iPhonie. Plan roczny: 7 dni Pro gratis dla uprawnionych nowych subskrybentów. Bez reklam i konta.",
-        "release_notes": "Grupy otwierają się teraz bez internetu. W trybie samolotowym lub bez zasięgu widzisz podglądy zdjęć, a Best Shot nadal oznacza najlepsze zdjęcie w każdej grupie.\n\nJeśli Zdjęcia iCloud przechowują niektóre oryginały tylko w iCloud, Alike o tym poinformuje. Pełna jakość wczyta się sama, gdy tylko znów będziesz online.\n\nAlike nie wysyła własnych zapytań sieciowych: oryginały z iCloud pobiera tylko aplikacja Zdjęcia od Apple.\n\nCoś zauważyłeś? Napisz do mnie przez link do pomocy na stronie App Store.",
+        "release_notes": "Grupy otwierają się teraz bez internetu. W trybie samolotowym lub bez zasięgu widzisz podglądy zdjęć, a funkcja „Najlepsze ujęcie” nadal oznacza najlepsze zdjęcie w każdej grupie.\n\nJeśli Zdjęcia iCloud przechowują niektóre oryginały tylko w iCloud, Alike o tym poinformuje. Zdjęcia wczytają się automatycznie w pełnej jakości, gdy znów będziesz online.\n\nAlike nie wysyła własnych zapytań sieciowych: oryginały z iCloud pobiera tylko aplikacja Zdjęcia od Apple.\n\nCoś zwróciło Twoją uwagę? Napisz do mnie przez link do pomocy na stronie App Store.",
     },
     "tr": {
         "subtitle": "Fotoğraf silme ve temizleyici",
         "description": TR_DESCRIPTION,
         "keywords": "temizleme,galeri,depolama,alanı,yer,açma,telefon,yinelenen,aynı,benzer,kopya,bulanık,albüm,cleanup",
         "promotional_text": "Yer kazan: silmeden önce ne kadar alan açılacağını gör; hiçbir fotoğraf iPhone'undan çıkmaz. Pro: yıllık planda 7 gün ücretsiz. Reklam yok, hesap yok.",
-        "release_notes": "Gruplar artık internet olmadan da açılıyor. Uçak modunda ya da çekim yokken fotoğraflarının önizlemelerini görürsün; Best Shot her gruptaki en iyi fotoğrafı yine işaretler.\n\niCloud Fotoğrafları bazı orijinalleri yalnızca iCloud’da tutuyorsa Alike bunu sana söyler. Tekrar çevrimiçi olduğunda tam kalite kendiliğinden yüklenir.\n\nAlike kendi başına hiçbir ağ isteği yapmaz: orijinalleri iCloud’dan yalnızca Apple’ın Fotoğraflar uygulaması indirir.\n\nBir şey mi fark ettin? App Store sayfasındaki destek bağlantısıyla bana yaz.",
+        "release_notes": "Gruplar artık internet olmadan da açılıyor. Uçak modunda ya da çekim yokken fotoğraflarının önizlemelerini görürsün; En İyi Kare özelliği her gruptaki en iyi fotoğrafı işaretlemeye devam eder.\n\niCloud Fotoğrafları bazı orijinalleri yalnızca iCloud’da tutuyorsa Alike bunu sana söyler. Tekrar çevrimiçi olduğunda fotoğraflar otomatik olarak tam kalitede yüklenir.\n\nAlike kendi başına hiçbir ağ isteği yapmaz: orijinalleri iCloud’dan yalnızca Apple’ın Fotoğraflar uygulaması indirir.\n\nBir şey mi fark ettin? App Store sayfasındaki destek bağlantısıyla bana yaz.",
     },
     "zh-Hant": {
         "subtitle": "一鍵清理重複與多餘照片，整理手機相簿",
         "description": ZH_HANT_DESCRIPTION,
         "keywords": "相似,刪除,儲存,空間,截圖,大師,瘦身,釋放,連拍,模糊,相片,圖庫,助手,管家,清除,容量,記憶體,近似,最佳,分類,工具,圖片,智能,神器,優化,幫手,快照",
         "promotional_text": "騰出空間：刪除之前就能看到可以釋出多少空間，而且沒有任何照片會離開你的 iPhone。Pro：年繳方案 7 天免費。沒有廣告，不需帳戶。",
-        "release_notes": "現在沒有網路也能打開群組。在飛航模式或沒有訊號時，你會看到照片的預覽，Best Shot 也照樣會標出每個群組中最好的照片。\n\n如果「iCloud 照片」只把部分原始檔存放在 iCloud，Alike 會告訴你。重新連線後，完整畫質會自動載入。\n\nAlike 本身不會發出任何網路請求：只有 Apple 的「照片」App 會從 iCloud 下載原始檔。\n\n發現什麼問題嗎？歡迎透過 App Store 頁面上的支援連結告訴我。",
+        "release_notes": "現在沒有網路也能打開群組。在飛航模式或沒有訊號時，你會看到照片的預覽，「最佳照片」功能仍會標出每個群組中最好的照片。\n\n如果「iCloud 照片」有部分原始照片僅存於 iCloud，Alike 會提醒你。重新連線後，原始畫質的照片會自動載入。\n\nAlike 本身不會發出任何網路請求：只有 Apple 的「照片」App 會從 iCloud 下載原始照片。\n\n發現什麼問題嗎？歡迎透過 App Store 頁面上的支援連結告訴我。",
     },
     "ar-SA": {
         "subtitle": "حذف الصور المكررة من الجوال",
@@ -1216,7 +1216,7 @@ METADATA = {
         # in the SA storefront's suggestions.
         "keywords": "تنظيف,منظف,مساحة,تخزين,المكرره,الايفون,المتشابهة,معرض,ألبوم,ضبابية,لقطة,شاشة,ذاكرة,cleanup,storage",
         "promotional_text": "اعرف المساحة التي يمكنك استرجاعها قبل الحذف. صورك تبقى على iPhone. تجربة Pro مجانية لمدة 7 أيام بالخطة السنوية للمشتركين الجدد المؤهلين. بلا إعلانات أو حساب.",
-        "release_notes": "أصبحت المجموعات تُفتح الآن دون اتصال بالإنترنت. في وضع الطيران أو عند انقطاع الإشارة، ترى معاينات لصورك، ويواصل Best Shot تحديد أفضل صورة في كل مجموعة.\n\nإذا كانت صور iCloud تحتفظ ببعض الأصول في iCloud فقط، فسيخبرك Alike بذلك. وتُحمَّل الجودة الكاملة تلقائيًا بمجرد عودتك إلى الاتصال.\n\nلا يُرسل Alike أي طلبات شبكة من تلقاء نفسه: فقط تطبيق الصور من Apple ينزّل الأصول من iCloud.\n\nهل لاحظت شيئًا؟ أخبرني عبر رابط الدعم في صفحة App Store.",
+        "release_notes": "يمكنك الآن فتح المجموعات دون اتصال بالإنترنت. في وضع الطيران أو عند انقطاع الإشارة، تظهر معاينات لصورك، وتواصل ميزة «أفضل لقطة» تحديد أفضل صورة في كل مجموعة.\n\nإذا كانت «صور iCloud» تحتفظ ببعض النسخ الأصلية في iCloud وحده، فسيخبرك Alike بذلك. وتُحمَّل الصور بجودتها الكاملة تلقائيًا عند استعادة الاتصال.\n\nلا يُرسل Alike أي طلبات شبكة من تلقاء نفسه. يتولى تطبيق «الصور» من Apple وحده تنزيل النسخ الأصلية من iCloud.\n\nهل لاحظت شيئًا؟ أخبرني عبر رابط الدعم في صفحة App Store.",
     },
 }
 
@@ -1376,7 +1376,7 @@ METADATA['uk'].update(
                 '- Без облікового запису, без входу, без сервера Alike.\n'
                 '- Без аналітики, відстеження та рекламних ідентифікаторів.\n'
                 '- Без реклами в застосунку.\n'
-                '- Сканування, перегляд і прибирання працюють у режимі польоту — фото, що є лише в iCloud, показано як попередній перегляд.\n'
+                '- У режимі польоту: сканування, перегляд і очищення. Для фото лише в iCloud — прев’ю.\n'
                 '- Нічого не видаляється без вашого явного підтвердження.\n'
                 '\n'
                 'СТВОРЕНО ДЛЯ СПРАВЖНІХ ФОТОТЕК\n'
@@ -1454,7 +1454,7 @@ METADATA['pt-BR'].update(
                 '- Sem conta, sem login, sem servidor do Alike.\n'
                 '- Sem analytics, sem rastreamento, sem identificadores de publicidade.\n'
                 '- Sem anúncios em nenhuma parte do app.\n'
-                '- Analisar, revisar e limpar em modo avião — fotos só no iCloud aparecem como prévia.\n'
+                '- Analise, revise e limpe em modo avião. Fotos só no iCloud aparecem em prévia.\n'
                 '- Nada é apagado sem a sua confirmação explícita.\n'
                 '\n'
                 'FEITO PARA FOTOTECAS DE VERDADE\n'
@@ -1532,8 +1532,8 @@ METADATA['es-MX'].update(
                 '- Ninguna foto, miniatura ni huella de características se sube nunca.\n'
                 '- Sin cuenta, sin inicio de sesión, sin servidor de Alike.\n'
                 '- Sin analíticas, sin rastreo, sin identificadores publicitarios.\n'
-                '- Sin anuncios en ninguna parte de la app.\n'
-                '- Analizar, revisar y limpiar en modo avión; las fotos que solo están en iCloud se ven en vista previa.\n'
+                '- Sin anuncios.\n'
+                '- Analiza, revisa y limpia en modo avión. Vista previa para fotos solo en iCloud.\n'
                 '- No se elimina nada sin tu confirmación explícita.\n'
                 '\n'
                 'HECHO PARA FOTOTECAS REALES\n'
@@ -1610,8 +1610,8 @@ METADATA['es-ES'].update(
                 '- Ninguna foto, miniatura ni huella de características se sube nunca.\n'
                 '- Sin cuenta, sin inicio de sesión, sin servidor de Alike.\n'
                 '- Sin analíticas, sin seguimiento, sin identificadores publicitarios.\n'
-                '- Sin anuncios en ninguna parte de la app.\n'
-                '- Analizar, revisar y limpiar en modo avión; las fotos que solo están en iCloud se ven en vista previa.\n'
+                '- Sin anuncios.\n'
+                '- Analiza, revisa y limpia en modo avión. Vista previa para fotos solo en iCloud.\n'
                 '- No se elimina nada sin tu confirmación explícita.\n'
                 '\n'
                 'HECHO PARA FOTOTECAS REALES\n'
@@ -1689,8 +1689,7 @@ METADATA['nl-NL'].update(
                 '- Geen account, geen inloggen, geen Alike-server.\n'
                 "- Geen analytics, geen tracking, geen advertentie-id's.\n"
                 '- Nergens in de app advertenties.\n'
-                "- Scannen, beoordelen en opruimen werkt in vliegtuigmodus — foto's die alleen in "
-                'iCloud staan, worden als voorvertoning getoond.\n'
+                "- Scan, beoordeel en ruim op in vliegtuigmodus. Voorvertoningen voor foto's die alleen in iCloud staan.\n"
                 '- Er wordt niets verwijderd zonder je uitdrukkelijke bevestiging.\n'
                 '\n'
                 'GEMAAKT VOOR ECHTE BIBLIOTHEKEN\n'
@@ -1769,8 +1768,7 @@ METADATA['it'].update(
                 '- Nessun account, nessun accesso, nessun server Alike.\n'
                 '- Nessuna analisi statistica, nessun tracciamento, nessun identificativo pubblicitario.\n'
                 "- Nessuna pubblicità in nessuna parte dell'app.\n"
-                '- Scansione, revisione e pulizia in modalità aereo: le foto solo su iCloud appaiono '
-                'in anteprima.\n'
+                '- Scansione, revisione e pulizia in modalità aereo. Anteprime delle foto salvate solo su iCloud.\n'
                 '- Niente viene eliminato senza la tua conferma esplicita.\n'
                 '\n'
                 'PENSATA PER LIBRERIE VERE\n'
@@ -1849,8 +1847,7 @@ METADATA['fr-FR'].update(
                 '- Aucun compte, aucune connexion, aucun serveur Alike.\n'
                 "- Aucune mesure d'audience, aucun suivi, aucun identifiant publicitaire.\n"
                 "- Aucune publicité dans l'app.\n"
-                "- Analyse, tri et nettoyage en mode Avion — les photos stockées uniquement dans iCloud "
-                "s'affichent en aperçu.\n"
+                '- Analyse, examen et nettoyage en mode Avion. Aperçus des photos stockées uniquement dans iCloud.\n'
                 "- Rien n'est supprimé sans votre confirmation explicite.\n"
                 '\n'
                 'CONÇU POUR DE VRAIES PHOTOTHÈQUES\n'
@@ -1929,7 +1926,7 @@ METADATA['de-DE'].update(
                 '- Kein Konto, keine Anmeldung, kein Alike-Server.\n'
                 '- Keine Nutzungsanalyse, kein Tracking, keine Werbe-IDs.\n'
                 '- Keine Werbung, nirgendwo in der App.\n'
-                '- Scannen, Prüfen und Aufräumen klappen im Flugmodus — Fotos nur in iCloud erscheinen als Vorschau.\n'
+                '- Scanne, prüfe und räume im Flugmodus auf. Für Fotos, die nur in iCloud liegen, siehst du eine Vorschau.\n'
                 '- Nichts wird ohne deine ausdrückliche Bestätigung gelöscht.\n'
                 '\n'
                 'FÜR ECHTE MEDIATHEKEN GEBAUT\n'
@@ -2009,7 +2006,7 @@ METADATA['pt-PT'].update(
                 '- Sem conta, sem início de sessão, sem servidor do Alike.\n'
                 '- Sem análise de utilização, sem seguimento, sem identificadores de publicidade.\n'
                 '- Sem anúncios em parte alguma da app.\n'
-                '- Analisar, rever e limpar em modo de voo — fotos só no iCloud surgem como pré-visualização.\n'
+                '- Analisa, revê e limpa em modo de voo. Pré-visualizações de fotografias só em iCloud.\n'
                 '- Nada é eliminado sem a tua confirmação explícita.\n'
                 '\n'
                 'FEITO PARA FOTOTECAS A SÉRIO\n'
@@ -2087,8 +2084,7 @@ METADATA['fr-CA'].update(
                 '- Aucun compte, aucune connexion, aucun serveur Alike.\n'
                 "- Aucune mesure d'audience, aucun suivi, aucun identifiant publicitaire.\n"
                 "- Aucune publicité dans l'app.\n"
-                "- Analyse, tri et nettoyage en mode Avion — les photos stockées uniquement dans iCloud "
-                "s'affichent en aperçu.\n"
+                '- Analyse, examen et nettoyage en mode Avion. Aperçus des photos stockées uniquement dans iCloud.\n'
                 "- Rien n'est supprimé sans votre confirmation explicite.\n"
                 '\n'
                 'CONÇU POUR DE VRAIES PHOTOTHÈQUES\n'
@@ -2167,7 +2163,7 @@ METADATA['tr'].update(
                 '- Hesap yok, oturum açma yok, Alike sunucusu yok.\n'
                 '- Analitik yok, izleme yok, reklam tanımlayıcısı yok.\n'
                 '- Uygulamanın hiçbir yerinde reklam yok.\n'
-                '- Tarama, inceleme ve temizlik uçak modunda çalışır — yalnızca iCloud’daki fotoğraflar önizleme olarak görünür.\n'
+                '- Uçak modunda tara, incele ve temizle. Sadece iCloud’da saklanan fotoğrafların önizlemesini görürsün.\n'
                 '- Açık onayın olmadan hiçbir şey silinmez.\n'
                 '\n'
                 'FOTOĞRAF ARŞİVİN İÇİN\n'
