@@ -4583,13 +4583,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بعض الصور موجودة في iCloud. دون اتصال بالإنترنت ترى معاينات. وتُحمَّل الجودة الكاملة عند عودتك إلى الاتصال."
+            "value" : "بعض الصور موجودة في iCloud. تظهر معاينات لهذه الصور عند عدم الاتصال بالإنترنت. وتُحمَّل الصور بجودتها الكاملة عند استعادة الاتصال."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einige Fotos liegen in iCloud. Ohne Internet siehst du Vorschauen. Die volle Qualität lädt, sobald du wieder online bist."
+            "value" : "Einige Fotos liegen in iCloud. Ohne Internet siehst du Vorschauen. Sobald du wieder online bist, werden die Fotos in voller Qualität geladen."
           }
         },
         "en" : {
@@ -4619,73 +4619,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algunas fotos están en iCloud. Sin internet ves vistas previas. La calidad completa se carga cuando vuelves a tener conexión."
+            "value" : "Algunas fotos están en iCloud. Sin conexión, se muestran vistas previas. Las fotos se cargan con su calidad original cuando te vuelves a conectar."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algunas fotos están en iCloud. Sin internet ves vistas previas. La calidad completa se carga cuando vuelves a tener conexión."
+            "value" : "Algunas fotos están en iCloud. Sin conexión, se muestran vistas previas. Las fotos se cargan con su calidad original cuando te vuelves a conectar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certaines photos sont dans iCloud. Sans Internet, vous voyez des aperçus. La pleine qualité se charge dès que vous êtes de nouveau en ligne."
+            "value" : "Certaines photos sont dans iCloud. Sans Internet, vous voyez des aperçus. Les photos s’affichent en qualité d’origine dès que vous êtes de nouveau en ligne."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certaines photos sont dans iCloud. Sans Internet, vous voyez des aperçus. La pleine qualité se charge dès que vous êtes de nouveau en ligne."
+            "value" : "Certaines photos sont dans iCloud. Sans Internet, vous voyez des aperçus. Les photos s’affichent en qualité d’origine dès que vous êtes de nouveau en ligne."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alcune foto sono su iCloud. Senza Internet vedi le anteprime. La qualità piena si carica quando torni online."
+            "value" : "Alcune foto sono su iCloud. Senza Internet vedi le anteprime. Le foto vengono caricate alla qualità originale quando torni online."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sommige foto's staan in iCloud. Zonder internet zie je voorvertoningen. De volle kwaliteit laadt zodra je weer online bent."
+            "value" : "Sommige foto's staan in iCloud. Zonder internet zie je voorvertoningen. Zodra je weer online bent, worden de foto's in volledige kwaliteit geladen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niektóre zdjęcia są w iCloud. Bez internetu widzisz podglądy. Pełna jakość wczyta się, gdy znów będziesz online."
+            "value" : "Niektóre zdjęcia są w iCloud. Bez internetu widzisz podglądy. Zdjęcia wczytają się w pełnej jakości, gdy znów będziesz online."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algumas fotos estão no iCloud. Sem internet, você vê prévias. A qualidade total carrega quando você voltar a ficar online."
+            "value" : "Algumas fotos estão no iCloud. Sem internet, você vê prévias. As fotos carregam com a qualidade original quando você voltar a ter conexão."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algumas fotografias estão em iCloud. Sem internet, vês pré-visualizações. A qualidade total carrega quando voltares a estar online."
+            "value" : "Algumas fotografias estão em iCloud. Sem internet, vês pré-visualizações. As fotografias são carregadas com a qualidade original quando voltares a ter ligação à internet."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bazı fotoğraflar iCloud’da. İnternet olmadan önizlemeleri görürsün. Tam kalite tekrar çevrimiçi olduğunda yüklenir."
+            "value" : "Bazı fotoğraflar iCloud’da. İnternet olmadan bu fotoğrafların önizlemelerini görürsün. Tekrar çevrimiçi olduğunda fotoğraflar tam kalitede yüklenir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Деякі фото зберігаються в iCloud. Без інтернету видно попередній перегляд. Повна якість з’явиться, коли ви знову будете онлайн."
+            "value" : "Деякі фото зберігаються в iCloud. Без інтернету видно лише прев’ю цих фото. Фото в повній якості завантажаться, коли ви знову під’єднаєтеся до інтернету."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "部分照片存放在 iCloud 中。沒有網路時會顯示預覽。重新連線後會載入完整畫質。"
+            "value" : "部分照片存放在 iCloud 中。沒有網路時會顯示預覽。重新連線後會載入原始畫質的照片。"
           }
         }
       }
@@ -13938,7 +13938,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yalnızca önizleme. Orijinal iCloud’da."
+            "value" : "Yalnızca önizleme. Fotoğrafın orijinali iCloud’da."
           }
         },
         "uk" : {
