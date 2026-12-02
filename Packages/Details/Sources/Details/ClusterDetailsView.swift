@@ -26,6 +26,7 @@ public struct ClusterDetailsView: View {
     private let onCleanupCompleted: ((CleanupCompletionRecord) -> Void)?
     private let subscriptionStore: SubscriptionStore?
 
+    @State private var previewOnlyNotice = PreviewOnlyNoticeState()
     @State private var viewModel: ClusterDetailsViewModel
     @PhotoGridColumnPreference private var selectedGridColumnCount
     @State private var selectedAsset: SelectedAsset?
@@ -48,6 +49,8 @@ public struct ClusterDetailsView: View {
         ScrollView {
             if viewModel.hasLoadedReviewState {
                 loadedContent
+                    .tracksPreviewOnlyPhotos($previewOnlyNotice)
+                    .task { await refreshOnReconnection() }
                     .transition(.opacity)
             } else {
                 ProgressView()
@@ -241,6 +244,12 @@ public struct ClusterDetailsView: View {
                     .dsReadableContentWidth()
                 }
 
+                if previewOnlyNotice.isShown {
+                    ICloudPreviewOnlyNotice()
+                        .dsReadableContentWidth()
+                        .transition(.opacity)
+                }
+
                 if viewModel.requiresPremiumForCurrentSelection {
                     BatchCleanupUpsellCard(
                         selectedCount: viewModel.selectedCount,
@@ -355,6 +364,19 @@ extension ClusterDetailsView {
             return
         }
         onReviewStateChanged?()
+    }
+}
+
+extension ClusterDetailsView {
+    /// Back online: the tiles reload their originals on their own; here the
+    /// notice is released and the ranking measures the photos it could not
+    /// download.
+    @MainActor
+    private func refreshOnReconnection() async {
+        for await _ in NetworkPathStatus.shared.reconnections() {
+            previewOnlyNotice.reconnected()
+            await viewModel.refineAfterReconnection()
+        }
     }
 }
 
