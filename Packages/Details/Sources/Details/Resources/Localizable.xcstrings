@@ -4577,6 +4577,119 @@
         }
       }
     },
+    "details.clusterDetails.iCloudPreviewOnlyNotice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعض الصور موجودة في iCloud. تظهر معاينات لهذه الصور عند عدم الاتصال بالإنترنت. وتُحمَّل الصور بجودتها الكاملة عند استعادة الاتصال."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Fotos liegen in iCloud. Ohne Internet siehst du Vorschauen. Sobald du wieder online bist, werden die Fotos in voller Qualität geladen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some photos are in iCloud. Without internet you see previews. Full quality loads when you’re back online."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some photos are in iCloud. Without internet you see previews. Full quality loads when you’re back online."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some photos are in iCloud. Without internet you see previews. Full quality loads when you’re back online."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some photos are in iCloud. Without internet you see previews. Full quality loads when you’re back online."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunas fotos están en iCloud. Sin conexión, se muestran vistas previas. Las fotos se cargan con su calidad original cuando te vuelves a conectar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunas fotos están en iCloud. Sin conexión, se muestran vistas previas. Las fotos se cargan con su calidad original cuando te vuelves a conectar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certaines photos sont dans iCloud. Sans Internet, vous voyez des aperçus. Les photos s’affichent en qualité d’origine dès que vous êtes de nouveau en ligne."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certaines photos sont dans iCloud. Sans Internet, vous voyez des aperçus. Les photos s’affichent en qualité d’origine dès que vous êtes de nouveau en ligne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcune foto sono su iCloud. Senza Internet vedi le anteprime. Le foto vengono caricate in qualità originale quando torni online."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommige foto's staan in iCloud. Zonder internet zie je voorvertoningen. Zodra je weer online bent, worden de foto's in originele kwaliteit geladen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niektóre zdjęcia są w iCloud. Bez internetu widzisz podglądy. Zdjęcia wczytają się w pełnej jakości, gdy znów będziesz online."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algumas fotos estão no iCloud. Sem internet, você vê prévias. As fotos carregam com a qualidade original quando você voltar a ter conexão."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algumas fotografias estão em iCloud. Sem internet, vês pré-visualizações. As fotografias são carregadas com a qualidade original quando voltares a ter ligação à internet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bazı fotoğraflar iCloud’da. İnternet olmadan bu fotoğrafların önizlemelerini görürsün. Tekrar çevrimiçi olduğunda fotoğraflar tam kalitede yüklenir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Деякі фото зберігаються в iCloud. Без інтернету видно лише прев’ю цих фото. Фото в повній якості завантажаться, коли ви знову під’єднаєтеся до інтернету."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分照片存放在 iCloud 中。沒有網路時會顯示預覽。重新連線後會載入原始畫質的照片。"
+          }
+        }
+      }
+    },
     "details.clusterDetails.keepingOf" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13725,6 +13838,119 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "部分已選取的照片已無法取得。你的圖庫取用權可能受限，或圖庫在上次掃描後有變動。"
+          }
+        }
+      }
+    },
+    "details.fullscreenZoomablePhoto.previewOnlyOriginalInICloud" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "معاينة فقط. الصورة الأصلية في iCloud."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Vorschau. Das Original liegt in iCloud."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview only. The original is in iCloud."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview only. The original is in iCloud."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview only. The original is in iCloud."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview only. The original is in iCloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo vista previa. El original está en iCloud."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo vista previa. El original está en iCloud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu uniquement. L’original est dans iCloud."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu seulement. L’original est dans iCloud."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo anteprima. L’originale è su iCloud."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen voorvertoning. Het origineel staat in iCloud."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko podgląd. Oryginał jest w iCloud."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somente prévia. O original está no iCloud."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apenas pré-visualização. O original está no iCloud."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca önizleme. Fotoğrafın orijinali iCloud’da."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише прев’ю. Оригінал в iCloud."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅為預覽。原始照片在 iCloud 中。"
           }
         }
       }

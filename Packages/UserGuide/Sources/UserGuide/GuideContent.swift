@@ -790,6 +790,12 @@ enum GuideContent {
                         body: "userGuide.privacy.onDevice.network.body"
                     ),
                     GuideItem(
+                        id: "privacy.onDevice.offline",
+                        symbol: "airplane",
+                        title: "userGuide.privacy.onDevice.offline.title",
+                        body: "userGuide.privacy.onDevice.offline.body"
+                    ),
+                    GuideItem(
                         id: "privacy.onDevice.crashReports",
                         symbol: "exclamationmark.bubble",
                         title: "userGuide.privacy.onDevice.crashReports.title",

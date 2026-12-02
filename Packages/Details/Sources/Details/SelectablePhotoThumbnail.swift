@@ -145,6 +145,13 @@ struct SelectablePhotoThumbnail: View {
         }
         .contentShape(.interaction, thumbnailShape)
         .contentShape(.contextMenuPreview, thumbnailShape)
+        .preference(key: PreviewOnlyPhotoPreferenceKey.self, value: imageLoadState.isPreviewOnly)
+        // Back online: load the original for a tile that has only its preview.
+        .task {
+            for await _ in NetworkPathStatus.shared.reconnections() where imageLoadState.isPreviewOnly || imageLoadState.phase == .loading {
+                imageLoadAttempt += 1
+            }
+        }
         .photoTileSwipeActions(swipeActions, perform: onSwipeAction)
         .contextMenu {
             enhancementMenuItems
@@ -233,15 +240,19 @@ struct SelectablePhotoThumbnail: View {
 
     @MainActor
     private func loadThumbnail() async {
-        image = nil
+        // A reload after reconnection keeps the preview on screen until the
+        // original replaces it; any other load starts from the placeholder.
+        if !imageLoadState.isPreviewOnly, imageLoadState.phase != .loading {
+            image = nil
+        }
         let generation = imageLoadState.begin()
         do {
-            guard let loadedImage = try await asset.loadImage(targetSize: thumbnailTargetSize) else {
-                imageLoadState.resolve(.failed, generation: generation)
-                return
+            let outcome = try await asset.loadImageProgressively(targetSize: thumbnailTargetSize) { preview in
+                guard imageLoadState.accepts(generation: generation) else { return }
+                image = preview
             }
-            guard imageLoadState.resolve(.loaded, generation: generation) else { return }
-            image = loadedImage
+            guard imageLoadState.resolve(outcome.kind, generation: generation) else { return }
+            image = outcome.image
         } catch is CancellationError {
             imageLoadState.resolve(.cancelled, generation: generation)
         } catch {
