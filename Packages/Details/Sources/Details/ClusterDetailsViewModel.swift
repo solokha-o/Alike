@@ -59,6 +59,12 @@ final class ClusterDetailsViewModel {
     /// Bumped by every user action on this screen, so a slow ranking that
     /// arrives afterwards knows not to overwrite what the user just did.
     var interactionGeneration = 0
+    /// What the ranking started from, so it can run again when the network
+    /// returns: the persisted review and the interaction count at load.
+    var persistedStateAtLoad: ClusterReviewState?
+    var interactionGenerationAtLoad = 0
+    /// A reconnection arrived while a ranking was running; run once more after it.
+    var needsRankingAfterReconnection = false
     var alikeReactionResolver = AlikeReactionResolver()
     let cleanupSelectionID = UUID()
     var reviewCompletionGeneration = 0
@@ -289,11 +295,16 @@ final class ClusterDetailsViewModel {
             await refreshEnhancementAvailability()
             isRankingQualityPending = true
             hasLoadedReviewState = true
+            persistedStateAtLoad = persistedState
+            interactionGenerationAtLoad = interactionGeneration
 
             await refineWithQualityScores(
                 assetSnapshots: preparedSnapshots,
                 savedState: persistedState
             )
+            if needsRankingAfterReconnection, !Task.isCancelled {
+                await refineAfterReconnection()
+            }
         } catch is CancellationError {
             return
         } catch {
@@ -454,6 +465,9 @@ final class ClusterDetailsViewModel {
             .first(where: selectedAssetIDs.contains)
         else { return }
 
+        // It changes the selection and opens the delete confirmation: a
+        // ranking that lands afterwards must not change either.
+        interactionGeneration &+= 1
         selectionFeedbackTrigger &+= 1
         withAnimation(.appInteractive) {
             selectedAssetIDs = [retainedID]
@@ -485,6 +499,9 @@ final class ClusterDetailsViewModel {
             context: .cleanupSelection(count: selectedCount)
         )
         guard decision.isAllowed else { return decision }
+        // The photos in the alert are the ones the user confirms: a ranking
+        // that lands while it is open must not change them.
+        interactionGeneration &+= 1
         isDeleteConfirmationPresented = true
         return .allowed
     }

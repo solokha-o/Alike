@@ -146,6 +146,12 @@ struct SelectablePhotoThumbnail: View {
         .contentShape(.interaction, thumbnailShape)
         .contentShape(.contextMenuPreview, thumbnailShape)
         .preference(key: PreviewOnlyPhotoPreferenceKey.self, value: imageLoadState.isPreviewOnly)
+        // Back online: load the original for a tile that has only its preview.
+        .task {
+            for await _ in NetworkPathStatus.shared.reconnections() where imageLoadState.isPreviewOnly || imageLoadState.phase == .loading {
+                imageLoadAttempt += 1
+            }
+        }
         .photoTileSwipeActions(swipeActions, perform: onSwipeAction)
         .contextMenu {
             enhancementMenuItems
@@ -234,7 +240,11 @@ struct SelectablePhotoThumbnail: View {
 
     @MainActor
     private func loadThumbnail() async {
-        image = nil
+        // A reload after reconnection keeps the preview on screen until the
+        // original replaces it; any other load starts from the placeholder.
+        if !imageLoadState.isPreviewOnly, imageLoadState.phase != .loading {
+            image = nil
+        }
         let generation = imageLoadState.begin()
         do {
             let outcome = try await asset.loadImageProgressively(targetSize: thumbnailTargetSize) { preview in

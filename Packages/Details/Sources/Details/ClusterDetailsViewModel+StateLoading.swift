@@ -42,6 +42,48 @@ extension ClusterDetailsViewModel {
 }
 
 extension ClusterDetailsViewModel {
+    /// Whether the last ranking had photos it could not read, for example
+    /// iCloud-only photos while the device was offline. Photos that can never
+    /// be measured (too small, render failure) do not count: a new network
+    /// path changes nothing for them.
+    var hasUnmeasuredPhotos: Bool {
+        assetSnapshots.contains { snapshot in
+            guard let score = qualityScores[snapshot.localIdentifier] else { return true }
+            return score.signals.analysisFailure == .assetUnavailable
+        }
+    }
+
+    /// Runs the measured ranking again after the network returns, so photos
+    /// that could not be downloaded offline count now. It runs only while the
+    /// user has not acted on this screen: their choice outranks a new ranking.
+    /// A reconnection during a running ranking is kept and runs after it.
+    func refineAfterReconnection() async {
+        guard hasLoadedReviewState else { return }
+        guard !isRankingQualityPending else {
+            needsRankingAfterReconnection = true
+            return
+        }
+        repeat {
+            needsRankingAfterReconnection = false
+            guard !isDeleteConfirmationPresented, !isDeleting,
+                  interactionGeneration == interactionGenerationAtLoad,
+                  hasUnmeasuredPhotos
+            else { return }
+
+            isRankingQualityPending = true
+            await refineWithQualityScores(
+                assetSnapshots: assetSnapshots,
+                savedState: persistedStateAtLoad
+            )
+            if Task.isCancelled {
+                isRankingQualityPending = false
+                return
+            }
+        } while needsRankingAfterReconnection
+    }
+}
+
+extension ClusterDetailsViewModel {
     /// Counts one recommendation per cluster — the repository dedupes revisits —
     /// and only when the ranking recommended something the user had not already
     /// chosen for themselves.

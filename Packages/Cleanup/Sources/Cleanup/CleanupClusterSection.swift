@@ -72,6 +72,9 @@ private struct CleanupClusterCard: View {
     @State private var image: UIImage?
     @State private var imageLoadState = PhotoImageLoadState()
     @State private var imageLoadAttempt = 0
+    /// The asset `image` shows. The card keeps its identity when the group's
+    /// Best Shot changes, so a kept image must belong to the asset loading now.
+    @State private var imageAssetID: String?
 #endif
 
     var body: some View {
@@ -142,6 +145,12 @@ private struct CleanupClusterCard: View {
         .task(id: imageLoadTaskID) {
             await loadThumbnail()
         }
+        // Back online: load the original over the preview.
+        .task {
+            for await _ in NetworkPathStatus.shared.reconnections() where imageLoadState.isPreviewOnly || imageLoadState.phase == .loading {
+                imageLoadAttempt += 1
+            }
+        }
 #else
         PhotoThumbnailAspectRatioLayout(aspectRatio: 1) {
             placeholder
@@ -168,7 +177,15 @@ private struct CleanupClusterCard: View {
     private func loadThumbnail() async {
         guard let asset = previewAsset else { return }
 
-        image = nil
+        // A reload after reconnection keeps the preview on screen until the
+        // original replaces it; any other load, or another asset, starts from
+        // the placeholder.
+        if imageAssetID != asset.localIdentifier
+            || (!imageLoadState.isPreviewOnly && imageLoadState.phase != .loading)
+        {
+            image = nil
+            imageAssetID = asset.localIdentifier
+        }
         let generation = imageLoadState.begin()
         do {
             let outcome = try await asset.loadImageProgressively(
