@@ -1080,7 +1080,7 @@ METADATA = {
         # new build. It opens on the benefit and the privacy promise; the trial
         # sits in the middle rather than as the closing line.
         "promotional_text": "See how much space you could free. Photos stay on your iPhone. Yearly Pro: 7 days free for eligible new subscribers. No ads, no account.",
-        "release_notes": "Alike now runs natively on iPad. No more enlarged iPhone window: the app fills the screen, turns with your iPad in any orientation, and works side by side with other apps.\n\nOn the larger screen, the photo grid shows more columns, and cards and text keep a comfortable width.\n\nYour groups, choices and settings stay exactly as you left them. On iPhone, everything works as before.\n\nUsing Alike on iPad? Tell me how it feels through the support link on the App Store page.",
+        "release_notes": "Groups now open without internet. In Airplane Mode or with no signal, you see previews of your photos, and Best Shot still marks the best photo in each group.\n\nIf iCloud Photos keeps some originals only in iCloud, Alike tells you so. Full quality loads on its own as soon as you’re back online.\n\nAlike makes no network requests of its own: only Apple Photos downloads originals from iCloud.\n\nSpotted something? Tell me through the support link on the App Store page.",
     },
     "uk": {
         "subtitle": "Дублікати й очищення фото",
@@ -1089,7 +1089,7 @@ METADATA = {
         # hence the four English words at the end.
         "keywords": "видалити,видалення,памʼяті,галерея,схожі,скріншот,місце,сховище,клінер,cleanup,storage,clean,up",
         "promotional_text": "Поверніть місце: видно, скільки звільниться, ще до видалення, і жодне фото не залишає iPhone. Pro: 7 днів безкоштовно на річному плані. Без реклами й акаунта.",
-        "release_notes": "Тепер Alike працює на iPad як рідний застосунок. Більше ніякого збільшеного вікна iPhone: Alike заповнює весь екран, повертається разом з iPad у будь-якій орієнтації і працює поруч з іншими застосунками.\n\nНа великому екрані сітка фото має більше колонок, а картки й текст лишаються зручної ширини.\n\nВаші групи, вибір і налаштування — на своїх місцях. На iPhone усе працює як раніше.\n\nКористуєтеся Alike на iPad? Розкажіть, як вам, через посилання на підтримку на сторінці App Store.",
+        "release_notes": "Тепер групи відкриваються без інтернету. У режимі польоту чи без зв’язку ви бачите попередній перегляд фото, а Best Shot і далі позначає найкраще фото в кожній групі.\n\nЯкщо Фото iCloud зберігає деякі оригінали лише в iCloud, Alike про це повідомить. Повна якість завантажиться сама, щойно ви знову будете онлайн.\n\nAlike не робить власних мережевих запитів: оригінали з iCloud завантажує лише застосунок Фото від Apple.\n\nПомітили щось? Напишіть мені через посилання на підтримку на сторінці App Store.",
     },
     # Subtitle and keyword words below come from each storefront's own search
     # suggestions and Search Popularity (September 2026), not from a translation
@@ -1101,35 +1101,35 @@ METADATA = {
         "description": DE_DE_DESCRIPTION,
         "keywords": "aussortieren,bilder,duplikate,speicher,reinigen,aufräumen,galerie,sortieren,ähnliche,cleanup",
         "promotional_text": "Hol dir Speicher zurück: Du siehst vor dem Löschen, wie viel frei wird, und kein Foto verlässt dein iPhone. Pro: 7 Tage gratis im Jahresplan. Keine Werbung, kein Konto.",
-        "release_notes": "Alike läuft jetzt nativ auf dem iPad. Kein vergrößertes iPhone-Fenster mehr: Die App füllt den ganzen Bildschirm, dreht sich in jeder Ausrichtung mit und läuft neben anderen Apps.\n\nAuf dem großen Bildschirm zeigt das Fotoraster mehr Spalten, und Karten und Text behalten eine angenehme Breite.\n\nDeine Gruppen, deine Auswahl und deine Einstellungen bleiben genau so, wie du sie verlassen hast. Auf dem iPhone funktioniert alles wie bisher.\n\nNutzt du Alike auf dem iPad? Erzähl mir über den Support-Link auf der App-Store-Seite, wie es sich anfühlt.",
+        "release_notes": "Gruppen öffnen sich jetzt auch ohne Internet. Im Flugmodus oder ohne Empfang siehst du Vorschauen deiner Fotos, und Best Shot markiert weiterhin das beste Foto jeder Gruppe.\n\nWenn iCloud-Fotos manche Originale nur in iCloud aufbewahrt, sagt Alike dir das. Die volle Qualität lädt von selbst, sobald du wieder online bist.\n\nAlike stellt keine eigenen Netzwerkanfragen: Nur Apples Fotos-App lädt Originale aus iCloud.\n\nIst dir etwas aufgefallen? Schreib mir über den Support-Link auf der App-Store-Seite.",
     },
     "fr-FR": {
         "subtitle": "Tri et nettoyage des doublons",
         "description": FR_FR_DESCRIPTION,
         "keywords": "supprimer,trier,nettoyeur,nettoyer,liberer,espace,stockage,galerie,similaires,double,capture,cleanup",
         "promotional_text": "Gagnez de l'espace : voyez combien vous libérez avant de supprimer, et aucune photo ne quitte votre iPhone. Pro : 7 jours offerts en formule annuelle. Ni pub ni compte.",
-        "release_notes": "Alike fonctionne désormais nativement sur iPad. Fini la fenêtre d’iPhone agrandie : l’app occupe tout l’écran, suit votre iPad dans toutes les orientations et s’utilise à côté d’autres apps.\n\nSur le grand écran, la grille de photos affiche plus de colonnes, et les cartes et le texte gardent une largeur confortable.\n\nVos groupes, vos choix et vos réglages restent exactement comme vous les avez laissés. Sur iPhone, rien ne change.\n\nVous utilisez Alike sur iPad ? Dites-moi ce que vous en pensez via le lien d’assistance de la page App Store.",
+        "release_notes": "Les groupes s’ouvrent désormais sans Internet. En mode Avion ou sans réseau, vous voyez des aperçus de vos photos, et Best Shot indique toujours la meilleure photo de chaque groupe.\n\nSi Photos iCloud conserve certains originaux uniquement dans iCloud, Alike vous le signale. La pleine qualité se charge d’elle-même dès que vous êtes de nouveau en ligne.\n\nAlike n’effectue aucune requête réseau de son côté : seule l’app Photos d’Apple télécharge les originaux depuis iCloud.\n\nVous avez remarqué quelque chose ? Écrivez-moi via le lien d’assistance de la page App Store.",
     },
     "es-ES": {
         "subtitle": "Borrar fotos duplicadas",
         "description": ES_ES_DESCRIPTION,
         "keywords": "eliminar,repetidas,similares,limpiar,limpiador,liberar,espacio,almacenamiento,galería,captura",
         "promotional_text": "Recupera espacio: ves cuánto liberas antes de borrar nada y ninguna foto sale de tu iPhone. Pro: 7 días gratis en el plan anual. Sin anuncios ni cuenta.",
-        "release_notes": "Alike ya funciona de forma nativa en el iPad. Se acabó la ventana de iPhone ampliada: la app ocupa toda la pantalla, gira con tu iPad en cualquier orientación y funciona junto a otras apps.\n\nEn la pantalla grande, la cuadrícula de fotos muestra más columnas, y las tarjetas y el texto mantienen un ancho cómodo.\n\nTus grupos, tus elecciones y tus ajustes siguen tal como los dejaste. En el iPhone, todo funciona como antes.\n\n¿Usas Alike en el iPad? Cuéntame qué tal a través del enlace de soporte de la página de App Store.",
+        "release_notes": "Ahora los grupos se abren sin internet. En modo avión o sin cobertura, ves vistas previas de tus fotos, y Best Shot sigue marcando la mejor foto de cada grupo.\n\nSi Fotos de iCloud guarda algunos originales solo en iCloud, Alike te lo indica. La calidad completa se carga sola en cuanto vuelves a tener conexión.\n\nAlike no hace ninguna petición de red propia: solo la app Fotos de Apple descarga los originales de iCloud.\n\n¿Has visto algo raro? Cuéntamelo con el enlace de soporte de la página de App Store.",
     },
     "es-MX": {
         "subtitle": "Eliminar fotos duplicadas",
         "description": ES_MX_DESCRIPTION,
         "keywords": "borrar,repetidas,limpiar,limpiador,liberar,espacio,almacenamiento,galería,swipe,tidy,sort,picture",
         "promotional_text": "Recupera espacio: ves cuánto liberas antes de eliminar nada y ninguna foto sale de tu iPhone. Pro: 7 días gratis en el plan anual. Sin anuncios ni cuenta.",
-        "release_notes": "Alike ya funciona de forma nativa en el iPad. Se acabó la ventana de iPhone ampliada: la app ocupa toda la pantalla, gira con tu iPad en cualquier orientación y funciona junto a otras apps.\n\nEn la pantalla grande, la cuadrícula de fotos muestra más columnas, y las tarjetas y el texto mantienen un ancho cómodo.\n\nTus grupos, tus elecciones y tu configuración siguen tal como los dejaste. En el iPhone, todo funciona como antes.\n\n¿Usas Alike en el iPad? Cuéntame qué te parece con el enlace de soporte de la página de App Store.",
+        "release_notes": "Ahora los grupos se abren sin internet. En modo avión o sin señal, ves vistas previas de tus fotos, y Best Shot sigue marcando la mejor foto de cada grupo.\n\nSi Fotos de iCloud guarda algunos originales solo en iCloud, Alike te lo indica. La calidad completa se carga sola en cuanto vuelves a tener conexión.\n\nAlike no hace ninguna solicitud de red propia: solo la app Fotos de Apple descarga los originales de iCloud.\n\n¿Notaste algo raro? Cuéntame con el enlace de soporte de la página de App Store.",
     },
     "pt-BR": {
         "subtitle": "Apagar fotos duplicadas",
         "description": PT_BR_DESCRIPTION,
         "keywords": "limpar,limpeza,limpador,repetidas,iguais,excluir,liberar,espaço,armazenamento,galeria,organizar",
         "promotional_text": "Recupere espaço: veja quanto vai liberar antes de apagar qualquer coisa, e nenhuma foto sai do seu iPhone. Pro: 7 dias grátis no plano anual. Sem anúncios, sem conta.",
-        "release_notes": "O Alike agora funciona de forma nativa no iPad. Chega de janela de iPhone ampliada: o app ocupa a tela inteira, gira com o iPad em qualquer orientação e funciona ao lado de outros apps.\n\nNa tela grande, a grade de fotos mostra mais colunas, e os cartões e o texto mantêm uma largura confortável.\n\nSeus grupos, suas escolhas e seus ajustes continuam do jeito que você deixou. No iPhone, tudo funciona como antes.\n\nUsa o Alike no iPad? Conte o que achou pelo link de suporte na página da App Store.",
+        "release_notes": "Agora os grupos abrem sem internet. No modo avião ou sem sinal, você vê prévias das suas fotos, e o Best Shot continua marcando a melhor foto de cada grupo.\n\nSe as Fotos do iCloud mantêm alguns originais só no iCloud, o Alike avisa. A qualidade total carrega sozinha assim que você volta a ficar online.\n\nO Alike não faz nenhuma solicitação de rede própria: só o app Fotos da Apple baixa os originais do iCloud.\n\nNotou algo? Conte pelo link de suporte na página da App Store.",
     },
     # pt-PT: Portugal indexes en-GB next to pt-PT, so none of these repeats an
     # en-GB keyword (cross_indexed_keyword_errors() enforces it). The words
@@ -1140,7 +1140,7 @@ METADATA = {
         "description": PT_PT_DESCRIPTION,
         "keywords": "limpar,limpeza,repetidas,iguais,apagar,libertar,espaço,armazenamento,galeria,organizar,telemóvel",
         "promotional_text": "Recupere espaço: veja quanto vai libertar antes de eliminar o que quer que seja, e nenhuma foto sai do seu iPhone. Pro: 7 dias grátis no plano anual. Sem anúncios.",
-        "release_notes": "O Alike agora funciona de forma nativa no iPad. Acabou a janela de iPhone ampliada: a app ocupa o ecrã inteiro, roda com o iPad em qualquer orientação e funciona ao lado de outras apps.\n\nNo ecrã grande, a grelha de fotografias mostra mais colunas, e os cartões e o texto mantêm uma largura confortável.\n\nOs teus grupos, as tuas escolhas e as tuas definições ficam tal como os deixaste. No iPhone, tudo funciona como antes.\n\nUsas o Alike no iPad? Conta-me o que achas pela ligação de suporte na página da App Store.",
+        "release_notes": "Agora os grupos abrem sem internet. Em modo de voo ou sem rede, vês pré-visualizações das tuas fotografias, e o Best Shot continua a marcar a melhor fotografia de cada grupo.\n\nSe as Fotografias em iCloud guardam alguns originais só em iCloud, o Alike avisa-te. A qualidade total carrega sozinha assim que voltares a estar online.\n\nO Alike não faz pedidos de rede próprios: só a app Fotografias da Apple descarrega os originais de iCloud.\n\nReparaste em algo? Conta-me pela ligação de suporte na página da App Store.",
     },
     # The same rules hold for the six locales below. tr keeps English words
     # because that is what that storefront measurably searches for, and the
@@ -1179,35 +1179,35 @@ METADATA = {
         "description": IT_DESCRIPTION,
         "keywords": "doppioni,galleria,pulisci,ordina,immagini,duplicati,scatti,raffica,sfocate,uguali,doppie,rimuovi",
         "promotional_text": "Recupera spazio: vedi quanto liberi prima di eliminare qualcosa, e nessuna foto lascia il tuo iPhone. Pro: 7 giorni gratis nel piano annuale. Senza pubblicità né account.",
-        "release_notes": "Alike ora funziona in modo nativo su iPad. Niente più finestra da iPhone ingrandita: l’app occupa tutto lo schermo, ruota con l’iPad in ogni orientamento e funziona accanto ad altre app.\n\nSullo schermo grande la griglia delle foto mostra più colonne, e schede e testo mantengono una larghezza comoda.\n\nI tuoi gruppi, le tue scelte e le tue impostazioni restano esattamente come li hai lasciati. Su iPhone tutto funziona come prima.\n\nUsi Alike su iPad? Raccontami com’è dal link di assistenza nella pagina App Store.",
+        "release_notes": "Ora i gruppi si aprono anche senza Internet. In modalità aereo o senza campo vedi le anteprime delle foto, e Best Shot continua a indicare la foto migliore di ogni gruppo.\n\nSe Foto di iCloud tiene alcuni originali solo su iCloud, Alike te lo segnala. La qualità piena si carica da sola appena torni online.\n\nAlike non fa richieste di rete proprie: solo l’app Foto di Apple scarica gli originali da iCloud.\n\nHai notato qualcosa? Scrivimi dal link di assistenza nella pagina App Store.",
     },
     "nl-NL": {
         "subtitle": "Dubbele foto's verwijderen",
         "description": NL_NL_DESCRIPTION,
         "keywords": "opruimen,opschonen,opslag,galerij,telefoon,sorteren,ruimte,vergelijkbare,wazige,fotos,swipe,clean",
         "promotional_text": "Win ruimte terug: je ziet vóór het verwijderen hoeveel er vrijkomt, en geen foto verlaat je iPhone. Pro: 7 dagen gratis op het jaarabonnement. Geen reclame, geen account.",
-        "release_notes": "Alike werkt nu native op de iPad. Geen vergroot iPhone-venster meer: de app vult het hele scherm, draait mee in elke stand en werkt naast andere apps.\n\nOp het grote scherm toont het fotoraster meer kolommen, en kaarten en tekst houden een prettige breedte.\n\nJe groepen, keuzes en instellingen blijven precies zoals je ze achterliet. Op de iPhone werkt alles zoals voorheen.\n\nGebruik je Alike op de iPad? Laat me via de ondersteuningslink op de App Store-pagina weten hoe het bevalt.",
+        "release_notes": "Groepen openen nu ook zonder internet. In vliegtuigmodus of zonder bereik zie je voorvertoningen van je foto's, en Best Shot markeert nog steeds de beste foto van elke groep.\n\nAls iCloud-foto's sommige originelen alleen in iCloud bewaart, laat Alike je dat weten. De volle kwaliteit laadt vanzelf zodra je weer online bent.\n\nAlike doet zelf geen netwerkverzoeken: alleen de Foto's-app van Apple downloadt originelen uit iCloud.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
     },
     "pl": {
         "subtitle": "Czyszczenie galerii, duplikaty",
         "description": PL_DESCRIPTION,
         "keywords": "usuwanie,zdjec,zdjęcia,podobne,pamieci,telefonu,sortowanie,porządki,miejsce,clean,swipe",
         "promotional_text": "Zobacz szacowane miejsce do odzyskania. Zdjęcia zostają na iPhonie. Plan roczny: 7 dni Pro gratis dla uprawnionych nowych subskrybentów. Bez reklam i konta.",
-        "release_notes": "Alike działa teraz natywnie na iPadzie. Koniec z powiększonym oknem iPhone’a: aplikacja wypełnia cały ekran, obraca się razem z iPadem w każdej orientacji i działa obok innych aplikacji.\n\nNa dużym ekranie siatka zdjęć ma więcej kolumn, a karty i tekst zachowują wygodną szerokość.\n\nTwoje grupy, wybory i ustawienia pozostają bez zmian. Na iPhonie wszystko działa jak dotąd.\n\nKorzystasz z Alike na iPadzie? Napisz mi, jak się sprawdza, przez link do pomocy na stronie App Store.",
+        "release_notes": "Grupy otwierają się teraz bez internetu. W trybie samolotowym lub bez zasięgu widzisz podglądy zdjęć, a Best Shot nadal oznacza najlepsze zdjęcie w każdej grupie.\n\nJeśli Zdjęcia iCloud przechowują niektóre oryginały tylko w iCloud, Alike o tym poinformuje. Pełna jakość wczyta się sama, gdy tylko znów będziesz online.\n\nAlike nie wysyła własnych zapytań sieciowych: oryginały z iCloud pobiera tylko aplikacja Zdjęcia od Apple.\n\nCoś zauważyłeś? Napisz do mnie przez link do pomocy na stronie App Store.",
     },
     "tr": {
         "subtitle": "Fotoğraf silme ve temizleyici",
         "description": TR_DESCRIPTION,
         "keywords": "temizleme,galeri,depolama,alanı,yer,açma,telefon,yinelenen,aynı,benzer,kopya,bulanık,albüm,cleanup",
         "promotional_text": "Yer kazan: silmeden önce ne kadar alan açılacağını gör; hiçbir fotoğraf iPhone'undan çıkmaz. Pro: yıllık planda 7 gün ücretsiz. Reklam yok, hesap yok.",
-        "release_notes": "Alike artık iPad'de yerel olarak çalışıyor. Büyütülmüş iPhone penceresi yok: uygulama tüm ekranı kaplıyor, iPad'inle her yönde dönüyor ve diğer uygulamaların yanında çalışıyor.\n\nBüyük ekranda fotoğraf ızgarası daha fazla sütun gösteriyor; kartlar ve metin rahat bir genişlikte kalıyor.\n\nGrupların, seçimlerin ve ayarların bıraktığın gibi duruyor. iPhone'da her şey eskisi gibi çalışıyor.\n\nAlike'ı iPad'de mi kullanıyorsun? Nasıl olduğunu App Store sayfasındaki destek bağlantısıyla bana yaz.",
+        "release_notes": "Gruplar artık internet olmadan da açılıyor. Uçak modunda ya da çekim yokken fotoğraflarının önizlemelerini görürsün; Best Shot her gruptaki en iyi fotoğrafı yine işaretler.\n\niCloud Fotoğrafları bazı orijinalleri yalnızca iCloud’da tutuyorsa Alike bunu sana söyler. Tekrar çevrimiçi olduğunda tam kalite kendiliğinden yüklenir.\n\nAlike kendi başına hiçbir ağ isteği yapmaz: orijinalleri iCloud’dan yalnızca Apple’ın Fotoğraflar uygulaması indirir.\n\nBir şey mi fark ettin? App Store sayfasındaki destek bağlantısıyla bana yaz.",
     },
     "zh-Hant": {
         "subtitle": "一鍵清理重複與多餘照片，整理手機相簿",
         "description": ZH_HANT_DESCRIPTION,
         "keywords": "相似,刪除,儲存,空間,截圖,大師,瘦身,釋放,連拍,模糊,相片,圖庫,助手,管家,清除,容量,記憶體,近似,最佳,分類,工具,圖片,智能,神器,優化,幫手,快照",
         "promotional_text": "騰出空間：刪除之前就能看到可以釋出多少空間，而且沒有任何照片會離開你的 iPhone。Pro：年繳方案 7 天免費。沒有廣告，不需帳戶。",
-        "release_notes": "Alike 現在原生支援 iPad。不再是放大的 iPhone 視窗：App 會填滿整個螢幕，隨 iPad 轉向任何方向，也能和其他 App 並排使用。\n\n在大螢幕上，照片格狀排列會顯示更多欄，卡片和文字則維持舒適的寬度。\n\n你的群組、選擇和設定都維持原樣。iPhone 上的一切照舊。\n\n你在 iPad 上使用 Alike 嗎？歡迎透過 App Store 頁面上的支援連結告訴我使用感受。",
+        "release_notes": "現在沒有網路也能打開群組。在飛航模式或沒有訊號時，你會看到照片的預覽，Best Shot 也照樣會標出每個群組中最好的照片。\n\n如果「iCloud 照片」只把部分原始檔存放在 iCloud，Alike 會告訴你。重新連線後，完整畫質會自動載入。\n\nAlike 本身不會發出任何網路請求：只有 Apple 的「照片」App 會從 iCloud 下載原始檔。\n\n發現什麼問題嗎？歡迎透過 App Store 頁面上的支援連結告訴我。",
     },
     "ar-SA": {
         "subtitle": "حذف الصور المكررة من الجوال",
@@ -1216,7 +1216,7 @@ METADATA = {
         # in the SA storefront's suggestions.
         "keywords": "تنظيف,منظف,مساحة,تخزين,المكرره,الايفون,المتشابهة,معرض,ألبوم,ضبابية,لقطة,شاشة,ذاكرة,cleanup,storage",
         "promotional_text": "اعرف المساحة التي يمكنك استرجاعها قبل الحذف. صورك تبقى على iPhone. تجربة Pro مجانية لمدة 7 أيام بالخطة السنوية للمشتركين الجدد المؤهلين. بلا إعلانات أو حساب.",
-        "release_notes": "يعمل Alike الآن على iPad بشكل أصلي. لا مزيد من نافذة iPhone المكبّرة: يملأ التطبيق الشاشة كلها، ويدور مع iPad في أي اتجاه، ويعمل بجانب التطبيقات الأخرى.\n\nعلى الشاشة الكبيرة تعرض شبكة الصور أعمدة أكثر، وتبقى البطاقات والنصوص بعرض مريح.\n\nتبقى مجموعاتك واختياراتك وإعداداتك كما تركتها تمامًا. وعلى iPhone يعمل كل شيء كما كان.\n\nهل تستخدم Alike على iPad؟ أخبرني برأيك عبر رابط الدعم في صفحة App Store.",
+        "release_notes": "أصبحت المجموعات تُفتح الآن دون اتصال بالإنترنت. في وضع الطيران أو عند انقطاع الإشارة، ترى معاينات لصورك، ويواصل Best Shot تحديد أفضل صورة في كل مجموعة.\n\nإذا كانت صور iCloud تحتفظ ببعض الأصول في iCloud فقط، فسيخبرك Alike بذلك. وتُحمَّل الجودة الكاملة تلقائيًا بمجرد عودتك إلى الاتصال.\n\nلا يُرسل Alike أي طلبات شبكة من تلقاء نفسه: فقط تطبيق الصور من Apple ينزّل الأصول من iCloud.\n\nهل لاحظت شيئًا؟ أخبرني عبر رابط الدعم في صفحة App Store.",
     },
 }
 
