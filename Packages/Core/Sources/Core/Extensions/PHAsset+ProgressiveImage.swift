@@ -48,7 +48,10 @@ extension PHAsset {
         guard PhotoImageRequestSizePolicy.isValid(targetSize) else {
             throw PhotoImageRequestError.invalidTargetSize
         }
-        let loader = ProgressivePhotoImageLoader(
+        // Read before the first request, so the path monitor has started by
+        // the time the loader asks whether it is offline.
+        let networkPath = NetworkPathStatus.shared
+        var loader = ProgressivePhotoImageLoader(
             requester: PhotoKitAssetImageRequester(asset: self, manager: .default()),
             cacheKey: PhotoImageCacheKey(
                 assetIdentifier: localIdentifier,
@@ -57,6 +60,7 @@ extension PHAsset {
             ),
             cache: .shared
         )
+        loader.isOffline = { networkPath.isOffline }
         return try await loader.load(targetSize: targetSize, onPreview: onPreview)
     }
 }
@@ -111,6 +115,9 @@ struct ProgressivePhotoImageLoader {
     let cache: PhotoImageCache
     var localTimeout: Duration = Defaults.localTimeout
     var networkTimeout: Duration = Defaults.networkTimeout
+    /// Without a network path the download cannot succeed: skip it, so the
+    /// preview-only state shows at once instead of after the timeout.
+    var isOffline: @Sendable () -> Bool = { NetworkPathStatus.shared.isOffline }
 
     func load(
         targetSize: CGSize,
@@ -129,6 +136,11 @@ struct ProgressivePhotoImageLoader {
         let preview = local?.image
         if let preview {
             onPreview(preview)
+        }
+
+        if isOffline() {
+            guard let preview else { throw PhotoImageRequestError.imageUnavailable }
+            return .previewOnly(preview)
         }
 
         do {

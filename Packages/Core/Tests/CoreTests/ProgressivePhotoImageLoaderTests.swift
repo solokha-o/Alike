@@ -175,6 +175,32 @@ struct ProgressivePhotoImageLoaderTests {
         #expect(requester.networkRequestCount == 0)
     }
 
+    @Test("Offline, the download is skipped and the preview shows at once")
+    func offlineSkipsDownload() async throws {
+        let requester = FakePhotoImageRequester(local: [.degraded(preview)], network: [])
+        var loader = makeLoader(requester, cache: PhotoImageCache())
+        loader.isOffline = { true }
+        loader.networkTimeout = .seconds(30)
+
+        let outcome = try await loader.load(targetSize: Self.size) { _ in }
+
+        #expect(outcome.kind == .previewOnly)
+        #expect(outcome.image === preview)
+        #expect(requester.networkRequestCount == 0)
+    }
+
+    @Test("Offline with no preview fails without a download")
+    func offlineWithoutPreviewFails() async {
+        let requester = FakePhotoImageRequester(local: [.inCloud], network: [.final(full)])
+        var loader = makeLoader(requester, cache: PhotoImageCache())
+        loader.isOffline = { true }
+
+        await #expect(throws: PhotoImageRequestError.imageUnavailable) {
+            _ = try await loader.load(targetSize: Self.size) { _ in }
+        }
+        #expect(requester.networkRequestCount == 0)
+    }
+
     @Test("A cached image returns without any request")
     func cachedImageSkipsRequests() async throws {
         let requester = FakePhotoImageRequester(local: [], network: [])
@@ -218,7 +244,9 @@ struct ProgressivePhotoImageLoaderTests {
         _ requester: FakePhotoImageRequester,
         cache: PhotoImageCache
     ) -> ProgressivePhotoImageLoader {
-        ProgressivePhotoImageLoader(requester: requester, cacheKey: Self.cacheKey, cache: cache)
+        var loader = ProgressivePhotoImageLoader(requester: requester, cacheKey: Self.cacheKey, cache: cache)
+        loader.isOffline = { false }
+        return loader
     }
 }
 
