@@ -4643,13 +4643,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alcune foto sono su iCloud. Senza Internet vedi le anteprime. Le foto vengono caricate alla qualità originale quando torni online."
+            "value" : "Alcune foto sono su iCloud. Senza Internet vedi le anteprime. Le foto vengono caricate in qualità originale quando torni online."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sommige foto's staan in iCloud. Zonder internet zie je voorvertoningen. Zodra je weer online bent, worden de foto's in volledige kwaliteit geladen."
+            "value" : "Sommige foto's staan in iCloud. Zonder internet zie je voorvertoningen. Zodra je weer online bent, worden de foto's in originele kwaliteit geladen."
           }
         },
         "pl" : {

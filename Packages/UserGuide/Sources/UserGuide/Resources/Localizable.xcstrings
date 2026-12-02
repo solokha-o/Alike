@@ -19616,13 +19616,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopo una scansione puoi rivedere i gruppi e fare pulizia senza connessione a Internet. Se «Foto di iCloud» conserva gli originali su iCloud, Alike mostra l’anteprima salvata sul tuo iPhone. iOS scarica la foto alla qualità originale quando torni online."
+            "value" : "Dopo una scansione puoi rivedere i gruppi e fare pulizia senza connessione a Internet. Se «Foto di iCloud» conserva gli originali su iCloud, Alike mostra l’anteprima salvata sul tuo iPhone. iOS scarica la foto in qualità originale quando torni online."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na een scan kun je groepen beoordelen en opruimen zonder internetverbinding. Als iCloud-foto's je originelen in iCloud bewaart, toont Alike de voorvertoning die op je iPhone staat. iOS downloadt de foto in volledige kwaliteit zodra je weer online bent."
+            "value" : "Na een scan kun je groepen beoordelen en opruimen zonder internetverbinding. Als iCloud-foto's je originelen in iCloud bewaart, toont Alike de voorvertoning die op je iPhone staat. iOS downloadt de foto in originele kwaliteit zodra je weer online bent."
           }
         },
         "pl" : {
