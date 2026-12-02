@@ -19550,6 +19550,232 @@
         }
       }
     },
+    "userGuide.privacy.onDevice.offline.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد الفحص، يمكنك مراجعة المجموعات والتنظيف دون اتصال بالإنترنت. إذا كانت صور iCloud تحتفظ بالأصول في iCloud، يعرض Alike المعاينة المخزنة على iPhone. ويُنزّل iOS الصورة بجودتها الكاملة عند عودتك إلى الاتصال."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach einem Scan kannst du Gruppen ohne Internetverbindung prüfen und aufräumen. Wenn iCloud-Fotos deine Originale in iCloud aufbewahrt, zeigt Alike die Vorschau, die auf deinem iPhone liegt. iOS lädt das Foto in voller Qualität, sobald du wieder online bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a scan, you can review groups and clean up without an internet connection. If iCloud Photos keeps your originals in iCloud, Alike shows the preview stored on your iPhone. iOS downloads the full-quality photo when you are back online."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a scan, you can review groups and clean up without an internet connection. If iCloud Photos keeps your originals in iCloud, Alike shows the preview stored on your iPhone. iOS downloads the full-quality photo when you are back online."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a scan, you can review groups and clean up without an internet connection. If iCloud Photos keeps your originals in iCloud, Alike shows the preview stored on your iPhone. iOS downloads the full-quality photo when you are back online."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a scan, you can review groups and clean up without an internet connection. If iCloud Photos keeps your originals in iCloud, Alike shows the preview stored on your iPhone. iOS downloads the full-quality photo when you are back online."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de un análisis, puedes revisar grupos y limpiar sin conexión a internet. Si Fotos en iCloud guarda tus originales en iCloud, Alike muestra la vista previa guardada en tu iPhone. iOS descarga la foto con calidad completa cuando vuelves a tener conexión."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de un análisis, puedes revisar grupos y limpiar sin conexión a internet. Si Fotos en iCloud guarda tus originales en iCloud, Alike muestra la vista previa guardada en tu iPhone. iOS descarga la foto con calidad completa cuando vuelves a tener conexión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après une analyse, vous pouvez trier les groupes et faire le ménage sans connexion Internet. Si Photos iCloud conserve vos originaux dans iCloud, Alike affiche l’aperçu stocké sur votre iPhone. iOS télécharge la photo en pleine qualité dès que vous êtes de nouveau en ligne."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après une analyse, vous pouvez trier les groupes et faire le ménage sans connexion Internet. Si Photos iCloud conserve vos originaux dans iCloud, Alike affiche l’aperçu stocké sur votre iPhone. iOS télécharge la photo en pleine qualité dès que vous êtes de nouveau en ligne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo una scansione puoi rivedere i gruppi e fare pulizia senza connessione a Internet. Se «Foto di iCloud» conserva gli originali su iCloud, Alike mostra l’anteprima salvata sul tuo iPhone. iOS scarica la foto in qualità piena quando torni online."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na een scan kun je groepen beoordelen en opruimen zonder internetverbinding. Als iCloud-foto's je originelen in iCloud bewaart, toont Alike de voorvertoning die op je iPhone staat. iOS downloadt de foto in volle kwaliteit zodra je weer online bent."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po skanowaniu możesz przeglądać grupy i porządkować zdjęcia bez internetu. Jeśli Zdjęcia iCloud przechowują oryginały w iCloud, Alike pokazuje podgląd zapisany na iPhonie. iOS pobierze zdjęcie w pełnej jakości, gdy znów będziesz online."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de uma análise, você pode revisar grupos e limpar sem conexão com a internet. Se o Fotos do iCloud mantém seus originais no iCloud, o Alike mostra a prévia guardada no seu iPhone. O iOS baixa a foto em qualidade total quando você voltar a ficar online."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de uma análise, podes rever grupos e limpar sem ligação à internet. Se as Fotografias em iCloud guardarem os originais em iCloud, o Alike mostra a pré-visualização guardada no iPhone. O iOS transfere a fotografia em qualidade total quando voltares a estar online."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taramadan sonra grupları internet bağlantısı olmadan inceleyip temizleyebilirsin. iCloud Fotoğrafları orijinallerini iCloud’da tutuyorsa Alike, iPhone’undaki önizlemeyi gösterir. Tekrar çevrimiçi olduğunda iOS fotoğrafın tam kalitesini indirir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після сканування ви можете переглядати групи й прибирати фото без інтернету. Якщо Фото iCloud зберігає оригінали в iCloud, Alike показує попередній перегляд, збережений на iPhone. Фото в повній якості iOS завантажить, коли ви знову будете онлайн."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "掃描完成後，你可以在沒有網路連線時檢視群組並進行清理。如果「iCloud 照片」將原始照片保留在 iCloud 中，Alike 會顯示儲存在 iPhone 上的預覽。重新連線後，iOS 會下載完整畫質的照片。"
+          }
+        }
+      }
+    },
+    "userGuide.privacy.onDevice.offline.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "راجع المجموعات دون اتصال"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruppen offline prüfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review groups offline"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review groups offline"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review groups offline"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review groups offline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa grupos sin conexión"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa grupos sin conexión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trier les groupes hors ligne"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trier les groupes hors ligne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rivedi i gruppi offline"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groepen offline beoordelen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeglądaj grupy offline"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revise grupos offline"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revê grupos offline"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grupları çevrimdışı incele"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перегляд груп без інтернету"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離線檢視群組"
+          }
+        }
+      }
+    },
     "userGuide.privacy.permissions.header" : {
       "extractionState" : "manual",
       "localizations" : {
