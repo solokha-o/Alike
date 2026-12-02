@@ -97,6 +97,9 @@ struct FullscreenZoomablePhotoView: View {
                             including: scale > 1 ? .all : .subviews
                         )
                         .accessibilityLabel(Text(DetailsL10n.Common.photoPreview))
+                        .overlay(alignment: .bottom) {
+                            previewStatusOverlay
+                        }
                 } else if imageLoadState.phase == .failed {
                     FullscreenPhotoLoadFailureView {
                         imageLoadAttempt += 1
@@ -131,17 +134,33 @@ struct FullscreenZoomablePhotoView: View {
         """
     }
 
+    /// A preview can be on screen before the original: say so, so nobody
+    /// judges sharpness on it. Offline, the retry loads the original later.
+    @ViewBuilder
+    private var previewStatusOverlay: some View {
+        if imageLoadState.isPreviewOnly {
+            FullscreenPreviewOnlyNotice {
+                imageLoadAttempt += 1
+            }
+        } else if imageLoadState.phase == .loading {
+            ProgressView()
+                .tint(.white)
+                .padding(Spacing.medium)
+                .accessibilityLabel(Text(DetailsL10n.Common.loadingPhotoPreview))
+        }
+    }
+
     @MainActor
     private func loadImage(targetSize: CGSize) async {
         image = nil
         let generation = imageLoadState.begin()
         do {
-            guard let loadedImage = try await asset.loadImage(targetSize: targetSize) else {
-                imageLoadState.resolve(.failed, generation: generation)
-                return
+            let outcome = try await asset.loadImageProgressively(targetSize: targetSize) { preview in
+                guard imageLoadState.accepts(generation: generation) else { return }
+                image = preview
             }
-            guard imageLoadState.resolve(.loaded, generation: generation) else { return }
-            image = loadedImage
+            guard imageLoadState.resolve(outcome.kind, generation: generation) else { return }
+            image = outcome.image
         } catch is CancellationError {
             imageLoadState.resolve(.cancelled, generation: generation)
         } catch {
@@ -192,6 +211,32 @@ struct FullscreenZoomablePhotoView: View {
 
 /// Retry affordance for the black fullscreen pager, styled for a dark background regardless of
 /// the system color scheme.
+struct FullscreenPreviewOnlyNotice: View {
+    let retry: () -> Void
+
+    var body: some View {
+        HStack(spacing: Spacing.small) {
+            Label(DetailsL10n.FullscreenZoomablePhoto.previewOnlyOriginalInICloud, systemImage: "icloud.slash")
+                .font(.footnote)
+
+            Button(action: retry) {
+                Label(DetailsL10n.FullscreenZoomablePhoto.retry, systemImage: "arrow.clockwise")
+                    .labelStyle(.iconOnly)
+            }
+            .buttonStyle(.bordered)
+            .tint(.white)
+            .accessibilityLabel(Text(DetailsL10n.FullscreenZoomablePhoto.retry))
+            .accessibilityHint(Text(DetailsL10n.FullscreenZoomablePhoto.tryLoadingThePhotoAgain))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, Spacing.medium)
+        .padding(.vertical, Spacing.small)
+        .background(.black.opacity(0.6), in: Capsule())
+        .padding(Spacing.medium)
+        .accessibilityElement(children: .contain)
+    }
+}
+
 struct FullscreenPhotoLoadFailureView: View {
     let retry: () -> Void
 

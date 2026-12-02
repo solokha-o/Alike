@@ -171,14 +171,14 @@ private struct CleanupClusterCard: View {
         image = nil
         let generation = imageLoadState.begin()
         do {
-            guard let loadedImage = try await asset.loadImage(
+            let outcome = try await asset.loadImageProgressively(
                 targetSize: CGSize(width: 1_000, height: 1_000)
-            ) else {
-                imageLoadState.resolve(.failed, generation: generation)
-                return
+            ) { preview in
+                guard imageLoadState.accepts(generation: generation) else { return }
+                image = preview
             }
-            guard imageLoadState.resolve(.loaded, generation: generation) else { return }
-            image = loadedImage
+            guard imageLoadState.resolve(outcome.kind, generation: generation) else { return }
+            image = outcome.image
         } catch is CancellationError {
             imageLoadState.resolve(.cancelled, generation: generation)
         } catch {

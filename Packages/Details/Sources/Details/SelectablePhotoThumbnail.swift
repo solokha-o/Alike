@@ -236,12 +236,12 @@ struct SelectablePhotoThumbnail: View {
         image = nil
         let generation = imageLoadState.begin()
         do {
-            guard let loadedImage = try await asset.loadImage(targetSize: thumbnailTargetSize) else {
-                imageLoadState.resolve(.failed, generation: generation)
-                return
+            let outcome = try await asset.loadImageProgressively(targetSize: thumbnailTargetSize) { preview in
+                guard imageLoadState.accepts(generation: generation) else { return }
+                image = preview
             }
-            guard imageLoadState.resolve(.loaded, generation: generation) else { return }
-            image = loadedImage
+            guard imageLoadState.resolve(outcome.kind, generation: generation) else { return }
+            image = outcome.image
         } catch is CancellationError {
             imageLoadState.resolve(.cancelled, generation: generation)
         } catch {
