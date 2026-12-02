@@ -133,8 +133,8 @@ Command:
 
 ```bash
 ALIKE_BUILD_DESTINATION='platform=iOS Simulator,id=<iPhone on the release runtime>' \
-ALIKE_DERIVED_DATA_ROOT=/Volumes/KINGSTON/DeveloperData/Xcode/ProjectBuilds/<worktree>/derived \
-ALIKE_LOCAL_CI_CACHE_ROOT=/Volumes/KINGSTON/DeveloperData/Xcode/ProjectBuilds/<worktree>/swiftpm \
+ALIKE_DERIVED_DATA_ROOT=~/Library/Developer/Xcode/ProjectBuilds/<worktree>/derived \
+ALIKE_LOCAL_CI_CACHE_ROOT=~/Library/Developer/Xcode/ProjectBuilds/<worktree>/swiftpm \
 ./tools/full
 ```
 

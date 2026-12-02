@@ -13,8 +13,8 @@ LATEST_REPORT="$REPORT_ROOT/latest.json"
 PROJECT_PATH="Alike/Alike.xcodeproj"
 APP_SCHEME="Alike"
 RELEASE_SCHEME="Alike"
-# Build output lives on the external development disk, not the internal one.
-BUILD_ROOT="${ALIKE_BUILD_ROOT:-/Volumes/KINGSTON/DeveloperData}"
+# Build output lives on the internal disk, outside the repository.
+BUILD_ROOT="${ALIKE_BUILD_ROOT:-$HOME/Library/Developer}"
 PROJECT_BUILDS_ROOT="$BUILD_ROOT/Xcode/ProjectBuilds/Alike"
 DERIVED_DATA_ROOT="${ALIKE_DERIVED_DATA_ROOT:-$PROJECT_BUILDS_ROOT/local-ci-derived-data}"
 CACHE_ROOT="${ALIKE_LOCAL_CI_CACHE_ROOT:-$PROJECT_BUILDS_ROOT/local-ci-swiftpm}"
@@ -79,8 +79,7 @@ Modes:
   release-check  Version/build check, strict metadata validation, and Release archive/export validation.
 
 Environment:
-  ALIKE_BUILD_ROOT               External disk data root. Default: /Volumes/KINGSTON/DeveloperData
-                                  The run stops when it does not exist and a default below needs it.
+  ALIKE_BUILD_ROOT               Build data root. Default: $HOME/Library/Developer
   ALIKE_DERIVED_DATA_ROOT        Override DerivedData root.
                                   Default: $ALIKE_BUILD_ROOT/Xcode/ProjectBuilds/Alike/local-ci-derived-data
   ALIKE_LOCAL_CI_CACHE_ROOT      Override SwiftPM scratch/cache root.
@@ -810,19 +809,6 @@ parse_release_args() {
   fi
 }
 
-# A missing disk must stop the run: `mkdir -p` under an unmounted /Volumes path
-# would create a phantom folder on the internal disk instead.
-require_build_root() {
-  if [[ -n "${ALIKE_DERIVED_DATA_ROOT:-}" && -n "${ALIKE_LOCAL_CI_CACHE_ROOT:-}" ]]; then
-    return
-  fi
-
-  if [[ ! -d "$BUILD_ROOT" ]]; then
-    printf "Build root %s does not exist. Connect the external disk, or set ALIKE_BUILD_ROOT, or set both ALIKE_DERIVED_DATA_ROOT and ALIKE_LOCAL_CI_CACHE_ROOT.\n" "$BUILD_ROOT" >&2
-    exit 1
-  fi
-}
-
 main() {
   [[ -n "$MODE" ]] || fail_usage
   # Help needs no build directories, so it answers before any are created.
@@ -832,7 +818,6 @@ main() {
       exit 0
       ;;
   esac
-  require_build_root
   mkdir -p "$REPORT_DIR"
   mkdir -p "$SWIFTPM_SHARED_CACHE" "$SWIFTPM_SCRATCH_ROOT"
   cd "$ROOT_DIR"
