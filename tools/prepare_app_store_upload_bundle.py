@@ -1080,7 +1080,7 @@ METADATA = {
         # new build. It opens on the benefit and the privacy promise; the trial
         # sits in the middle rather than as the closing line.
         "promotional_text": "See how much space you could free. Photos stay on your iPhone. Yearly Pro: 7 days free for eligible new subscribers. No ads, no account.",
-        "release_notes": "Groups now open without internet. In Airplane Mode or with no signal, you see previews of your photos, and Best Shot still marks the best photo in each group.\n\nIf iCloud Photos keeps some originals only in iCloud, Alike tells you so. Your photos load automatically at full quality when you’re back online.\n\nAlike makes no network requests of its own. The Photos app handles downloads of originals from iCloud.\n\nSpotted something? Tell me through the support link on the App Store page.",
+        "release_notes": "Alike now moves more smoothly. A group opens by zooming out of its card and closes back into it, and a photo zooms out of its thumbnail.\n\nThe group grid no longer jumps when you sort, filter, change columns or finish a review. Screens, banners and photos fade in instead of popping, and widget numbers roll to their new value.\n\nWith Reduce Motion turned on, Alike uses short fades instead.\n\nSpotted something? Tell me through the support link on the App Store page.",
     },
     "uk": {
         "subtitle": "Дублікати й очищення фото",
@@ -1089,7 +1089,7 @@ METADATA = {
         # hence the four English words at the end.
         "keywords": "видалити,видалення,памʼяті,галерея,схожі,скріншот,місце,сховище,клінер,cleanup,storage,clean,up",
         "promotional_text": "Поверніть місце: видно, скільки звільниться, ще до видалення, і жодне фото не залишає iPhone. Pro: 7 днів безкоштовно на річному плані. Без реклами й акаунта.",
-        "release_notes": "Тепер групи відкриваються без інтернету. У режимі польоту чи без зв’язку ви бачите прев’ю фото, а функція «Найкращий кадр» і далі позначає найкраще фото в кожній групі.\n\nЯкщо Фото iCloud зберігає деякі оригінали лише в iCloud, Alike про це повідомить. Фото в повній якості завантажаться автоматично, коли ви знову під’єднаєтеся до інтернету.\n\nAlike не робить власних мережевих запитів. Оригінали з iCloud завантажує лише застосунок «Фото» від Apple.\n\nПомітили щось? Напишіть мені через посилання на підтримку на сторінці App Store.",
+        "release_notes": "Alike тепер рухається плавніше. Група відкривається зі своєї картки і закривається назад у неї, а фото збільшується зі своєї мініатюри.\n\nСітка груп більше не стрибає, коли ви сортуєте, фільтруєте, змінюєте кількість стовпців чи завершуєте перегляд. Екрани, банери й фото з’являються плавно, а числа у віджетах плавно змінюються на нові.\n\nЯкщо увімкнено «Зменшити рух», Alike показує лише короткі плавні переходи.\n\nПомітили щось? Напишіть мені через посилання на підтримку на сторінці App Store.",
     },
     # Subtitle and keyword words below come from each storefront's own search
     # suggestions and Search Popularity (September 2026), not from a translation
@@ -1101,35 +1101,35 @@ METADATA = {
         "description": DE_DE_DESCRIPTION,
         "keywords": "aussortieren,bilder,duplikate,speicher,reinigen,aufräumen,galerie,sortieren,ähnliche,cleanup",
         "promotional_text": "Hol dir Speicher zurück: Du siehst vor dem Löschen, wie viel frei wird, und kein Foto verlässt dein iPhone. Pro: 7 Tage gratis im Jahresplan. Keine Werbung, kein Konto.",
-        "release_notes": "Gruppen öffnen sich jetzt auch ohne Internet. Im Flugmodus oder ohne Empfang siehst du Vorschauen deiner Fotos, und die Funktion „Beste Aufnahme“ markiert weiterhin das beste Foto jeder Gruppe.\n\nWenn die Funktion „iCloud-Fotos“ manche Originale nur in iCloud speichert, sagt Alike dir das. Sobald du wieder online bist, werden die Fotos automatisch in voller Qualität geladen.\n\nAlike stellt keine eigenen Netzwerkanfragen: Nur Apples Fotos-App lädt Originale aus iCloud.\n\nIst dir etwas aufgefallen? Schreib mir über den Support-Link auf der App-Store-Seite.",
+        "release_notes": "Alike bewegt sich jetzt flüssiger. Eine Gruppe zoomt beim Öffnen aus ihrer Karte heraus und beim Schließen zurück, und ein Foto zoomt aus seiner Miniatur.\n\nDas Gruppenraster springt nicht mehr, wenn du sortierst, filterst, die Spaltenzahl änderst oder eine Prüfung abschließt. Bildschirme, Banner und Fotos blenden sanft ein, und die Zahlen in Widgets rollen zum neuen Wert.\n\nIst „Bewegung reduzieren“ aktiviert, nutzt Alike stattdessen kurze Überblendungen.\n\nIst dir etwas aufgefallen? Schreib mir über den Support-Link auf der App-Store-Seite.",
     },
     "fr-FR": {
         "subtitle": "Tri et nettoyage des doublons",
         "description": FR_FR_DESCRIPTION,
         "keywords": "supprimer,trier,nettoyeur,nettoyer,liberer,espace,stockage,galerie,similaires,double,capture,cleanup",
         "promotional_text": "Gagnez de l'espace : voyez combien vous libérez avant de supprimer, et aucune photo ne quitte votre iPhone. Pro : 7 jours offerts en formule annuelle. Ni pub ni compte.",
-        "release_notes": "Les groupes s’ouvrent désormais sans Internet. En mode Avion ou sans réseau, vous voyez des aperçus de vos photos, et la fonction « Meilleure photo » continue d’indiquer la meilleure photo de chaque groupe.\n\nSi Photos iCloud conserve certains originaux uniquement dans iCloud, Alike vous le signale. Les photos s’affichent automatiquement en qualité d’origine dès que vous êtes de nouveau en ligne.\n\nAlike n’effectue aucune requête réseau de son côté : seule l’app Photos d’Apple télécharge les originaux depuis iCloud.\n\nVous avez remarqué quelque chose ? Écrivez-moi via le lien d’assistance de la page App Store.",
+        "release_notes": "Alike est désormais plus fluide. Un groupe s’ouvre en zoomant depuis sa carte et s’y referme, et une photo s’agrandit depuis sa vignette.\n\nLa grille des groupes ne saute plus quand vous triez, filtrez, changez le nombre de colonnes ou terminez une vérification. Les écrans, bannières et photos apparaissent en fondu, et les chiffres des widgets défilent jusqu’à leur nouvelle valeur.\n\nSi « Réduire les animations » est activé, Alike utilise de courts fondus à la place.\n\nVous avez remarqué quelque chose ? Écrivez-moi via le lien d’assistance de la page App Store.",
     },
     "es-ES": {
         "subtitle": "Borrar fotos duplicadas",
         "description": ES_ES_DESCRIPTION,
         "keywords": "eliminar,repetidas,similares,limpiar,limpiador,liberar,espacio,almacenamiento,galería,captura",
         "promotional_text": "Recupera espacio: ves cuánto liberas antes de borrar nada y ninguna foto sale de tu iPhone. Pro: 7 días gratis en el plan anual. Sin anuncios ni cuenta.",
-        "release_notes": "Ahora los grupos se abren sin internet. En modo avión o sin cobertura, se muestran vistas previas de tus fotos y la función «Mejor toma» sigue marcando la mejor foto de cada grupo.\n\nSi Fotos en iCloud guarda algunos originales solo en iCloud, Alike te lo indica. Las fotos se cargan automáticamente con su calidad original cuando te vuelves a conectar.\n\nAlike no hace ninguna petición de red propia: solo la app Fotos de Apple descarga los originales de iCloud.\n\n¿Has notado algo? Cuéntamelo a través del enlace de soporte de la página en App Store.",
+        "release_notes": "Alike ahora se mueve con más fluidez. Un grupo se abre ampliándose desde su tarjeta y se cierra volviendo a ella, y una foto se amplía desde su miniatura.\n\nLa cuadrícula de grupos ya no salta al ordenar, filtrar, cambiar las columnas o terminar una revisión. Las pantallas, los avisos y las fotos aparecen con un fundido, y los números de los widgets ruedan hasta su nuevo valor.\n\nCon «Reducir movimiento» activado, Alike usa fundidos breves en su lugar.\n\n¿Has notado algo? Cuéntamelo a través del enlace de soporte de la página en App Store.",
     },
     "es-MX": {
         "subtitle": "Eliminar fotos duplicadas",
         "description": ES_MX_DESCRIPTION,
         "keywords": "borrar,repetidas,limpiar,limpiador,liberar,espacio,almacenamiento,galería,swipe,tidy,sort,picture",
         "promotional_text": "Recupera espacio: ves cuánto liberas antes de eliminar nada y ninguna foto sale de tu iPhone. Pro: 7 días gratis en el plan anual. Sin anuncios ni cuenta.",
-        "release_notes": "Ahora los grupos se abren sin internet. En modo avión o sin señal, se muestran vistas previas de tus fotos y la función «Mejor toma» sigue marcando la mejor foto de cada grupo.\n\nSi Fotos de iCloud guarda algunos originales solo en iCloud, Alike te lo indica. Las fotos se cargan automáticamente con su calidad original cuando te vuelves a conectar.\n\nAlike no hace ninguna solicitud de red propia: solo la app Fotos de Apple descarga los originales de iCloud.\n\n¿Notaste algo? Cuéntame a través del enlace de soporte de la página en App Store.",
+        "release_notes": "Alike ahora se mueve con más fluidez. Un grupo se abre ampliándose desde su tarjeta y se cierra volviendo a ella, y una foto se amplía desde su miniatura.\n\nLa cuadrícula de grupos ya no salta al ordenar, filtrar, cambiar las columnas o terminar una revisión. Las pantallas, los avisos y las fotos aparecen con un fundido, y los números de los widgets ruedan hasta su nuevo valor.\n\nCon «Reducir movimiento» activado, Alike usa fundidos breves en su lugar.\n\n¿Notaste algo? Cuéntame a través del enlace de soporte de la página en App Store.",
     },
     "pt-BR": {
         "subtitle": "Apagar fotos duplicadas",
         "description": PT_BR_DESCRIPTION,
         "keywords": "limpar,limpeza,limpador,repetidas,iguais,excluir,liberar,espaço,armazenamento,galeria,organizar",
         "promotional_text": "Recupere espaço: veja quanto vai liberar antes de apagar qualquer coisa, e nenhuma foto sai do seu iPhone. Pro: 7 dias grátis no plano anual. Sem anúncios, sem conta.",
-        "release_notes": "Agora os grupos abrem sem internet. No modo avião ou sem sinal, você vê prévias das suas fotos, e o recurso “Melhor foto” continua marcando a melhor foto de cada grupo.\n\nSe o Fotos do iCloud mantém alguns originais só no iCloud, o Alike avisa. As fotos carregam automaticamente com a qualidade original quando você volta a ter conexão.\n\nO Alike não faz nenhuma solicitação de rede própria: só o app Fotos da Apple baixa os originais do iCloud.\n\nNotou algo? Conte pelo link de suporte na página da App Store.",
+        "release_notes": "O Alike agora se move com mais fluidez. Um grupo abre com zoom a partir do seu cartão e fecha de volta nele, e uma foto amplia a partir da miniatura.\n\nA grade de grupos não pula mais quando você ordena, filtra, muda as colunas ou termina uma revisão. Telas, avisos e fotos aparecem com esmaecimento, e os números dos widgets rolam até o novo valor.\n\nCom “Reduzir Movimento” ativado, o Alike usa transições curtas de esmaecimento.\n\nNotou algo? Conte pelo link de suporte na página da App Store.",
     },
     # pt-PT: Portugal indexes en-GB next to pt-PT, so none of these repeats an
     # en-GB keyword (cross_indexed_keyword_errors() enforces it). The words
@@ -1140,7 +1140,7 @@ METADATA = {
         "description": PT_PT_DESCRIPTION,
         "keywords": "limpar,limpeza,repetidas,iguais,apagar,libertar,espaço,armazenamento,galeria,organizar,telemóvel",
         "promotional_text": "Recupere espaço: veja quanto vai libertar antes de eliminar o que quer que seja, e nenhuma foto sai do seu iPhone. Pro: 7 dias grátis no plano anual. Sem anúncios.",
-        "release_notes": "Agora os grupos abrem sem internet. Em modo de voo ou sem rede, vês pré-visualizações das tuas fotografias, e a funcionalidade «Melhor fotografia» continua a marcar a melhor fotografia de cada grupo.\n\nSe as Fotografias em iCloud guardam alguns originais só em iCloud, o Alike avisa-te. As fotografias são carregadas automaticamente com a qualidade original quando voltares a ter ligação à internet.\n\nO Alike não faz pedidos de rede próprios: só a app Fotografias da Apple descarrega os originais de iCloud.\n\nReparaste em alguma coisa? Escreve-me através da ligação de suporte na página da App Store.",
+        "release_notes": "O Alike move-se agora com mais fluidez. Um grupo abre com zoom a partir do seu cartão e fecha de volta nele, e uma fotografia amplia-se a partir da miniatura.\n\nA grelha de grupos já não salta quando ordenas, filtras, mudas as colunas ou terminas uma revisão. Ecrãs, avisos e fotografias aparecem com um esbatimento, e os números dos widgets rolam até ao novo valor.\n\nCom «Reduzir movimento» ativado, o Alike usa esbatimentos curtos.\n\nReparaste em alguma coisa? Escreve-me através da ligação de suporte na página da App Store.",
     },
     # The same rules hold for the six locales below. tr keeps English words
     # because that is what that storefront measurably searches for, and the
@@ -1179,35 +1179,35 @@ METADATA = {
         "description": IT_DESCRIPTION,
         "keywords": "doppioni,galleria,pulisci,ordina,immagini,duplicati,scatti,raffica,sfocate,uguali,doppie,rimuovi",
         "promotional_text": "Recupera spazio: vedi quanto liberi prima di eliminare qualcosa, e nessuna foto lascia il tuo iPhone. Pro: 7 giorni gratis nel piano annuale. Senza pubblicità né account.",
-        "release_notes": "Ora i gruppi si aprono anche senza Internet. In modalità aereo o senza campo vedi le anteprime delle foto, e la funzione «Scatto migliore» continua a indicare la foto migliore di ogni gruppo.\n\nSe Foto di iCloud tiene alcuni originali solo su iCloud, Alike te lo segnala. Le foto vengono caricate automaticamente in qualità originale quando torni online.\n\nAlike non fa richieste di rete proprie: solo l’app Foto di Apple scarica gli originali da iCloud.\n\nHai notato qualcosa? Scrivimi tramite il link di assistenza sulla pagina dell’App Store.",
+        "release_notes": "Ora Alike si muove in modo più fluido. Un gruppo si apre con uno zoom dalla sua scheda e si chiude tornandoci, e una foto si ingrandisce dalla sua miniatura.\n\nLa griglia dei gruppi non salta più quando ordini, filtri, cambi le colonne o finisci una revisione. Schermate, avvisi e foto compaiono in dissolvenza, e i numeri dei widget scorrono fino al nuovo valore.\n\nCon «Riduci movimento» attivo, Alike usa invece brevi dissolvenze.\n\nHai notato qualcosa? Scrivimi tramite il link di assistenza sulla pagina dell’App Store.",
     },
     "nl-NL": {
         "subtitle": "Dubbele foto's verwijderen",
         "description": NL_NL_DESCRIPTION,
         "keywords": "opruimen,opschonen,opslag,galerij,telefoon,sorteren,ruimte,vergelijkbare,wazige,fotos,swipe,clean",
         "promotional_text": "Win ruimte terug: je ziet vóór het verwijderen hoeveel er vrijkomt, en geen foto verlaat je iPhone. Pro: 7 dagen gratis op het jaarabonnement. Geen reclame, geen account.",
-        "release_notes": "Groepen openen nu ook zonder internet. In vliegtuigmodus of zonder bereik zie je voorvertoningen van je foto's en markeert de functie ‘Beste opname’ nog steeds de beste foto van elke groep.\n\nAls iCloud-foto's sommige originelen alleen in iCloud bewaart, laat Alike je dat weten. Zodra je weer online bent, worden de foto's automatisch in originele kwaliteit geladen.\n\nAlike doet zelf geen netwerkverzoeken: alleen de Foto's-app van Apple downloadt originelen uit iCloud.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
+        "release_notes": "Alike beweegt nu soepeler. Een groep zoomt bij openen uit zijn kaart en bij sluiten terug, en een foto zoomt uit zijn miniatuur.\n\nHet groepsraster springt niet meer als je sorteert, filtert, het aantal kolommen wijzigt of een controle afrondt. Schermen, meldingen en foto's verschijnen met een vervaging, en de getallen in widgets rollen naar hun nieuwe waarde.\n\nMet ‘Verminder beweging’ aan gebruikt Alike in plaats daarvan korte vervagingen.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
     },
     "pl": {
         "subtitle": "Czyszczenie galerii, duplikaty",
         "description": PL_DESCRIPTION,
         "keywords": "usuwanie,zdjec,zdjęcia,podobne,pamieci,telefonu,sortowanie,porządki,miejsce,clean,swipe",
         "promotional_text": "Zobacz szacowane miejsce do odzyskania. Zdjęcia zostają na iPhonie. Plan roczny: 7 dni Pro gratis dla uprawnionych nowych subskrybentów. Bez reklam i konta.",
-        "release_notes": "Grupy otwierają się teraz bez internetu. W trybie samolotowym lub bez zasięgu widzisz podglądy zdjęć, a funkcja „Najlepsze ujęcie” nadal oznacza najlepsze zdjęcie w każdej grupie.\n\nJeśli Zdjęcia iCloud przechowują niektóre oryginały tylko w iCloud, Alike o tym poinformuje. Zdjęcia wczytają się automatycznie w pełnej jakości, gdy znów będziesz online.\n\nAlike nie wysyła własnych zapytań sieciowych: oryginały z iCloud pobiera tylko aplikacja Zdjęcia od Apple.\n\nCoś zwróciło twoją uwagę? Napisz do mnie przez link do pomocy na stronie App Store.",
+        "release_notes": "Alike działa teraz płynniej. Grupa otwiera się z powiększeniem ze swojej karty i wraca do niej przy zamykaniu, a zdjęcie powiększa się ze swojej miniatury.\n\nSiatka grup już nie skacze, gdy sortujesz, filtrujesz, zmieniasz liczbę kolumn lub kończysz przegląd. Ekrany, banery i zdjęcia pojawiają się płynnie, a liczby w widżetach przewijają się do nowej wartości.\n\nGdy włączona jest opcja „Ogranicz ruch”, Alike używa krótkich przenikań.\n\nCoś zwróciło twoją uwagę? Napisz do mnie przez link do pomocy na stronie App Store.",
     },
     "tr": {
         "subtitle": "Fotoğraf silme ve temizleyici",
         "description": TR_DESCRIPTION,
         "keywords": "temizleme,galeri,depolama,alanı,yer,açma,telefon,yinelenen,aynı,benzer,kopya,bulanık,albüm,cleanup",
         "promotional_text": "Yer kazan: silmeden önce ne kadar alan açılacağını gör; hiçbir fotoğraf iPhone'undan çıkmaz. Pro: yıllık planda 7 gün ücretsiz. Reklam yok, hesap yok.",
-        "release_notes": "Gruplar artık internet olmadan da açılıyor. Uçak modunda ya da çekim yokken fotoğraflarının önizlemelerini görürsün; En İyi Kare özelliği her gruptaki en iyi fotoğrafı işaretlemeye devam eder.\n\niCloud Fotoğrafları bazı orijinalleri yalnızca iCloud’da tutuyorsa Alike bunu sana söyler. Tekrar çevrimiçi olduğunda fotoğraflar otomatik olarak tam kalitede yüklenir.\n\nAlike kendi başına hiçbir ağ isteği yapmaz: orijinalleri iCloud’dan yalnızca Apple’ın Fotoğraflar uygulaması indirir.\n\nBir şey mi fark ettin? App Store sayfasındaki destek bağlantısıyla bana yaz.",
+        "release_notes": "Alike artık daha akıcı. Bir grup kartından yakınlaşarak açılır ve kapanırken karta geri döner; bir fotoğraf da küçük resminden büyüyerek açılır.\n\nSıralarken, filtrelerken, sütun sayısını değiştirirken ya da bir incelemeyi bitirirken grup ızgarası artık zıplamaz. Ekranlar, uyarılar ve fotoğraflar yumuşakça belirir; widget’lardaki sayılar yeni değere kayarak geçer.\n\n“Hareketi Azalt” açıkken Alike bunun yerine kısa geçişler kullanır.\n\nBir şey mi fark ettin? App Store sayfasındaki destek bağlantısıyla bana yaz.",
     },
     "zh-Hant": {
         "subtitle": "一鍵清理重複與多餘照片，整理手機相簿",
         "description": ZH_HANT_DESCRIPTION,
         "keywords": "相似,刪除,儲存,空間,截圖,大師,瘦身,釋放,連拍,模糊,相片,圖庫,助手,管家,清除,容量,記憶體,近似,最佳,分類,工具,圖片,智能,神器,優化,幫手,快照",
         "promotional_text": "騰出空間：刪除之前就能看到可以釋出多少空間，而且沒有任何照片會離開你的 iPhone。Pro：年繳方案 7 天免費。沒有廣告，不需帳戶。",
-        "release_notes": "現在沒有網路也能打開群組。在飛航模式或沒有訊號時，你會看到照片的預覽，「最佳照片」功能仍會標出每個群組中最好的照片。\n\n如果有些原始照片只存在 iCloud，Alike 會告訴你。重新連線後，原始畫質的照片會自動載入。\n\nAlike 本身不會發出任何網路請求：只有 Apple 的「照片」App 會從 iCloud 下載原始照片。\n\n發現什麼問題嗎？歡迎透過 App Store 頁面上的支援連結告訴我。",
+        "release_notes": "Alike 的動畫現在更流暢。群組會從它的卡片放大打開，關閉時縮回卡片；照片也會從縮圖放大開啟。\n\n排序、篩選、變更欄數或完成檢查時，群組網格不再跳動。畫面、橫幅和照片會淡入顯示，小工具中的數字會捲動到新的數值。\n\n開啟「減少動態效果」時，Alike 會改用短暫的淡入淡出。\n\n發現什麼問題嗎？歡迎透過 App Store 頁面上的支援連結告訴我。",
     },
     "ar-SA": {
         "subtitle": "حذف الصور المكررة من الجوال",
@@ -1216,7 +1216,7 @@ METADATA = {
         # in the SA storefront's suggestions.
         "keywords": "تنظيف,منظف,مساحة,تخزين,المكرره,الايفون,المتشابهة,معرض,ألبوم,ضبابية,لقطة,شاشة,ذاكرة,cleanup,storage",
         "promotional_text": "اعرف المساحة التي يمكنك استرجاعها قبل الحذف. صورك تبقى على iPhone. تجربة Pro مجانية لمدة 7 أيام بالخطة السنوية للمشتركين الجدد المؤهلين. بلا إعلانات أو حساب.",
-        "release_notes": "يمكنك الآن فتح المجموعات دون اتصال بالإنترنت. في وضع الطيران أو عند عدم توفر إشارة، تظهر معاينات لصورك، وتواصل ميزة «أفضل لقطة» تحديد أفضل صورة في كل مجموعة.\n\nإذا كانت «صور iCloud» تحتفظ ببعض النسخ الأصلية في iCloud وحده، فسيخبرك Alike بذلك. وتُحمَّل الصور بجودتها الكاملة تلقائيًا عند استعادة الاتصال.\n\nلا يُرسل Alike أي طلبات شبكة من تلقاء نفسه. يتولى تطبيق «الصور» من Apple وحده تنزيل النسخ الأصلية من iCloud.\n\nهل لاحظت شيئًا؟ أخبرني عبر رابط الدعم في صفحة App Store.",
+        "release_notes": "أصبح Alike الآن أكثر سلاسة. تُفتح المجموعة بتكبير من بطاقتها وتعود إليها عند الإغلاق، وتُفتح الصورة بتكبير من صورتها المصغّرة.\n\nلم تعد شبكة المجموعات تقفز عند الفرز أو التصفية أو تغيير عدد الأعمدة أو إنهاء المراجعة. تظهر الشاشات واللافتات والصور بتلاشٍ هادئ، وتتدرّج الأرقام في الأدوات إلى قيمتها الجديدة.\n\nعند تشغيل «تقليل الحركة»، يستخدم Alike تلاشيًا قصيرًا بدلًا من ذلك.\n\nهل لاحظت شيئًا؟ أخبرني عبر رابط الدعم في صفحة App Store.",
     },
 }
 
