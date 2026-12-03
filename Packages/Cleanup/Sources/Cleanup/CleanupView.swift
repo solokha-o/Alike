@@ -578,12 +578,34 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
 #endif
 
 extension View {
-    @ViewBuilder
-    fileprivate func clusterZoomTransition(sourceID: some Hashable, in namespace: Namespace.ID, isEnabled: Bool) -> some View {
+    fileprivate func clusterZoomTransition(
+        sourceID: PhotoCluster.ID,
+        in namespace: Namespace.ID,
+        isEnabled: Bool
+    ) -> some View {
+        modifier(ClusterZoomTransition(sourceID: sourceID, namespace: namespace, isEnabled: isEnabled))
+    }
+}
+
+/// Decides once, when the screen opens, whether it zooms. A later push (Continue,
+/// a widget tap) changes `cardOpenedClusterID`; switching the branch then would
+/// rebuild the open screen and drop its state.
+private struct ClusterZoomTransition: ViewModifier {
+    let sourceID: PhotoCluster.ID
+    let namespace: Namespace.ID
+    @State private var isEnabled: Bool
+
+    init(sourceID: PhotoCluster.ID, namespace: Namespace.ID, isEnabled: Bool) {
+        self.sourceID = sourceID
+        self.namespace = namespace
+        _isEnabled = State(initialValue: isEnabled)
+    }
+
+    func body(content: Content) -> some View {
         if isEnabled {
-            alikeZoomTransition(sourceID: sourceID, in: namespace)
+            content.alikeZoomTransition(sourceID: sourceID, in: namespace)
         } else {
-            self
+            content
         }
     }
 }
