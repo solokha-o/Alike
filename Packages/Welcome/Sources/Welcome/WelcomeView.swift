@@ -106,7 +106,7 @@ public struct WelcomeView: View {
         #if os(iOS)
         TabView(
             selection: $selectedWelcomePage.animation(
-                accessibilityReduceMotion ? nil : .appQuick
+                MotionPreference.animation(.appQuick, reduceMotion: accessibilityReduceMotion)
             )
         ) {
             ForEach(WelcomePage.allCases, id: \.self) { page in
@@ -231,7 +231,7 @@ public struct WelcomeView: View {
                     .frame(width: page == selectedWelcomePage ? 20 : 8, height: 8)
             }
         }
-        .animation(accessibilityReduceMotion ? nil : .appQuick, value: selectedWelcomePage)
+        .alikeAnimation(.appQuick, value: selectedWelcomePage)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(pageIndicatorAccessibilityLabel)
     }
@@ -354,12 +354,8 @@ public struct WelcomeView: View {
     #endif
 
     private func selectWelcomePage(_ page: WelcomePage) {
-        if accessibilityReduceMotion {
+        alikeWithAnimation(.appQuick, reduceMotion: accessibilityReduceMotion) {
             selectedWelcomePage = page
-        } else {
-            withAnimation(.appQuick) {
-                selectedWelcomePage = page
-            }
         }
     }
 
