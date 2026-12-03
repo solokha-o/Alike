@@ -27,6 +27,9 @@ import WidgetSupport
 /// Root view that manages app navigation flow
 struct RootView: View {
     @State private var router = AppRouter(permissionManager: AppComposition.makePhotoPermissionManager())
+    /// Main settles in only when onboarding hands over to it. A cold launch
+    /// straight into Main, which happens every day, only fades.
+    @State private var isLeavingWelcome = false
 
     var body: some View {
         ZStack {
@@ -41,18 +44,26 @@ struct RootView: View {
                         }
                     }
                 ))
+                .transition(.opacity)
             case .welcome(let mode):
                 WelcomeView(isCompleted: .init(
                     get: { false },
-                    set: { _ in router.completeWelcome() }
+                    set: { _ in
+                        isLeavingWelcome = true
+                        router.completeWelcome()
+                    }
                 ), mode: mode, viewModel: AppComposition.makeWelcomeViewModel())
+                    .transition(.opacity)
             case .main:
                 MainTabView {
                     router.restartAfterDataDeletion()
                 }
+                .alikeTransition(isLeavingWelcome ? .asymmetric(insertion: .alikeSettle, removal: .opacity) : .opacity)
             }
         }
-        .animation(.smooth, value: router.currentRoute)
+        // Reduce Motion keeps a short fade: an instant cut would hide that the
+        // screen changed.
+        .alikeAnimation(.appSmooth, reduced: .appInteractive, value: router.currentRoute)
     }
 }
 
