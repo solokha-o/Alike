@@ -11,6 +11,8 @@ struct CleanupClusterSection: View {
     let clusters: [IdentifiedCluster]
     let gridColumns: Int
     let workspace: CleanupWorkspaceModel
+    /// The namespace the cluster screen zooms out of; `nil` keeps the standard push.
+    var zoomNamespace: Namespace.ID?
     let onOpen: (PhotoCluster) -> Void
 
     var body: some View {
@@ -45,7 +47,8 @@ struct CleanupClusterSection: View {
                             preferring: workspace.reviewState(for: cluster.id)?.bestShotLocalIdentifier
                         ),
                         status: workspace.reviewStatus(for: cluster.id),
-                        resurfacing: workspace.resurfacingState(for: cluster.id)
+                        resurfacing: workspace.resurfacingState(for: cluster.id),
+                        zoomNamespace: zoomNamespace
                     ) {
                         onOpen(cluster)
                     }
@@ -64,6 +67,7 @@ private struct CleanupClusterCard: View {
     let previewAsset: PHAsset?
     let status: ClusterReviewStatus
     let resurfacing: ClusterResurfacingState?
+    var zoomNamespace: Namespace.ID?
     let open: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
@@ -111,6 +115,7 @@ private struct CleanupClusterCard: View {
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                .clusterZoomSource(id: cluster.id, in: zoomNamespace)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(clusterAccessibilityLabel))
@@ -259,4 +264,15 @@ private struct CleanupClusterCard: View {
     )
     .frame(width: 180)
     .padding()
+}
+
+extension View {
+    @ViewBuilder
+    fileprivate func clusterZoomSource(id: some Hashable, in namespace: Namespace.ID?) -> some View {
+        if let namespace {
+            alikeZoomSource(id: id, in: namespace)
+        } else {
+            self
+        }
+    }
 }

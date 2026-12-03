@@ -17,6 +17,9 @@ public struct ScreenshotCleanupView: View {
     @State private var viewModel: ScreenshotCleanupViewModel
     @PhotoGridColumnPreference private var selectedGridColumnCount
     @State private var selectedAsset: PresentedScreenshotAsset?
+    /// The photo the pager shows now; the pager zooms back into its thumbnail.
+    @State private var zoomedAssetID: String?
+    @Namespace private var photoZoom
     @State private var presentedPremiumFeature: PremiumFeature?
     @State private var didCompleteCleanup = false
 
@@ -86,8 +89,8 @@ public struct ScreenshotCleanupView: View {
             }
         }
         .fullScreenCover(item: $selectedAsset) { selection in
-            FullscreenPhotoPagerView(assets: assets, selectedIndex: selection.index)
-                .photoPagerTransition()
+            FullscreenPhotoPagerView(assets: assets, selectedIndex: selection.index) { zoomedAssetID = $0 }
+                .photoPagerTransition(assetID: zoomedAssetID ?? selection.id, in: photoZoom)
         }
         .sheet(item: $presentedPremiumFeature) { _ in
             SubscriptionPaywallView(
@@ -187,6 +190,7 @@ extension ScreenshotCleanupView {
                         action.perform(on: viewModel, assetID: asset.localIdentifier)
                     }
                 )
+                .alikeZoomSource(id: asset.localIdentifier, in: photoZoom)
             }
         }
         .photoTileSwipeActionsContainer()
@@ -254,6 +258,7 @@ extension ScreenshotCleanupView {
         guard let index = assets.firstIndex(where: { $0.localIdentifier == asset.localIdentifier }) else {
             return
         }
+        zoomedAssetID = asset.localIdentifier
         selectedAsset = PresentedScreenshotAsset(asset: asset, index: index)
     }
 }

@@ -59,6 +59,11 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
     @State private var dismissedReconciliationID: UUID?
     @State private var arrangement = CleanupClusterArrangement()
     @State private var scrollAnchorID: String?
+    /// The cluster screen zooms out of the card that opened it.
+    @Namespace private var clusterZoom
+    /// The cluster opened from its card. Continue and widget pushes stay `nil`,
+    /// so they get the standard push instead of a zoom out of a card nobody tapped.
+    @State private var cardOpenedClusterID: PhotoCluster.ID?
 
     public init(
         workspace: CleanupWorkspaceModel,
@@ -128,6 +133,11 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
         }
     }
 
+    private func openCluster(_ cluster: PhotoCluster, router: StackRouter<CleanupRoute>, fromCard: Bool) {
+        cardOpenedClusterID = fromCard ? cluster.id : nil
+        router.push(.cluster(cluster))
+    }
+
     private var errorBinding: Binding<Bool> {
         Binding(get: { categoryError != nil }, set: { if !$0 { categoryError = nil } })
     }
@@ -143,6 +153,7 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
                     onCleanupCompleted: reconcile
                 )
             )
+            .clusterZoomTransition(sourceID: cluster.id, in: clusterZoom, isEnabled: cluster.id == cardOpenedClusterID)
         case .history:
             CleanupHistoryView(
                 repository: workspace.cleanupHistoryRepository
@@ -330,7 +341,7 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
         CleanupSummaryCards(showsProgress: arrangement.hasAnyCluster, showsCategories: !workspace.cleanupCategories.isEmpty) {
             CleanupProgressCard(
                 progress: workspace.sessionProgress(),
-                onContinue: workspace.cleanupEntryCluster().map { cluster in { router.push(.cluster(cluster)) } },
+                onContinue: workspace.cleanupEntryCluster().map { cluster in { openCluster(cluster, router: router, fromCard: false) } },
                 onOpenHistory: { router.push(.history) }
             )
         } categories: {
@@ -353,10 +364,10 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
             }
         } else {
             if !arrangement.needsReview.isEmpty {
-                CleanupClusterSection(title: CleanupL10n.Main.needsReview, subtitle: CleanupL10n.Main.newChangedClustersAfterLatest, clusters: arrangement.needsReview, gridColumns: selectedGridColumnCount, workspace: workspace) { router.push(.cluster($0)) }
+                CleanupClusterSection(title: CleanupL10n.Main.needsReview, subtitle: CleanupL10n.Main.newChangedClustersAfterLatest, clusters: arrangement.needsReview, gridColumns: selectedGridColumnCount, workspace: workspace, zoomNamespace: clusterZoom) { openCluster($0, router: router, fromCard: true) }
             }
             if !arrangement.remaining.isEmpty {
-                CleanupClusterSection(title: CleanupL10n.Main.allClusters, subtitle: CleanupL10n.Main.everythingElseStillAvailableCleanup, clusters: arrangement.remaining, gridColumns: selectedGridColumnCount, workspace: workspace) { router.push(.cluster($0)) }
+                CleanupClusterSection(title: CleanupL10n.Main.allClusters, subtitle: CleanupL10n.Main.everythingElseStillAvailableCleanup, clusters: arrangement.remaining, gridColumns: selectedGridColumnCount, workspace: workspace, zoomNamespace: clusterZoom) { openCluster($0, router: router, fromCard: true) }
             }
         }
     }
@@ -492,7 +503,7 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
         case .openCluster(let cluster):
             // The same push `CleanupProgressCard`'s Continue makes. The widget names the
             // intent; the destination is still the app's own answer to "where was I".
-            router.push(.cluster(cluster))
+            openCluster(cluster, router: router, fromCard: false)
         case .scrollTo(let id):
             scrollAnchorID = id
         case .stayOnRoot:
@@ -565,3 +576,36 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
     }
 }
 #endif
+
+extension View {
+    fileprivate func clusterZoomTransition(
+        sourceID: PhotoCluster.ID,
+        in namespace: Namespace.ID,
+        isEnabled: Bool
+    ) -> some View {
+        modifier(ClusterZoomTransition(sourceID: sourceID, namespace: namespace, isEnabled: isEnabled))
+    }
+}
+
+/// Decides once, when the screen opens, whether it zooms. A later push (Continue,
+/// a widget tap) changes `cardOpenedClusterID`; switching the branch then would
+/// rebuild the open screen and drop its state.
+private struct ClusterZoomTransition: ViewModifier {
+    let sourceID: PhotoCluster.ID
+    let namespace: Namespace.ID
+    @State private var isEnabled: Bool
+
+    init(sourceID: PhotoCluster.ID, namespace: Namespace.ID, isEnabled: Bool) {
+        self.sourceID = sourceID
+        self.namespace = namespace
+        _isEnabled = State(initialValue: isEnabled)
+    }
+
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content.alikeZoomTransition(sourceID: sourceID, in: namespace)
+        } else {
+            content
+        }
+    }
+}
