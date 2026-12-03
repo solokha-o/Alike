@@ -53,6 +53,7 @@ struct CleanupClusterSection: View {
                         onOpen(cluster)
                     }
                     .id(identified.id)
+                    .alikeTransition(.alikeSettle)
                 }
             }
             .scrollTargetLayout()

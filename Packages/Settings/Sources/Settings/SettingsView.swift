@@ -191,6 +191,7 @@ public struct SettingsView: View {
                 },
                 onRestore: restorePurchases
             )
+            .alikeAnimation(.appSmooth, value: subscriptionStatus)
         } header: {
             Text(SettingsL10n.Main.subscription)
         }
@@ -386,6 +387,7 @@ public struct SettingsView: View {
                     if resetBestShotPersonalizationModel.isResetting {
                         ProgressView()
                             .controlSize(.small)
+                            .transition(.opacity)
                     }
                     Label {
                         Text(
@@ -398,6 +400,7 @@ public struct SettingsView: View {
                     }
                 }
             }
+            .alikeAnimation(.appInteractive, value: resetBestShotPersonalizationModel.isResetting)
             .disabled(resetBestShotPersonalizationModel.isResetting)
             .accessibilityHint(Text(SettingsL10n.Main.forgetWhatAlikeLearnedFromYour))
         } header: {
