@@ -25,6 +25,8 @@ public struct UserGuideHubView<Route: Hashable>: View {
                 resultsContent
             }
         }
+        // Rows that match slide into place as the query changes, instead of jumping.
+        .alikeAnimation(.appInteractiveFast, value: results.map(\.id))
         .searchable(text: $query, prompt: Text(UserGuideL10n.Hub.searchprompt))
         .navigationTitle(Text(UserGuideL10n.UserGuideHub.howToUse))
 #if os(iOS)

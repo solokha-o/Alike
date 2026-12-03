@@ -226,6 +226,7 @@ public struct ClusterDetailsView: View {
                     isExecuting: viewModel.isDeleting
                 )
                 .dsReadableContentWidth()
+                .alikeTransition(.alikeSettle)
             } else {
                 if viewModel.hasAssets {
                     ClusterReviewSummaryCard(
@@ -346,6 +347,9 @@ public struct ClusterDetailsView: View {
                 }
             }
         }
+        // The grid hands over to the progress card when the deletion starts, and
+        // back if it fails, instead of jumping.
+        .alikeAnimation(.appSmooth, value: viewModel.isDeleting)
         .padding(.horizontal, Spacing.medium)
         .padding(.top, Spacing.small)
         .padding(.bottom, Spacing.medium)

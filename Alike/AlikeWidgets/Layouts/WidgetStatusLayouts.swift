@@ -340,6 +340,8 @@ struct WidgetHeadline: View {
     private func line(_ parts: WidgetHeadlineParts, size: CGFloat) -> some View {
         Text(attributed(parts))
             .font(.system(size: size, weight: .bold, design: .rounded))
+            // The figure rolls to the new value when the timeline reloads.
+            .contentTransition(.numericText())
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
     }
@@ -350,6 +352,7 @@ struct WidgetHeadline: View {
         Text(parts.accent)
             .font(.system(size: (size * WidgetLayoutMetrics.headlineScale).rounded(), weight: .bold, design: .rounded))
             .foregroundStyle(Color.widgetAccent)
+            .contentTransition(.numericText())
             .lineLimit(1)
             .minimumScaleFactor(WidgetLayoutMetrics.lineScale)
             .accessibilityLabel(parts.rest.map { "\(parts.accent) \($0)" } ?? parts.accent)

@@ -218,7 +218,8 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
                 showsRescanPrompt: workspace.shouldShowRescanPrompt,
                 onRequestScan: onRequestScan
             )
-            .animation(.appSmooth, value: displayedScanOperation)
+            .alikeAnimation(.appSmooth, value: displayedScanOperation)
+            .alikeAnimation(.appSmooth, value: workspace.shouldShowRescanPrompt)
             Group {
                 switch workspace.contentState {
                 case .notLoaded:

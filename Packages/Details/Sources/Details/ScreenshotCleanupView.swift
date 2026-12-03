@@ -56,6 +56,7 @@ public struct ScreenshotCleanupView: View {
                 )
                 .padding(.horizontal, Spacing.medium)
                 .padding(.vertical, Spacing.small)
+                .alikeTransition(.alikeSettle)
             } else if assets.isEmpty {
                 emptyState
             } else {
@@ -63,6 +64,7 @@ public struct ScreenshotCleanupView: View {
             }
         }
         .animation(.appInteractive, value: viewModel.selectedAssetIDs)
+        .alikeAnimation(.appSmooth, value: viewModel.isDeleting)
         .sensoryFeedback(.selection, trigger: viewModel.selectedAssetIDs.count)
         .safeAreaInset(edge: .top) {
             if !viewModel.isDeleting {

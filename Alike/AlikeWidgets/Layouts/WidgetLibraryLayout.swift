@@ -140,6 +140,7 @@ struct WidgetLibraryRowView: View {
                 Text(value)
                     .font(.body)
                     .foregroundStyle(.secondary)
+                    .contentTransition(.numericText())
                     .minimumScaleFactor(WidgetLibraryMetrics.valueScale)
                     .lineLimit(1)
             }

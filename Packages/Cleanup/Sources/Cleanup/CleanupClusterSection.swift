@@ -143,8 +143,11 @@ private struct CleanupClusterCard: View {
                     Image(uiImage: image)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
+                        .transition(.opacity)
                 }
             }
+            // The photo fades over the placeholder once, when it first loads.
+            .alikeAnimation(.appInteractiveFast, value: image != nil)
         }
         .frame(maxWidth: .infinity)
         .clipped()

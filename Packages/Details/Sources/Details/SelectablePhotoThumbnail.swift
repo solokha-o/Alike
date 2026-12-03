@@ -37,17 +37,7 @@ struct SelectablePhotoThumbnail: View {
         ZStack {
             Button(action: toggleSelectionUnlessSwiped) {
                 PhotoThumbnailAspectRatioLayout(aspectRatio: thumbnailAspectRatio) {
-                    ZStack {
-                        Color.secondary.opacity(ColorOpacity.placeholderFill)
-
-                        if let image {
-                            Image(uiImage: image)
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                        } else if imageLoadState.phase == .loading {
-                            ProgressView()
-                        }
-                    }
+                    photoLayer
                 }
                 .frame(maxWidth: .infinity)
                 .clipShape(thumbnailShape)
@@ -341,6 +331,26 @@ struct SelectablePhotoThumbnail: View {
 
     private var accessibilityHint: String {
         presentation.accessibilityHint
+    }
+}
+
+extension SelectablePhotoThumbnail {
+    /// The placeholder, the spinner, and the photo. The photo fades over the
+    /// placeholder once, when it first loads.
+    fileprivate var photoLayer: some View {
+        ZStack {
+            Color.secondary.opacity(ColorOpacity.placeholderFill)
+
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .transition(.opacity)
+            } else if imageLoadState.phase == .loading {
+                ProgressView()
+            }
+        }
+        .alikeAnimation(.appInteractiveFast, value: image != nil)
     }
 }
 
