@@ -14,8 +14,7 @@ struct AnimationsTests {
     }
 
     @Test func testSpringBouncyAnimation() {
-        #expect(Animations.springBouncy == .spring(response: 0.6, dampingFraction: 0.7, blendDuration: 0))
-        #expect(Animations.springBouncy == .appBouncy)
+        #expect(Animation.appBouncy == .spring(response: 0.6, dampingFraction: 0.7, blendDuration: 0))
     }
 
     // MARK: - Timing Animations
@@ -35,13 +34,11 @@ struct AnimationsTests {
     // MARK: - Custom Animations
 
     @Test func testQuickAnimation() {
-        #expect(Animations.quick == .spring(response: 0.3, dampingFraction: 0.75, blendDuration: 0))
-        #expect(Animations.quick == .appQuick)
+        #expect(Animation.appQuick == .spring(response: 0.3, dampingFraction: 0.75, blendDuration: 0))
     }
 
     @Test func testSmoothAnimation() {
-        #expect(Animations.smooth == .spring(response: 0.4, dampingFraction: 0.8, blendDuration: 0))
-        #expect(Animations.smooth == .appSmooth)
+        #expect(Animation.appSmooth == .spring(response: 0.4, dampingFraction: 0.8, blendDuration: 0))
     }
 
     // MARK: - Consistency
@@ -49,7 +46,7 @@ struct AnimationsTests {
     @Test func testAnimationsAreNotIdentical() {
         #expect(Animations.spring != Animations.easeInOut)
         #expect(Animations.easeIn != Animations.easeOut)
-        #expect(Animations.quick != Animations.smooth)
-        #expect(Animations.springSoft != Animations.springBouncy)
+        #expect(Animation.appQuick != Animation.appSmooth)
+        #expect(Animations.springSoft != Animation.appBouncy)
     }
 }

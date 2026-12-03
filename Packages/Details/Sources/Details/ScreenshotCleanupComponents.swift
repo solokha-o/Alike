@@ -241,13 +241,20 @@ struct ScreenshotCleanupActionBar: View {
         .accessibilityHint(Text(DetailsL10n.Common.moveCurrentlySelectedPhotosRecently))
     }
 
-    private var actionVisibilityAnimation: Animation {
-        reduceMotion ? .easeInOut(duration: 0.12) : .appInteractiveFast
+    private var actionVisibilityAnimation: Animation? {
+        MotionPreference.animation(
+            .appInteractiveFast,
+            reduced: .easeInOut(duration: 0.12),
+            reduceMotion: reduceMotion
+        )
     }
 
     private var actionVisibilityTransition: AnyTransition {
-        guard !reduceMotion else { return .opacity }
-        return .asymmetric(
+        MotionPreference.transition(fullActionVisibilityTransition, reduceMotion: reduceMotion)
+    }
+
+    private var fullActionVisibilityTransition: AnyTransition {
+        .asymmetric(
             insertion: .move(edge: .bottom)
                 .combined(with: .scale(scale: 0.9, anchor: .bottom))
                 .combined(with: .opacity),

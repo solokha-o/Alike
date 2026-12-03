@@ -205,8 +205,10 @@ public struct ClusterDetailsView: View {
     }
 
     private var actionBarTransition: AnyTransition {
-        guard !reduceMotion else { return .opacity }
-        return .move(edge: .bottom).combined(with: .opacity)
+        MotionPreference.transition(
+            .move(edge: .bottom).combined(with: .opacity),
+            reduceMotion: reduceMotion
+        )
     }
 
     private var loadedContent: some View {

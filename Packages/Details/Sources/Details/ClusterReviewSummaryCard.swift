@@ -17,7 +17,6 @@ struct ClusterReviewSummaryCard: View {
         case none
     }
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Latches once the foreign-edit note has been shown, so the height it
     /// takes stays reserved after the note itself goes away.
     @State private var hasShownForeignEditNote = false
@@ -213,10 +212,10 @@ struct ClusterReviewSummaryCard: View {
         // A crossfade, not a pop, whichever of the three states changes: the
         // choosing state settling into a pick, the reason line landing once
         // scoring completes, or the foreign-edit note appearing.
-        .animation(reduceMotion ? nil : .appSmooth, value: isChoosingBestShot)
-        .animation(reduceMotion ? nil : .appSmooth, value: bestShotConfidence)
-        .animation(reduceMotion ? nil : .appSmooth, value: bestShotReasonCodes)
-        .animation(reduceMotion ? nil : .appSmooth, value: isBestShotEditedElsewhere)
+        .alikeAnimation(.appSmooth, value: isChoosingBestShot)
+        .alikeAnimation(.appSmooth, value: bestShotConfidence)
+        .alikeAnimation(.appSmooth, value: bestShotReasonCodes)
+        .alikeAnimation(.appSmooth, value: isBestShotEditedElsewhere)
     }
 
     private var bestShotTitle: String {
@@ -363,7 +362,7 @@ struct ClusterReviewSummaryCard: View {
                 )
         }
         .frame(width: width, height: width)
-        .animation(reduceMotion ? nil : .appSmooth, value: artworkIdentity)
+        .alikeAnimation(.appSmooth, value: artworkIdentity)
     }
 
     @ViewBuilder

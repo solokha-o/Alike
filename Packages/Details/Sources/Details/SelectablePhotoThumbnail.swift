@@ -219,7 +219,10 @@ struct SelectablePhotoThumbnail: View {
     /// A settle-in fade rather than a pop when the measured ranking lands;
     /// under reduce motion the scale drops and only the fade remains.
     private var bestShotBadgeTransition: AnyTransition {
-        reduceMotion ? .opacity : .scale(scale: 0.92).combined(with: .opacity)
+        MotionPreference.transition(
+            .scale(scale: 0.92).combined(with: .opacity),
+            reduceMotion: reduceMotion
+        )
     }
 
     private var thumbnailShape: RoundedRectangle {

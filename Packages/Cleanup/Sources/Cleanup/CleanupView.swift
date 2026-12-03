@@ -164,10 +164,7 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
         .scrollPosition(id: $scrollAnchorID)
         .overlay(alignment: .top) {
             reconciliationOverlay
-                .animation(
-                    accessibilityReduceMotion ? nil : .appSmooth,
-                    value: workspace.reconciliationState
-                )
+                .alikeAnimation(.appSmooth, value: workspace.reconciliationState)
         }
         .navigationTitle(Text(CleanupL10n.Main.cleanup))
 #if os(iOS)
@@ -234,11 +231,7 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
             .frame(maxWidth: .infinity)
             .padding(.horizontal, Spacing.medium)
             .padding(.top, Spacing.xSmall)
-            .transition(
-                accessibilityReduceMotion
-                    ? .opacity
-                    : .move(edge: .top).combined(with: .opacity)
-            )
+            .alikeTransition(.move(edge: .top).combined(with: .opacity))
             .zIndex(1)
             .task(id: state) {
                 await autoDismissReconciliationSuccess(state)
@@ -305,7 +298,7 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
     }
 
     private func dismissReconciliation(_ recordID: UUID) {
-        withAnimation(accessibilityReduceMotion ? nil : .appSmooth) {
+        alikeWithAnimation(.appSmooth, reduceMotion: accessibilityReduceMotion) {
             dismissedReconciliationID = recordID
         }
     }
