@@ -49,12 +49,16 @@ public struct ScannerView: View {
 
                     if homePresentation.progress == nil {
                         supportingContent
+                            .alikeTransition(.alikeRise)
 
                         if viewModel.pendingPostScanPremiumOffer != nil {
                             ScannerPremiumOfferCard(action: presentPremiumOffer)
+                                .alikeTransition(.alikeRise)
                         }
                     }
                 }
+                .alikeAnimation(.appSmooth, value: homePresentation.progress == nil)
+                .alikeAnimation(.appSmooth, value: viewModel.pendingPostScanPremiumOffer != nil)
                 .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity)
                 .padding(Spacing.medium)

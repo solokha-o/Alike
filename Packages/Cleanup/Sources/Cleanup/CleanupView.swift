@@ -216,16 +216,22 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
                 onRequestScan: onRequestScan
             )
             .animation(.appSmooth, value: displayedScanOperation)
-            switch workspace.contentState {
-            case .notLoaded:
-                ProgressView().padding(.top, Spacing.xxLarge)
-            case .neverScanned:
-                neverScanned
-            case .unavailable(let message):
-                unavailable(message)
-            case .content:
-                cleanupContent(router: router)
+            Group {
+                switch workspace.contentState {
+                case .notLoaded:
+                    ProgressView().padding(.top, Spacing.xxLarge)
+                case .neverScanned:
+                    neverScanned
+                case .unavailable(let message):
+                    unavailable(message)
+                case .content:
+                    cleanupContent(router: router)
+                        .alikeAnimation(.appInteractive, value: arrangement.orderedIDs)
+                        .alikeAnimation(.appInteractive, value: selectedGridColumnCount)
+                }
             }
+            .transition(.opacity)
+            .alikeAnimation(.appSmooth, value: CleanupContentPhase(workspace.contentState))
         }
         .padding(Spacing.medium)
     }

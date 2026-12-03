@@ -50,6 +50,17 @@ extension Animation {
     public static let appInteractiveFast = Animation.snappy(duration: 0.18, extraBounce: 0.04)
 }
 
+// MARK: - Transitions
+
+extension AnyTransition {
+    /// A tile or card that appears or leaves in place: fades and settles from 96 %.
+    public static var alikeSettle: AnyTransition { .opacity.combined(with: .scale(scale: 0.96)) }
+
+    /// Supporting content that comes in under a primary element: fades and rises
+    /// from the bottom edge.
+    public static var alikeRise: AnyTransition { .opacity.combined(with: .move(edge: .bottom)) }
+}
+
 // MARK: - Button Scale Effect
 
 public struct ScaleButtonStyle: ButtonStyle {
