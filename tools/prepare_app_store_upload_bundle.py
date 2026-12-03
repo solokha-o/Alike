@@ -1186,7 +1186,7 @@ METADATA = {
         "description": NL_NL_DESCRIPTION,
         "keywords": "opruimen,opschonen,opslag,galerij,telefoon,sorteren,ruimte,vergelijkbare,wazige,fotos,swipe,clean",
         "promotional_text": "Win ruimte terug: je ziet vóór het verwijderen hoeveel er vrijkomt, en geen foto verlaat je iPhone. Pro: 7 dagen gratis op het jaarabonnement. Geen reclame, geen account.",
-        "release_notes": "Alike beweegt nu soepeler. Een groep zoomt bij openen uit zijn kaart en bij sluiten terug, en een foto zoomt uit zijn miniatuur.\n\nHet groepsraster springt niet meer als je sorteert, filtert, het aantal kolommen wijzigt of een controle afrondt. Schermen, meldingen en foto's verschijnen met een vervaging, en de getallen in widgets rollen naar hun nieuwe waarde.\n\nMet ‘Verminder beweging’ aan gebruikt Alike in plaats daarvan korte vervagingen.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
+        "release_notes": "Alike beweegt nu soepeler. Een groep zoomt bij openen uit zijn kaart en bij sluiten terug, en een foto zoomt uit zijn miniatuur.\n\nHet groepsraster springt niet meer als je sorteert, filtert, het aantal kolommen wijzigt of een controle afrondt. Schermen, meldingen en foto's faden zacht in, en de getallen in widgets rollen naar hun nieuwe waarde.\n\nMet ‘Verminder beweging’ aan gebruikt Alike in plaats daarvan korte overgangen.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
     },
     "pl": {
         "subtitle": "Czyszczenie galerii, duplikaty",
