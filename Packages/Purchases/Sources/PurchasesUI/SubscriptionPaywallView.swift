@@ -417,19 +417,19 @@ public struct SubscriptionPaywallView: View {
     }
 
     private var stateAnimation: Animation? {
-        reduceMotion ? nil : .appSmooth
+        MotionPreference.animation(.appSmooth, reduceMotion: reduceMotion)
     }
 
     private var interactionAnimation: Animation? {
-        reduceMotion ? nil : .appInteractive
+        MotionPreference.animation(.appInteractive, reduceMotion: reduceMotion)
     }
 
     private var feedbackTransition: AnyTransition {
-        reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity)
+        MotionPreference.transition(.move(edge: .top).combined(with: .opacity), reduceMotion: reduceMotion)
     }
 
     private var activeStatusTransition: AnyTransition {
-        reduceMotion ? .opacity : .scale(scale: 0.96).combined(with: .opacity)
+        MotionPreference.transition(.scale(scale: 0.96).combined(with: .opacity), reduceMotion: reduceMotion)
     }
 
     @ViewBuilder

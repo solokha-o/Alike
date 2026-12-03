@@ -30,6 +30,9 @@ public struct ClusterDetailsView: View {
     @State private var viewModel: ClusterDetailsViewModel
     @PhotoGridColumnPreference private var selectedGridColumnCount
     @State private var selectedAsset: SelectedAsset?
+    /// The photo the pager shows now; the pager zooms back into its thumbnail.
+    @State private var zoomedAssetID: String?
+    @Namespace private var photoZoom
     @State private var presentedPremiumFeature: PremiumFeature?
     @State private var enhancementRequest: EnhancementRequest?
 
@@ -136,8 +139,8 @@ public struct ClusterDetailsView: View {
             }
         }
         .fullScreenCover(item: $selectedAsset) { selection in
-            FullscreenPhotoPagerView(assets: viewModel.assets, selectedIndex: selection.index)
-                .photoPagerTransition()
+            FullscreenPhotoPagerView(assets: viewModel.assets, selectedIndex: selection.index) { zoomedAssetID = $0 }
+                .photoPagerTransition(assetID: zoomedAssetID ?? selection.id, in: photoZoom)
         }
         .sheet(item: $presentedPremiumFeature) { _ in
             SubscriptionPaywallView(
@@ -205,8 +208,10 @@ public struct ClusterDetailsView: View {
     }
 
     private var actionBarTransition: AnyTransition {
-        guard !reduceMotion else { return .opacity }
-        return .move(edge: .bottom).combined(with: .opacity)
+        MotionPreference.transition(
+            .move(edge: .bottom).combined(with: .opacity),
+            reduceMotion: reduceMotion
+        )
     }
 
     private var loadedContent: some View {
@@ -221,6 +226,7 @@ public struct ClusterDetailsView: View {
                     isExecuting: viewModel.isDeleting
                 )
                 .dsReadableContentWidth()
+                .alikeTransition(.alikeSettle)
             } else {
                 if viewModel.hasAssets {
                     ClusterReviewSummaryCard(
@@ -293,6 +299,7 @@ public struct ClusterDetailsView: View {
                                 },
                                 onOpenOriginal: {
                                     if let index = viewModel.assetIndex(for: asset.localIdentifier) {
+                                        zoomedAssetID = asset.localIdentifier
                                         selectedAsset = SelectedAsset(asset: asset, index: index)
                                     }
                                 },
@@ -327,6 +334,7 @@ public struct ClusterDetailsView: View {
                                     action.perform(on: viewModel, assetID: asset.localIdentifier)
                                 }
                             )
+                            .alikeZoomSource(id: asset.localIdentifier, in: photoZoom)
                             .transition(
                                 .asymmetric(
                                     insertion: .scale(scale: 0.94).combined(with: .opacity),
@@ -339,6 +347,9 @@ public struct ClusterDetailsView: View {
                 }
             }
         }
+        // The grid hands over to the progress card when the deletion starts, and
+        // back if it fails, instead of jumping.
+        .alikeAnimation(.appSmooth, value: viewModel.isDeleting)
         .padding(.horizontal, Spacing.medium)
         .padding(.top, Spacing.small)
         .padding(.bottom, Spacing.medium)

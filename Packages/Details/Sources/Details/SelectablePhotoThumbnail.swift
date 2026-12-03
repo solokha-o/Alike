@@ -37,17 +37,7 @@ struct SelectablePhotoThumbnail: View {
         ZStack {
             Button(action: toggleSelectionUnlessSwiped) {
                 PhotoThumbnailAspectRatioLayout(aspectRatio: thumbnailAspectRatio) {
-                    ZStack {
-                        Color.secondary.opacity(ColorOpacity.placeholderFill)
-
-                        if let image {
-                            Image(uiImage: image)
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                        } else if imageLoadState.phase == .loading {
-                            ProgressView()
-                        }
-                    }
+                    photoLayer
                 }
                 .frame(maxWidth: .infinity)
                 .clipShape(thumbnailShape)
@@ -219,7 +209,10 @@ struct SelectablePhotoThumbnail: View {
     /// A settle-in fade rather than a pop when the measured ranking lands;
     /// under reduce motion the scale drops and only the fade remains.
     private var bestShotBadgeTransition: AnyTransition {
-        reduceMotion ? .opacity : .scale(scale: 0.92).combined(with: .opacity)
+        MotionPreference.transition(
+            .scale(scale: 0.92).combined(with: .opacity),
+            reduceMotion: reduceMotion
+        )
     }
 
     private var thumbnailShape: RoundedRectangle {
@@ -338,6 +331,26 @@ struct SelectablePhotoThumbnail: View {
 
     private var accessibilityHint: String {
         presentation.accessibilityHint
+    }
+}
+
+extension SelectablePhotoThumbnail {
+    /// The placeholder, the spinner, and the photo. The photo fades over the
+    /// placeholder once, when it first loads.
+    fileprivate var photoLayer: some View {
+        ZStack {
+            Color.secondary.opacity(ColorOpacity.placeholderFill)
+
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .transition(.opacity)
+            } else if imageLoadState.phase == .loading {
+                ProgressView()
+            }
+        }
+        .alikeAnimation(.appInteractiveFast, value: image != nil)
     }
 }
 

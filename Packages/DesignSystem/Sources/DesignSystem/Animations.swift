@@ -10,6 +10,7 @@ public enum Animations {
     public static let springSoft = Animation.spring(response: 0.5, dampingFraction: 0.85, blendDuration: 0)
 
     /// Bouncy spring animation
+    @available(*, deprecated, renamed: "Animation.appBouncy", message: "Same value as Animation.appBouncy. Kept because the token is public.")
     public static let springBouncy = Animation.spring(response: 0.6, dampingFraction: 0.7, blendDuration: 0)
 
     /// Ease in out timing animation
@@ -22,9 +23,11 @@ public enum Animations {
     public static let easeOut = Animation.easeOut(duration: 0.25)
 
     /// Quick spring animation
+    @available(*, deprecated, renamed: "Animation.appQuick", message: "Same value as Animation.appQuick. Kept because the token is public.")
     public static let quick = Animation.spring(response: 0.3, dampingFraction: 0.75, blendDuration: 0)
 
     /// Smooth spring animation
+    @available(*, deprecated, renamed: "Animation.appSmooth", message: "Same value as Animation.appSmooth. Kept because the token is public.")
     public static let smooth = Animation.spring(response: 0.4, dampingFraction: 0.8, blendDuration: 0)
 }
 
@@ -45,6 +48,17 @@ extension Animation {
 
     /// Fast interaction animation for lightweight control updates.
     public static let appInteractiveFast = Animation.snappy(duration: 0.18, extraBounce: 0.04)
+}
+
+// MARK: - Transitions
+
+extension AnyTransition {
+    /// A tile or card that appears or leaves in place: fades and settles from 96 %.
+    public static var alikeSettle: AnyTransition { .opacity.combined(with: .scale(scale: 0.96)) }
+
+    /// Supporting content that comes in under a primary element: fades and rises
+    /// from the bottom edge.
+    public static var alikeRise: AnyTransition { .opacity.combined(with: .move(edge: .bottom)) }
 }
 
 // MARK: - Button Scale Effect

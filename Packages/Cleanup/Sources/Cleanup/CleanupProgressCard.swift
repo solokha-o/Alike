@@ -33,6 +33,7 @@ struct CleanupProgressCard: View {
         }
         .padding(Spacing.medium)
         .alikeGlassSurface()
+        .alikeAnimation(.appSmooth, value: progress)
     }
 
     @ViewBuilder
@@ -94,6 +95,7 @@ struct CleanupProgressCard: View {
     private func metric(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(.caption.bold()).monospacedDigit()
+                .contentTransition(.numericText())
             Text(label).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

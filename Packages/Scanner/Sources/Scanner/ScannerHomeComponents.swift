@@ -4,7 +4,6 @@ import DesignSystem
 import SwiftUI
 
 struct ScannerHomeHero: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let presentation: ScannerHomePresentation
@@ -41,10 +40,7 @@ struct ScannerHomeHero: View {
         .frame(maxWidth: .infinity)
         .padding(Spacing.large)
         .alikeGlassSurface(cornerRadius: CornerRadius.large)
-        .animation(
-            reduceMotion ? nil : .appQuick,
-            value: presentation.visualPhase
-        )
+        .alikeAnimation(.appQuick, value: presentation.visualPhase)
     }
 
     private var heroWidth: CGFloat {
@@ -62,10 +58,7 @@ struct ScannerHomeHero: View {
                 .monospacedDigit()
                 .contentTransition(.numericText(value: progress))
         }
-        .animation(
-            reduceMotion ? nil : .linear(duration: 0.12),
-            value: progress
-        )
+        .alikeAnimation(.linear(duration: 0.12), value: progress)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(ScannerL10n.ScannerHomeComponents.scanningProgress))
         .accessibilityValue(Text(progress.formatted(.alikePercent)))

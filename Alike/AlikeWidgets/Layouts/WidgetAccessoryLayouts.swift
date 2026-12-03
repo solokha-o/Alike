@@ -80,6 +80,7 @@ struct WidgetCircularLayout: View {
     private func figureText(_ figure: WidgetHeadlineParts) -> some View {
         (Text(figure.accent).fontWeight(.bold) + Text(figure.rest ?? ""))
             .font(.system(size: WidgetAccessoryMetrics.circularFigureSize, design: .rounded))
+            .contentTransition(.numericText())
             .lineLimit(1)
             .minimumScaleFactor(WidgetAccessoryMetrics.circularFigureMinimumScale)
             .widgetAccentable()

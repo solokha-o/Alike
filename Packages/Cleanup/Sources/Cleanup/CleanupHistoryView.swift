@@ -14,6 +14,7 @@ struct CleanupHistoryView: View {
         List {
             historyContent
         }
+        .alikeAnimation(.appSmooth, value: state)
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Color.secondaryBackground.ignoresSafeArea())
