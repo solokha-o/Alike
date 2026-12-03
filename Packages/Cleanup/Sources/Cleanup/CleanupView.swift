@@ -59,6 +59,8 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
     @State private var dismissedReconciliationID: UUID?
     @State private var arrangement = CleanupClusterArrangement()
     @State private var scrollAnchorID: String?
+    /// The cluster screen zooms out of the card that opened it.
+    @Namespace private var clusterZoom
 
     public init(
         workspace: CleanupWorkspaceModel,
@@ -143,6 +145,7 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
                     onCleanupCompleted: reconcile
                 )
             )
+            .alikeZoomTransition(sourceID: cluster.id, in: clusterZoom)
         case .history:
             CleanupHistoryView(
                 repository: workspace.cleanupHistoryRepository
@@ -353,10 +356,10 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
             }
         } else {
             if !arrangement.needsReview.isEmpty {
-                CleanupClusterSection(title: CleanupL10n.Main.needsReview, subtitle: CleanupL10n.Main.newChangedClustersAfterLatest, clusters: arrangement.needsReview, gridColumns: selectedGridColumnCount, workspace: workspace) { router.push(.cluster($0)) }
+                CleanupClusterSection(title: CleanupL10n.Main.needsReview, subtitle: CleanupL10n.Main.newChangedClustersAfterLatest, clusters: arrangement.needsReview, gridColumns: selectedGridColumnCount, workspace: workspace, zoomNamespace: clusterZoom) { router.push(.cluster($0)) }
             }
             if !arrangement.remaining.isEmpty {
-                CleanupClusterSection(title: CleanupL10n.Main.allClusters, subtitle: CleanupL10n.Main.everythingElseStillAvailableCleanup, clusters: arrangement.remaining, gridColumns: selectedGridColumnCount, workspace: workspace) { router.push(.cluster($0)) }
+                CleanupClusterSection(title: CleanupL10n.Main.allClusters, subtitle: CleanupL10n.Main.everythingElseStillAvailableCleanup, clusters: arrangement.remaining, gridColumns: selectedGridColumnCount, workspace: workspace, zoomNamespace: clusterZoom) { router.push(.cluster($0)) }
             }
         }
     }

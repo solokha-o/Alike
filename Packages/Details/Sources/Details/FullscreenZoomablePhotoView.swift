@@ -8,11 +8,14 @@ import SwiftUI
 /// Paging fullscreen photo viewer shared by Similar Photos and category cleanup.
 struct FullscreenPhotoPagerView: View {
     let assets: [PHAsset]
+    /// Reports the photo on screen, so the zoom back lands on its thumbnail.
+    private let onCurrentAssetChange: (String) -> Void
     @State private var currentIndex: Int
     @Environment(\.dismiss) private var dismiss
 
-    init(assets: [PHAsset], selectedIndex: Int) {
+    init(assets: [PHAsset], selectedIndex: Int, onCurrentAssetChange: @escaping (String) -> Void = { _ in }) {
         self.assets = assets
+        self.onCurrentAssetChange = onCurrentAssetChange
         _currentIndex = State(initialValue: selectedIndex)
     }
 
@@ -27,6 +30,10 @@ struct FullscreenPhotoPagerView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .automatic))
+            .onChange(of: currentIndex) { _, index in
+                guard assets.indices.contains(index) else { return }
+                onCurrentAssetChange(assets[index].localIdentifier)
+            }
 
             Button {
                 dismiss()
@@ -275,15 +282,10 @@ struct FullscreenPhotoLoadFailureView: View {
 }
 
 extension View {
-    /// The photo grid and the black pager share the same picture, so on iOS 27
-    /// the pager fades in over the grid instead of sliding up from the bottom.
-    @ViewBuilder
-    func photoPagerTransition() -> some View {
-        if #available(iOS 27.0, *) {
-            navigationTransition(.crossFade)
-        } else {
-            self
-        }
+    /// The pager zooms out of the thumbnail of the photo on screen and back into
+    /// it, so the person sees where the photo lives in the grid.
+    func photoPagerTransition(assetID: String, in namespace: Namespace.ID) -> some View {
+        alikeZoomTransition(sourceID: assetID, in: namespace)
     }
 }
 
