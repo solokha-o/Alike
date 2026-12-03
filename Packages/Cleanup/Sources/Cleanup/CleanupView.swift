@@ -58,6 +58,9 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
     @State private var categoryError: String?
     @State private var dismissedReconciliationID: UUID?
     @State private var arrangement = CleanupClusterArrangement()
+    /// Changes when the order or set of visible clusters changes. The grid animates
+    /// on it, so a body pass does not rebuild and compare every cluster ID.
+    @State private var arrangementRevision = 0
     @State private var scrollAnchorID: String?
     /// The cluster screen zooms out of the card that opened it.
     @Namespace private var clusterZoom
@@ -226,7 +229,7 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
                     unavailable(message)
                 case .content:
                     cleanupContent(router: router)
-                        .alikeAnimation(.appInteractive, value: arrangement.orderedIDs)
+                        .alikeAnimation(.appInteractive, value: arrangementRevision)
                         .alikeAnimation(.appInteractive, value: selectedGridColumnCount)
                 }
             }
@@ -560,6 +563,9 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
             estimatedSavings: { workspace.reviewState(for: $0)?.estimatedSavingsBytes ?? 0 }
         )
         scrollAnchorID = updated.preservedAnchor(scrollAnchorID, replacing: arrangement)
+        if updated.orderedIDs != arrangement.orderedIDs {
+            arrangementRevision &+= 1
+        }
         arrangement = updated
     }
 }
