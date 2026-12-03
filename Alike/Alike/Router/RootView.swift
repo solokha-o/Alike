@@ -41,18 +41,24 @@ struct RootView: View {
                         }
                     }
                 ))
+                .transition(.opacity)
             case .welcome(let mode):
                 WelcomeView(isCompleted: .init(
                     get: { false },
                     set: { _ in router.completeWelcome() }
                 ), mode: mode, viewModel: AppComposition.makeWelcomeViewModel())
+                    .transition(.opacity)
             case .main:
                 MainTabView {
                     router.restartAfterDataDeletion()
                 }
+                // The app settles into place after onboarding; leaving it only fades.
+                .alikeTransition(.asymmetric(insertion: .alikeSettle, removal: .opacity))
             }
         }
-        .animation(.smooth, value: router.currentRoute)
+        // Reduce Motion keeps a short fade: an instant cut would hide that the
+        // screen changed.
+        .alikeAnimation(.appSmooth, reduced: .appInteractive, value: router.currentRoute)
     }
 }
 
