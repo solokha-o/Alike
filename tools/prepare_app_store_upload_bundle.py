@@ -1089,7 +1089,7 @@ METADATA = {
         # hence the four English words at the end.
         "keywords": "видалити,видалення,памʼяті,галерея,схожі,скріншот,місце,сховище,клінер,cleanup,storage,clean,up",
         "promotional_text": "Поверніть місце: видно, скільки звільниться, ще до видалення, і жодне фото не залишає iPhone. Pro: 7 днів безкоштовно на річному плані. Без реклами й акаунта.",
-        "release_notes": "Alike тепер працює плавніше. Усе на екрані рухається м’якше, поки ви наводите лад у фото. На iOS 18 і новіших групи й фото ще й відкриваються з плавним наближенням.\n\nЯкщо ви ввімкнули «Зменшення руху», Alike зведе анімації до мінімуму.\n\nПомітили щось? Напишіть мені через посилання на підтримку на сторінці App Store.",
+        "release_notes": "Alike тепер працює плавніше. Усе на екрані рухається м’якше, поки ви наводите лад у фото. Починаючи з iOS 18, групи й фото ще й відкриваються з плавним наближенням.\n\nЯкщо ви ввімкнули «Зменшення руху», Alike зведе анімації до мінімуму.\n\nПомітили щось? Напишіть мені через посилання на підтримку на сторінці App Store.",
     },
     # Subtitle and keyword words below come from each storefront's own search
     # suggestions and Search Popularity (September 2026), not from a translation
@@ -1179,21 +1179,21 @@ METADATA = {
         "description": IT_DESCRIPTION,
         "keywords": "doppioni,galleria,pulisci,ordina,immagini,duplicati,scatti,raffica,sfocate,uguali,doppie,rimuovi",
         "promotional_text": "Recupera spazio: vedi quanto liberi prima di eliminare qualcosa, e nessuna foto lascia il tuo iPhone. Pro: 7 giorni gratis nel piano annuale. Senza pubblicità né account.",
-        "release_notes": "Ora Alike risponde in modo più fluido. Tutto sullo schermo si muove con più delicatezza mentre metti in ordine la tua libreria. Su iOS 18 e versioni successive, gruppi e foto si aprono anche con uno zoom morbido.\n\nSe attivi «Riduci movimento», Alike riduce le animazioni al minimo.\n\nHai notato qualcosa? Scrivimi tramite il link di assistenza sulla pagina dell’App Store.",
+        "release_notes": "Ora Alike è più piacevole da usare. Tutto sullo schermo si muove in modo più fluido mentre metti in ordine la tua libreria. Su iOS 18 e versioni successive, gruppi e foto si aprono anche con un leggero effetto di zoom.\n\nSe attivi «Riduci movimento», Alike riduce le animazioni al minimo.\n\nHai notato qualcosa? Scrivimi tramite il link di assistenza sulla pagina dell’App Store.",
     },
     "nl-NL": {
         "subtitle": "Dubbele foto's verwijderen",
         "description": NL_NL_DESCRIPTION,
         "keywords": "opruimen,opschonen,opslag,galerij,telefoon,sorteren,ruimte,vergelijkbare,wazige,fotos,swipe,clean",
         "promotional_text": "Win ruimte terug: je ziet vóór het verwijderen hoeveel er vrijkomt, en geen foto verlaat je iPhone. Pro: 7 dagen gratis op het jaarabonnement. Geen reclame, geen account.",
-        "release_notes": "Alike voelt nu soepeler aan. Alles op het scherm beweegt rustiger terwijl je je fotobibliotheek opruimt. Vanaf iOS 18 openen groepen en foto's ook met een zachte zoom.\n\nZet je ‘Verminder beweging’ aan, dan beperkt Alike animaties tot een minimum.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
+        "release_notes": "Alike voelt nu soepeler aan. Alles op het scherm beweegt rustiger terwijl je je fotobibliotheek opruimt. Vanaf iOS 18 openen groepen en foto's ook met een subtiel zoomeffect.\n\nZet je ‘Verminder beweging’ aan, dan beperkt Alike animaties tot een minimum.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
     },
     "pl": {
         "subtitle": "Czyszczenie galerii, duplikaty",
         "description": PL_DESCRIPTION,
         "keywords": "usuwanie,zdjec,zdjęcia,podobne,pamieci,telefonu,sortowanie,porządki,miejsce,clean,swipe",
         "promotional_text": "Zobacz szacowane miejsce do odzyskania. Zdjęcia zostają na iPhonie. Plan roczny: 7 dni Pro gratis dla uprawnionych nowych subskrybentów. Bez reklam i konta.",
-        "release_notes": "Alike działa teraz płynniej. Wszystko na ekranie porusza się łagodniej, gdy porządkujesz bibliotekę zdjęć. W iOS 18 i nowszych grupy i zdjęcia otwierają się też z delikatnym przybliżeniem.\n\nJeśli włączysz „Redukuj ruch”, Alike ograniczy animacje do minimum.\n\nCoś zwróciło twoją uwagę? Napisz do mnie przez link do pomocy na stronie App Store.",
+        "release_notes": "Alike działa teraz płynniej. Wszystko na ekranie porusza się łagodniej, gdy porządkujesz bibliotekę zdjęć. Od iOS 18 grupy i zdjęcia otwierają się też z delikatnym przybliżeniem.\n\nJeśli włączysz „Redukuj ruch”, Alike ograniczy animacje do minimum.\n\nCoś zwróciło twoją uwagę? Napisz do mnie przez link do pomocy na stronie App Store.",
     },
     "tr": {
         "subtitle": "Fotoğraf silme ve temizleyici",
@@ -1207,7 +1207,7 @@ METADATA = {
         "description": ZH_HANT_DESCRIPTION,
         "keywords": "相似,刪除,儲存,空間,截圖,大師,瘦身,釋放,連拍,模糊,相片,圖庫,助手,管家,清除,容量,記憶體,近似,最佳,分類,工具,圖片,智能,神器,優化,幫手,快照",
         "promotional_text": "騰出空間：刪除之前就能看到可以釋出多少空間，而且沒有任何照片會離開你的 iPhone。Pro：年繳方案 7 天免費。沒有廣告，不需帳戶。",
-        "release_notes": "Alike 現在更流暢了。整理照片圖庫時，畫面上的一切都更加柔和平穩。在 iOS 18 或以上版本，群組和照片還會以輕柔的縮放效果打開。\n\n如果你開啟「減少動態效果」，Alike 會將動畫減到最少。\n\n發現什麼問題嗎？歡迎透過 App Store 頁面上的支援連結告訴我。",
+        "release_notes": "Alike 現在用起來更順手了。整理照片圖庫時，畫面上的動畫更流暢。在 iOS 18 或以上版本，群組和照片打開時還會帶有些微的縮放效果。\n\n如果你開啟「減少動態效果」，Alike 會將動畫減到最少。\n\n發現什麼問題嗎？歡迎透過 App Store 頁面上的支援連結告訴我。",
     },
     "ar-SA": {
         "subtitle": "حذف الصور المكررة من الجوال",
@@ -1216,7 +1216,7 @@ METADATA = {
         # in the SA storefront's suggestions.
         "keywords": "تنظيف,منظف,مساحة,تخزين,المكرره,الايفون,المتشابهة,معرض,ألبوم,ضبابية,لقطة,شاشة,ذاكرة,cleanup,storage",
         "promotional_text": "اعرف المساحة التي يمكنك استرجاعها قبل الحذف. صورك تبقى على iPhone. تجربة Pro مجانية لمدة 7 أيام بالخطة السنوية للمشتركين الجدد المؤهلين. بلا إعلانات أو حساب.",
-        "release_notes": "أصبح Alike الآن أكثر سلاسة. يتحرك كل ما على الشاشة بهدوء أكبر أثناء ترتيب مكتبة صورك. وفي iOS 18 والإصدارات الأحدث، تُفتح المجموعات والصور أيضًا بتكبير ناعم.\n\nإذا شغّلت «تقليل الحركة»، يقلّل Alike الرسوم المتحركة إلى الحد الأدنى.\n\nهل لاحظت شيئًا؟ أخبرني عبر رابط الدعم في صفحة App Store.",
+        "release_notes": "أصبح Alike الآن أكثر سلاسة. يتحرك كل ما على الشاشة بهدوء أكبر أثناء ترتيب مكتبة صورك. وفي iOS 18 والإصدارات الأحدث، تُفتح المجموعات والصور أيضًا مع تأثير تكبير خفيف.\n\nإذا شغّلت «تقليل الحركة»، يقلّل Alike الرسوم المتحركة إلى الحد الأدنى.\n\nهل لاحظت شيئًا؟ أخبرني عبر رابط الدعم في صفحة App Store.",
     },
 }
 
