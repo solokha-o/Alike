@@ -125,12 +125,14 @@ struct CleanupPersistentBanners: View {
                 showsProgress: true,
                 progress: progress
             )
+            .alikeTransition(.move(edge: .top).combined(with: .opacity))
         } else if case .failed(let message, .userInitiated) = scanOperation {
             CleanupStatusBanner(
                 icon: "exclamationmark.triangle.fill",
                 title: CleanupL10n.Main.scanFailed,
                 message: message
             )
+            .alikeTransition(.move(edge: .top).combined(with: .opacity))
         }
         if showsRescanPrompt {
             CleanupStatusBanner(
@@ -140,6 +142,7 @@ struct CleanupPersistentBanners: View {
                 actionTitle: CleanupL10n.Main.rescan,
                 action: onRequestScan
             )
+            .alikeTransition(.move(edge: .top).combined(with: .opacity))
         }
     }
 }

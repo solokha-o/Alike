@@ -107,6 +107,7 @@ struct FullscreenZoomablePhotoView: View {
                         .overlay(alignment: .bottom) {
                             previewStatusOverlay
                         }
+                        .transition(.opacity)
                 } else if imageLoadState.phase == .failed {
                     FullscreenPhotoLoadFailureView {
                         imageLoadAttempt += 1
@@ -117,6 +118,8 @@ struct FullscreenZoomablePhotoView: View {
                         .accessibilityLabel(Text(DetailsL10n.Common.loadingPhotoPreview))
                 }
             }
+            // The spinner hands over to the photo with a short fade, once.
+            .alikeAnimation(.appInteractiveFast, value: image != nil)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black)
             .task(id: imageLoadTaskID(for: targetSize)) {
