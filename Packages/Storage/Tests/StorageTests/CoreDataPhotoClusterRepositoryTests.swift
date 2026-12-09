@@ -549,6 +549,7 @@ struct ClusterAssemblyTests {
         ])
         let recorder = FetchRecorder()
         let handle = TaskHandle()
+        let cancellationSeen = Flag()
 
         let task = Task {
             try await repository.loadResolvedClusters(
@@ -556,6 +557,14 @@ struct ClusterAssemblyTests {
                 fetch: { identifiers in
                     recorder.record(identifiers, onMainThread: Thread.isMainThread)
                     handle.cancel()
+                    // `fetch` runs in the repository's detached worker. The outer
+                    // task forwards cancellation to it only once it waits on the
+                    // worker, which can be later than this line: without the wait,
+                    // the worker sometimes finished every batch first. Waiting here
+                    // pins the case under test — cancelled during a fetch.
+                    if Self.waitUntilCurrentTaskIsCancelled() {
+                        cancellationSeen.set()
+                    }
                     return identifiers.map { ($0, $0) }
                 },
                 build: { _, assets in assets }
@@ -565,6 +574,21 @@ struct ClusterAssemblyTests {
 
         await #expect(throws: CancellationError.self) { try await task.value }
         #expect(recorder.batchSizes == [1])
+        // Fails instead of passing by luck when the worker never saw the
+        // cancellation inside the fetch: a broken forward, or a timeout.
+        #expect(cancellationSeen.isSet, "the worker did not see the cancellation during the fetch")
+    }
+
+    /// Blocks the calling task until it is cancelled, for at most `timeout`.
+    /// Only for synchronous test callbacks that cannot `await`.
+    /// - Returns: `true` if the task was cancelled before the timeout.
+    private nonisolated static func waitUntilCurrentTaskIsCancelled(timeout: Duration = .seconds(5)) -> Bool {
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: timeout)
+        while !Task.isCancelled, clock.now < deadline {
+            Thread.sleep(forTimeInterval: 0.001)
+        }
+        return Task.isCancelled
     }
 
     @Test func cancelledLoadThrowsAndDoesNotFetch() async throws {
@@ -618,6 +642,18 @@ private final class TaskHandle: @unchecked Sendable {
         }
         task?.cancel()
     }
+}
+
+/// Locked by `lock`.
+private final class Flag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+
+    func set() {
+        lock.withLock { value = true }
+    }
+
+    var isSet: Bool { lock.withLock { value } }
 }
 
 private final class FetchRecorder: @unchecked Sendable {
