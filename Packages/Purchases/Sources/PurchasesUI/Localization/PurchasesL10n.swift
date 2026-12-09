@@ -96,6 +96,8 @@ public enum PurchasesL10n {
         public static var alikeProIsNowActive: String { PurchasesL10n.string("purchases.subscriptionPaywall.alikeProIsNowActive") }
         /// Your Alike Pro subscription was restored.
         public static var alikeProSubscriptionWasRestored: String { PurchasesL10n.string("purchases.subscriptionPaywall.alikeProSubscriptionWasRestored") }
+        /// Alike Pro was restored.
+        public static var alikeProWasRestored: String { PurchasesL10n.string("purchases.subscriptionPaywall.alikeProWasRestored") }
         /// Billed monthly
         public static var billedMonthly: String { PurchasesL10n.string("purchases.subscriptionPaywall.billedMonthly") }
         /// Billed yearly
@@ -110,6 +112,12 @@ public enum PurchasesL10n {
         public static var close: String { PurchasesL10n.string("purchases.subscriptionPaywall.close") }
         /// Continue with %@
         public static var continueWith: String { PurchasesL10n.string("purchases.subscriptionPaywall.continueWith") }
+        /// One-time purchase
+        public static var lifetimeOneTimePurchase: String { PurchasesL10n.string("purchases.subscriptionPaywall.lifetimeOneTimePurchase") }
+        /// The lifetime option is a one-time purchase. Payment is charged to your Apple Account once and never...
+        public static var lifetimeOneTimePurchaseNeverRenews: String { PurchasesL10n.string("purchases.subscriptionPaywall.lifetimeOneTimePurchaseNeverRenews") }
+        /// Pay once. No renewals.
+        public static var lifetimePayOnceNoRenewals: String { PurchasesL10n.string("purchases.subscriptionPaywall.lifetimePayOnceNoRenewals") }
         /// Loading App Store plans…
         public static var loadingAppStorePlans: String { PurchasesL10n.string("purchases.subscriptionPaywall.loadingAppStorePlans") }
         /// No active Alike Pro subscription was found.
@@ -136,6 +144,8 @@ public enum PurchasesL10n {
         public static var saveWithAnnualBilling: String { PurchasesL10n.string("purchases.subscriptionPaywall.saveWithAnnualBilling") }
         /// Select a subscription plan
         public static var selectASubscriptionPlan: String { PurchasesL10n.string("purchases.subscriptionPaywall.selectASubscriptionPlan") }
+        /// Select this purchase option
+        public static var selectThisPurchaseOption: String { PurchasesL10n.string("purchases.subscriptionPaywall.selectThisPurchaseOption") }
         /// Select this subscription plan
         public static var selectThisSubscriptionPlan: String { PurchasesL10n.string("purchases.subscriptionPaywall.selectThisSubscriptionPlan") }
         /// Smart screenshot and blurred-photo categories
