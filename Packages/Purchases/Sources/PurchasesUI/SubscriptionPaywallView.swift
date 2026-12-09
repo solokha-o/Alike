@@ -201,16 +201,20 @@ public struct SubscriptionPaywallView: View {
         }
     }
 
-    @ViewBuilder
     private func planCardLayout(usesGlass: Bool) -> some View {
-        if horizontalSizeClass == .regular {
-            HStack(alignment: .top, spacing: Spacing.small) {
-                planCards(usesGlass: usesGlass)
+        Group {
+            if horizontalSizeClass == .regular {
+                HStack(alignment: .top, spacing: Spacing.small) {
+                    planCards(usesGlass: usesGlass)
+                }
+            } else {
+                VStack(spacing: Spacing.small) {
+                    planCards(usesGlass: usesGlass)
+                }
             }
-        } else {
-            VStack(spacing: Spacing.small) {
-                planCards(usesGlass: usesGlass)
-            }
+        }
+        .onChange(of: visibleOptions) { _, options in
+            selectedOption = selectedOption.keptSelection(in: options)
         }
     }
 
@@ -223,7 +227,7 @@ public struct SubscriptionPaywallView: View {
     }
 
     private var showsLifetimeCard: Bool {
-        store?.productLoadState == .loaded && visibleOptions.contains(.lifetime)
+        !isPremium && store?.productLoadState == .loaded && visibleOptions.contains(.lifetime)
     }
 
     private func planCards(usesGlass: Bool) -> some View {
@@ -490,8 +494,11 @@ public struct SubscriptionPaywallView: View {
     }
 
     private var ownsLifetime: Bool {
-        guard let productID = store?.entitlementState.productID else { return false }
-        return productID == store?.lifetimeProduct?.id
+        PaywallOption.ownsLifetime(
+            entitledProductID: store?.entitlementState.productID,
+            lifetimeProductID: store?.lifetimeProductID,
+            showsLifetimeOption: showsLifetimeOption
+        )
     }
 
     private var activePlanDescription: String {
@@ -515,12 +522,7 @@ public struct SubscriptionPaywallView: View {
         Task {
             defer { isPurchasing = false }
             do {
-                let outcome: PurchaseOutcome =
-                    switch option {
-                    case .plan(let plan): try await store.purchase(plan: plan)
-                    case .lifetime: try await store.purchaseLifetime()
-                    }
-                switch outcome {
+                switch try await option.purchase(using: store) {
                 case .purchased:
                     purchaseFeedback = .success(PurchasesL10n.SubscriptionPaywall.alikeProIsNowActive)
                     activationEffectTrigger += 1
@@ -546,13 +548,8 @@ public struct SubscriptionPaywallView: View {
             defer { isRestoring = false }
             do {
                 try await store.restorePurchases()
-                if !store.entitlementState.isPremium {
-                    purchaseFeedback = .pending(PurchasesL10n.SubscriptionPaywall.noActiveAlikeProSubscription)
-                } else if ownsLifetime {
-                    purchaseFeedback = .success(PurchasesL10n.SubscriptionPaywall.alikeProWasRestored)
-                } else {
-                    purchaseFeedback = .success(PurchasesL10n.SubscriptionPaywall.alikeProSubscriptionWasRestored)
-                }
+                let feedback = PaywallRestoreFeedback(isPremium: store.entitlementState.isPremium, ownsLifetime: ownsLifetime)
+                purchaseFeedback = feedback == .nothingFound ? .pending(feedback.message) : .success(feedback.message)
             } catch {
                 logFailure(operation: "restore", details: error.localizedDescription)
                 purchaseFeedback = .failure(

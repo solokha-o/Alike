@@ -39,4 +39,66 @@ enum PaywallOption: Hashable, Sendable {
         guard showsLifetimeOption, hasLifetimeProduct else { return plans }
         return plans + [.lifetime]
     }
+
+    /// The selection to keep after the visible options change: the current one
+    /// while it is still on screen, otherwise the default.
+    func keptSelection(in visibleOptions: [PaywallOption]) -> PaywallOption {
+        visibleOptions.contains(self) ? self : .default
+    }
+
+    /// Buys this option: a plan through `purchase(plan:)`, lifetime through
+    /// `purchaseLifetime()`.
+    @MainActor
+    func purchase(using store: some PaywallPurchasing) async throws -> PurchaseOutcome {
+        switch self {
+        case .plan(let plan): try await store.purchase(plan: plan)
+        case .lifetime: try await store.purchaseLifetime()
+        }
+    }
+
+    /// Whether the paywall treats the customer as a lifetime owner. Always
+    /// `false` while the experiment flag is off, so the paywall reads as before.
+    static func ownsLifetime(
+        entitledProductID: String?,
+        lifetimeProductID: String?,
+        showsLifetimeOption: Bool
+    ) -> Bool {
+        guard showsLifetimeOption, let entitledProductID else { return false }
+        return entitledProductID == lifetimeProductID
+    }
 }
+
+/// What the paywall says after Restore Purchases.
+enum PaywallRestoreFeedback: Equatable {
+    case nothingFound
+    case lifetimeRestored
+    case subscriptionRestored
+
+    init(isPremium: Bool, ownsLifetime: Bool) {
+        if !isPremium {
+            self = .nothingFound
+        } else if ownsLifetime {
+            self = .lifetimeRestored
+        } else {
+            self = .subscriptionRestored
+        }
+    }
+
+    var message: String {
+        switch self {
+        case .nothingFound: PurchasesL10n.SubscriptionPaywall.noActiveAlikeProSubscription
+        case .lifetimeRestored: PurchasesL10n.SubscriptionPaywall.alikeProWasRestored
+        case .subscriptionRestored: PurchasesL10n.SubscriptionPaywall.alikeProSubscriptionWasRestored
+        }
+    }
+}
+
+/// The two purchase calls the paywall makes, so tests can check which one an
+/// option uses without StoreKit.
+@MainActor
+protocol PaywallPurchasing {
+    func purchase(plan: SubscriptionPlan) async throws -> PurchaseOutcome
+    func purchaseLifetime() async throws -> PurchaseOutcome
+}
+
+extension SubscriptionStore: PaywallPurchasing {}
