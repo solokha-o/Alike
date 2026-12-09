@@ -10,6 +10,7 @@ struct SubscriptionDisclosureTests {
     private static let disclosureKeys = [
         "purchases.subscriptionPaywall.subscriptionsRenewAutomaticallyUnlessCancelled",
         "purchases.subscriptionPaywall.yearlyPlanIncludes7Day",
+        "purchases.subscriptionPaywall.lifetimeOneTimePurchaseNeverRenews",
         "purchases.subscriptionPaywall.privacyPolicy",
         "purchases.subscriptionPaywall.termsOfUse",
     ]
@@ -49,11 +50,16 @@ struct SubscriptionDisclosureTests {
             titled: "Paragraph 2 — trial and cancellation",
             in: document
         )
+        let lifetimeParagraph = try parseParagraph(
+            titled: "Paragraph 3 — lifetime purchase",
+            in: document
+        )
         let linkRow = try parseLinkRow(in: document)
 
         let expectedByKey: [String: [String: String]] = [
             "purchases.subscriptionPaywall.subscriptionsRenewAutomaticallyUnlessCancelled": renewalParagraph,
             "purchases.subscriptionPaywall.yearlyPlanIncludes7Day": trialParagraph,
+            "purchases.subscriptionPaywall.lifetimeOneTimePurchaseNeverRenews": lifetimeParagraph,
             "purchases.subscriptionPaywall.privacyPolicy": linkRow.mapValues(\.privacyPolicy),
             "purchases.subscriptionPaywall.termsOfUse": linkRow.mapValues(\.termsOfUse),
         ]
