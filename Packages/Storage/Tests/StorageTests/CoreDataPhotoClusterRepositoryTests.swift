@@ -556,6 +556,12 @@ struct ClusterAssemblyTests {
                 fetch: { identifiers in
                     recorder.record(identifiers, onMainThread: Thread.isMainThread)
                     handle.cancel()
+                    // `fetch` runs in the repository's detached worker. The outer
+                    // task forwards cancellation to it only once it waits on the
+                    // worker, which can be later than this line: without the wait,
+                    // the worker sometimes finished every batch first. Waiting here
+                    // pins the case under test — cancelled during a fetch.
+                    Self.waitUntilCurrentTaskIsCancelled()
                     return identifiers.map { ($0, $0) }
                 },
                 build: { _, assets in assets }
@@ -565,6 +571,15 @@ struct ClusterAssemblyTests {
 
         await #expect(throws: CancellationError.self) { try await task.value }
         #expect(recorder.batchSizes == [1])
+    }
+
+    /// Blocks the calling task until it is cancelled, for at most `timeout`.
+    /// Only for synchronous test callbacks that cannot `await`.
+    private nonisolated static func waitUntilCurrentTaskIsCancelled(timeout: TimeInterval = 5) {
+        let deadline = Date(timeIntervalSinceNow: timeout)
+        while !Task.isCancelled, Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.001)
+        }
     }
 
     @Test func cancelledLoadThrowsAndDoesNotFetch() async throws {
