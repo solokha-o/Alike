@@ -84,6 +84,9 @@ public struct SubscriptionPaywallView: View {
                 .animation(stateAnimation, value: store?.productLoadState)
                 .animation(stateAnimation, value: purchaseFeedback)
                 .animation(stateAnimation, value: isPremium)
+                .onChange(of: visibleOptions) { _, options in
+                    selectedOption = selectedOption.keptSelection(in: options)
+                }
             }
             .safeAreaInset(edge: .bottom) {
                 if !isPremium {
@@ -201,20 +204,16 @@ public struct SubscriptionPaywallView: View {
         }
     }
 
+    @ViewBuilder
     private func planCardLayout(usesGlass: Bool) -> some View {
-        Group {
-            if horizontalSizeClass == .regular {
-                HStack(alignment: .top, spacing: Spacing.small) {
-                    planCards(usesGlass: usesGlass)
-                }
-            } else {
-                VStack(spacing: Spacing.small) {
-                    planCards(usesGlass: usesGlass)
-                }
+        if horizontalSizeClass == .regular {
+            HStack(alignment: .top, spacing: Spacing.small) {
+                planCards(usesGlass: usesGlass)
             }
-        }
-        .onChange(of: visibleOptions) { _, options in
-            selectedOption = selectedOption.keptSelection(in: options)
+        } else {
+            VStack(spacing: Spacing.small) {
+                planCards(usesGlass: usesGlass)
+            }
         }
     }
 
