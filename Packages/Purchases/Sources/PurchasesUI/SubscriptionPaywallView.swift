@@ -84,8 +84,9 @@ public struct SubscriptionPaywallView: View {
                 .animation(stateAnimation, value: store?.productLoadState)
                 .animation(stateAnimation, value: purchaseFeedback)
                 .animation(stateAnimation, value: isPremium)
-                .onChange(of: visibleOptions) { _, options in
-                    selectedOption = selectedOption.keptSelection(in: options)
+                // Only a finished load decides; a reload in progress keeps the choice.
+                .onChange(of: store?.productLoadState == .loaded ? visibleOptions : nil) { _, options in
+                    if let options { selectedOption = selectedOption.keptSelection(in: options) }
                 }
             }
             .safeAreaInset(edge: .bottom) {
