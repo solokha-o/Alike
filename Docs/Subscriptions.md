@@ -390,7 +390,7 @@ controls only for the scenario under test and restore their defaults afterward.
 | Expiration | Disable renewal or expire the transaction and confirm entitlement refresh removes premium. |
 | Revocation/refund | Revoke or refund the transaction and confirm entitlement refresh removes premium. |
 | Upgrade | Buy monthly, then yearly; yearly becomes the active higher-level entitlement. |
-| Lifetime | Run a Debug build with `Alike.storekit` and `-ShowLifetimeOption`: the paywall shows a third card ("One-time purchase", $49.99) and the third disclosure paragraph. Premium has no expiration date, outranks an active subscription, and a refund removes it. |
+| Lifetime | Run a Debug build with `Alike.storekit` and `-ShowLifetimeOption`: the paywall shows a third card ("One-time purchase", $49.99) and the third disclosure paragraph. Premium has no expiration date, outranks an active subscription. A refund removes the lifetime entitlement; Premium then stays only while a subscription is active. |
 | Trial eligibility | Use a clean transaction history to test the trial, then repurchase in the same group and verify the trial is no longer offered. |
 
 Before release, repeat purchase and restore checks with sandbox products from
