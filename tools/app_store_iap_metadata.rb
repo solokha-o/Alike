@@ -1220,9 +1220,359 @@ def upload_win_back_offer(client, options, today: Date.today, io: $stdout)
   action
 end
 
+# --- create-lifetime-product --------------------------------------------------
+#
+# Creates the non-consumable lifetime purchase in App Store Connect, step by
+# step: the product, its localizations, the price schedule, the availability
+# and the App Review screenshot. Every step is planned first as create,
+# unchanged or conflict. A conflict stops the command before any write, and a
+# dry run (the default) never writes. A second run after --apply shows every
+# step as unchanged, so a run that failed half-way is finished by running it
+# again.
+#
+# Endpoints (App Store Connect API, checked 10.12.2026):
+#   GET  /v1/apps/{id}/inAppPurchasesV2?filter[productId]=
+#   POST /v2/inAppPurchases                      InAppPurchaseV2CreateRequest
+#   GET  /v2/inAppPurchases/{id}/inAppPurchaseLocalizations
+#   POST /v1/inAppPurchaseLocalizations          InAppPurchaseLocalizationCreateRequest
+#   GET  /v2/inAppPurchases/{id}/pricePoints?filter[territory]=
+#   GET  /v1/inAppPurchasePricePoints/{id}/equalizations
+#   GET  /v2/inAppPurchases/{id}/iapPriceSchedule
+#   GET  /v1/inAppPurchasePriceSchedules/{id}/baseTerritory
+#   GET  /v1/inAppPurchasePriceSchedules/{id}/manualPrices
+#   POST /v1/inAppPurchasePriceSchedules         InAppPurchasePriceScheduleCreateRequest
+#   GET  /v1/territories
+#   GET  /v2/inAppPurchases/{id}/inAppPurchaseAvailability
+#   GET  /v1/inAppPurchaseAvailabilities/{id}/availableTerritories
+#   POST /v1/inAppPurchaseAvailabilities         InAppPurchaseAvailabilityCreateRequest
+#   GET  /v2/inAppPurchases/{id}/appStoreReviewScreenshot
+#   POST /v1/inAppPurchaseAppStoreReviewScreenshots (reserve, upload, commit)
+
+LIFETIME_PRODUCT_ID = "com.alike.app.pro.lifetime"
+LIFETIME_DEFAULT_TERRITORY = "USA"
+LIFETIME_DEFAULT_PRICE = "49.99"
+LIFETIME_DEFAULT_SCREENSHOT = File.join(ROOT_DIR, "Docs", "images", "review", "11-paywall-lifetime.png")
+LIFETIME_NAME_MAX_LENGTH = 30
+LIFETIME_DESCRIPTION_MAX_LENGTH = 45
+
+# A one-time purchase must not read as a subscription in any locale: the
+# subscription words of the 12 languages in the StoreKit file, matched
+# anywhere (Arabic and Chinese have no word boundaries), and the German "Abo"
+# only as a whole word.
+SUBSCRIPTION_WORD_PATTERNS = [
+  /subscri/i, /abonne/i, /abonnier/i, /\babo\b/i, /suscrip/i, /assinatura/i, /abbonament/i,
+  /abonament/i, /subskrypc/i, /abonelik/i, /підписк/i, /передплат/i, /訂閱/, /订阅/, /اشتراك/
+].freeze
+
+def parse_family_sharing(value)
+  case value.to_s.downcase
+  when "yes" then true
+  when "no" then false
+  else raise "--family-sharing must be yes or no, got #{value.inspect}"
+  end
+end
+
+def subscription_words(text)
+  SUBSCRIPTION_WORD_PATTERNS.map { |pattern| text.to_s[pattern] }.compact
+end
+
+def lifetime_payload_item(payload, product_id)
+  item = payload.fetch("consumables", []).find { |candidate| candidate.fetch("productID") == product_id }
+  raise "#{product_id} is not in the IAP metadata; run tools/prepare_app_store_upload_bundle.py" unless item
+  raise "#{product_id} is #{item["type"]} in the StoreKit file, not NonConsumable" unless item["type"] == "NonConsumable"
+
+  item
+end
+
+def validate_lifetime_localizations(localizations)
+  errors = []
+  errors << "no localizations" if localizations.empty?
+  errors << "no #{PRIMARY_LOCALE} localization" unless localizations.any? { |l| l.fetch("locale") == PRIMARY_LOCALE }
+  localizations.each do |localization|
+    locale = localization.fetch("locale")
+    name = localization.fetch("displayName", "")
+    description = localization.fetch("description", "")
+    errors << "#{locale} name must be 2-#{LIFETIME_NAME_MAX_LENGTH} characters" unless (2..LIFETIME_NAME_MAX_LENGTH).cover?(name.length)
+    errors << "#{locale} description must be 1-#{LIFETIME_DESCRIPTION_MAX_LENGTH} characters" unless (1..LIFETIME_DESCRIPTION_MAX_LENGTH).cover?(description.length)
+    words = subscription_words("#{name} #{description}")
+    errors << "#{locale} uses a subscription word (#{words.join(", ")})" unless words.empty?
+  end
+  raise "Lifetime localizations are not valid: #{errors.join("; ")}" unless errors.empty?
+end
+
+def find_iap(client, app_id, product_id)
+  query = URI.encode_www_form("filter[productId]" => product_id, "limit" => 200)
+  client.paged("/v1/apps/#{app_id}/inAppPurchasesV2?#{query}").find { |iap| iap.dig("attributes", "productId") == product_id }
+end
+
+def iap_price_point_for(client, iap_id, territory_id, price)
+  query = URI.encode_www_form("filter[territory]" => territory_id, "limit" => 8000)
+  points = client.paged("/v2/inAppPurchases/#{iap_id}/pricePoints?#{query}")
+                 .map { |point| { id: point.fetch("id"), price: BigDecimal(point.dig("attributes", "customerPrice")) } }
+  match = points.find { |point| point.fetch(:price) == price }
+  return match.fetch(:id) if match
+
+  nearby = points.map { |point| point.fetch(:price) }.sort_by { |candidate| (candidate - price).abs }.first(3)
+  raise "#{territory_id} has no in-app purchase price point at #{format_price(price)}; nearest: #{nearby.map { |p| format_price(p) }.join(", ")}"
+end
+
+def iap_equalization_count(client, point_id)
+  client.paged("/v1/inAppPurchasePricePoints/#{point_id}/equalizations?limit=8000").length
+end
+
+# The manual prices of the live schedule: { base:, prices: [{ territory:, price: }] },
+# or nil when the product has no price schedule yet.
+def live_iap_price_schedule(client, iap_id)
+  schedule = client.get_optional("/v2/inAppPurchases/#{iap_id}/iapPriceSchedule")
+  schedule_id = schedule&.dig("data", "id")
+  return nil unless schedule_id
+
+  base = client.get_optional("/v1/inAppPurchasePriceSchedules/#{schedule_id}/baseTerritory")&.dig("data", "id")
+  query = URI.encode_www_form("include" => "inAppPurchasePricePoint,territory", "limit" => 200)
+  response = client.paged_with_included("/v1/inAppPurchasePriceSchedules/#{schedule_id}/manualPrices?#{query}")
+  points = included_index(response.fetch(:included), "inAppPurchasePricePoints")
+  prices = response.fetch(:data).map do |row|
+    point_id = row.dig("relationships", "inAppPurchasePricePoint", "data", "id")
+    customer_price = points.dig(point_id, "attributes", "customerPrice")
+    { territory: row.dig("relationships", "territory", "data", "id"), price: customer_price && BigDecimal(customer_price) }
+  end
+  return nil if base.nil? && prices.empty?
+
+  { base: base, prices: prices }
+end
+
+def live_iap_availability(client, iap_id)
+  availability = client.get_optional("/v2/inAppPurchases/#{iap_id}/inAppPurchaseAvailability")
+  availability_id = availability&.dig("data", "id")
+  return nil unless availability_id
+
+  territories = client.paged("/v1/inAppPurchaseAvailabilities/#{availability_id}/availableTerritories?limit=200").map { |t| t.fetch("id") }
+  { new_territories: availability.dig("data", "attributes", "availableInNewTerritories"), territories: territories.sort }
+end
+
+def all_territories(client)
+  client.paged("/v1/territories?limit=200").map { |territory| territory.fetch("id") }.sort
+end
+
+def plan_lifetime_product(iap, name:, family_sharable:)
+  return { step: "product", action: "create", detail: "NON_CONSUMABLE name=#{name.inspect} familySharable=#{family_sharable}" } unless iap
+
+  attributes = iap.fetch("attributes", {})
+  differences = []
+  differences << "type #{attributes["inAppPurchaseType"]}" unless attributes["inAppPurchaseType"] == "NON_CONSUMABLE"
+  differences << "familySharable #{attributes["familySharable"].inspect} (wanted #{family_sharable})" unless attributes["familySharable"] == family_sharable
+  differences << "name #{attributes["name"].inspect} (wanted #{name.inspect})" unless attributes["name"] == name
+  detail = "id=#{iap.fetch("id")} state=#{attributes["state"]}"
+  return { step: "product", action: "unchanged", detail: detail } if differences.empty?
+
+  { step: "product", action: "conflict", detail: "#{detail}: #{differences.join(", ")}" }
+end
+
+def plan_lifetime_localizations(live_records, desired)
+  live = localizations_by_locale(live_records)
+  desired.map do |localization|
+    locale = localization.fetch("locale")
+    record = live[locale]
+    wanted = { "name" => localization.fetch("displayName"), "description" => localization.fetch("description") }
+    entry = { step: "localization #{locale}", locale: locale, attributes: wanted }
+    if record.nil?
+      entry.merge(action: "create", detail: "#{wanted["name"].inspect} / #{wanted["description"].inspect}")
+    elsif record.fetch("attributes").slice("name", "description") == wanted
+      entry.merge(action: "unchanged", detail: wanted["name"].inspect)
+    else
+      have = record.fetch("attributes").slice("name", "description")
+      entry.merge(action: "conflict", detail: "live #{have.values.map(&:inspect).join(" / ")}")
+    end
+  end
+end
+
+def plan_lifetime_price(live_schedule, territory:, price:, point_id:, equalized:)
+  wanted = "#{territory} #{format_price(price)} manual, Apple equalization elsewhere"
+  wanted += " (#{equalized} territories)" if equalized
+  wanted += " (price point resolved after the product exists)" unless point_id
+  return { step: "price schedule", action: "create", detail: wanted, point_id: point_id } if live_schedule.nil?
+
+  prices = live_schedule.fetch(:prices)
+  if live_schedule.fetch(:base) == territory && prices.length == 1 &&
+     prices.first.fetch(:territory) == territory && prices.first.fetch(:price) == price
+    return { step: "price schedule", action: "unchanged", detail: wanted }
+  end
+
+  live = prices.map { |row| "#{row[:territory]} #{format_price(row[:price])}" }.join(", ")
+  { step: "price schedule", action: "conflict", detail: "live base=#{live_schedule[:base].inspect} manual=[#{live}]" }
+end
+
+def plan_lifetime_availability(live_availability, territories)
+  wanted = "#{territories.length} territories, availableInNewTerritories=true"
+  return { step: "availability", action: "create", detail: wanted } if live_availability.nil?
+
+  if live_availability.fetch(:new_territories) == true && live_availability.fetch(:territories) == territories
+    return { step: "availability", action: "unchanged", detail: wanted }
+  end
+
+  missing = territories - live_availability.fetch(:territories)
+  extra = live_availability.fetch(:territories) - territories
+  { step: "availability", action: "conflict",
+    detail: "live #{live_availability[:territories].length} territories, " \
+            "availableInNewTerritories=#{live_availability[:new_territories].inspect}, " \
+            "missing=#{missing.first(10).join(",")} extra=#{extra.first(10).join(",")}" }
+end
+
+def plan_lifetime_screenshot(live_screenshot, path)
+  checksum = Digest::MD5.file(path).hexdigest
+  wanted = "#{File.basename(path)} md5=#{checksum}"
+  return { step: "review screenshot", action: "create", detail: wanted } if live_screenshot.nil?
+
+  attributes = live_screenshot.dig("data", "attributes") || {}
+  state = attributes.dig("assetDeliveryState", "state")
+  if attributes["sourceFileChecksum"] == checksum && state != "FAILED"
+    return { step: "review screenshot", action: "unchanged", detail: "#{wanted} state=#{state}" }
+  end
+
+  { step: "review screenshot", action: "conflict",
+    detail: "live #{attributes["fileName"]} md5=#{attributes["sourceFileChecksum"]} state=#{state}" }
+end
+
+def lifetime_product_payload(app_id:, product_id:, name:, family_sharable:)
+  {
+    data: {
+      type: "inAppPurchases",
+      attributes: { name: name, productId: product_id, inAppPurchaseType: "NON_CONSUMABLE", familySharable: family_sharable },
+      relationships: { app: { data: { type: "apps", id: app_id } } }
+    }
+  }
+end
+
+# One manual price in the base territory and no end date. App Store Connect
+# then sets every other territory to its equalized price on its own and keeps
+# it equalized when exchange rates or taxes change.
+def lifetime_price_schedule_payload(iap_id:, territory_id:, point_id:)
+  price_id = "${price-#{territory_id}}"
+  {
+    data: {
+      type: "inAppPurchasePriceSchedules",
+      relationships: {
+        inAppPurchase: { data: { type: "inAppPurchases", id: iap_id } },
+        baseTerritory: { data: { type: "territories", id: territory_id } },
+        manualPrices: { data: [{ type: "inAppPurchasePrices", id: price_id }] }
+      }
+    },
+    included: [
+      {
+        type: "inAppPurchasePrices",
+        id: price_id,
+        attributes: { startDate: nil },
+        relationships: {
+          inAppPurchaseV2: { data: { type: "inAppPurchases", id: iap_id } },
+          inAppPurchasePricePoint: { data: { type: "inAppPurchasePricePoints", id: point_id } }
+        }
+      }
+    ]
+  }
+end
+
+def lifetime_availability_payload(iap_id:, territories:)
+  {
+    data: {
+      type: "inAppPurchaseAvailabilities",
+      attributes: { availableInNewTerritories: true },
+      relationships: {
+        inAppPurchase: { data: { type: "inAppPurchases", id: iap_id } },
+        availableTerritories: { data: territories.map { |id| { type: "territories", id: id } } }
+      }
+    }
+  }
+end
+
+def lifetime_options(options)
+  family = options.fetch(:family_sharing) { raise "--family-sharing yes|no is required: the owner has not decided Family Sharing, and it cannot be turned off once on" }
+  {
+    product_id: options[:product] || LIFETIME_PRODUCT_ID,
+    family_sharable: parse_family_sharing(family),
+    territory: (options[:base_territory] || LIFETIME_DEFAULT_TERRITORY).upcase,
+    price: parse_price(options[:base_price] || LIFETIME_DEFAULT_PRICE, "--base-price"),
+    screenshot: options[:lifetime_screenshot_path] || LIFETIME_DEFAULT_SCREENSHOT
+  }
+end
+
+def create_lifetime_product(client, payload, options, io: $stdout)
+  settings = lifetime_options(options)
+  product_id = settings.fetch(:product_id)
+  screenshot = settings.fetch(:screenshot)
+  raise "Review screenshot not found: #{screenshot}" unless File.file?(screenshot)
+
+  item = lifetime_payload_item(payload, product_id)
+  localizations = item.fetch("localizations")
+  validate_lifetime_localizations(localizations)
+  name = item.fetch("referenceName")
+
+  app_id = app_id_for(client, options.fetch(:bundle_id))
+  iap = find_iap(client, app_id, product_id)
+  iap_id = iap&.fetch("id")
+  territories = all_territories(client)
+  point_id = iap_id && iap_price_point_for(client, iap_id, settings[:territory], settings[:price])
+  equalized = point_id && iap_equalization_count(client, point_id)
+
+  plan = [plan_lifetime_product(iap, name: name, family_sharable: settings[:family_sharable])]
+  plan.concat(plan_lifetime_localizations(iap_id ? in_app_purchase_localizations(client, iap_id) : [], localizations))
+  plan << plan_lifetime_price(iap_id && live_iap_price_schedule(client, iap_id), territory: settings[:territory],
+                              price: settings[:price], point_id: point_id, equalized: equalized)
+  plan << plan_lifetime_availability(iap_id && live_iap_availability(client, iap_id), territories)
+  plan << plan_lifetime_screenshot(iap_id && iap_review_screenshot(client, iap_id), screenshot)
+
+  io.puts "lifetime=#{product_id} app=#{app_id} mode=#{options[:apply] ? "apply" : "dry-run"}"
+  plan.each { |entry| io.puts "  #{entry[:action].ljust(9)} #{entry[:step]}: #{entry[:detail]}" }
+  counts = plan.group_by { |entry| entry[:action] }.transform_values(&:length)
+  io.puts "plan create=#{counts.fetch("create", 0)} unchanged=#{counts.fetch("unchanged", 0)} conflict=#{counts.fetch("conflict", 0)}"
+
+  conflicts = plan.select { |entry| entry[:action] == "conflict" }
+  unless conflicts.empty?
+    raise "#{conflicts.length} conflict(s); nothing written. Resolve them in App Store Connect: " \
+          "#{conflicts.map { |entry| entry[:step] }.join(", ")}"
+  end
+  return plan unless options[:apply]
+
+  apply_lifetime_plan(client, plan, app_id: app_id, iap_id: iap_id, name: name, settings: settings, territories: territories, io: io)
+  plan
+end
+
+def apply_lifetime_plan(client, plan, app_id:, iap_id:, name:, settings:, territories:, io:)
+  creates = plan.select { |entry| entry[:action] == "create" }
+  done = []
+  creates.each do |entry|
+    case entry[:step]
+    when "product"
+      iap_id = client.post("/v2/inAppPurchases", lifetime_product_payload(
+        app_id: app_id, product_id: settings[:product_id], name: name, family_sharable: settings[:family_sharable]
+      )).dig("data", "id")
+    when /\Alocalization /
+      client.post("/v1/inAppPurchaseLocalizations", create_localization_payload(
+        type: "inAppPurchaseLocalizations", attributes: entry[:attributes].merge("locale" => entry[:locale]),
+        relationship_name: "inAppPurchaseV2", related_type: "inAppPurchases", related_id: iap_id
+      ))
+    when "price schedule"
+      point_id = entry[:point_id] || iap_price_point_for(client, iap_id, settings[:territory], settings[:price])
+      client.post("/v1/inAppPurchasePriceSchedules",
+                  lifetime_price_schedule_payload(iap_id: iap_id, territory_id: settings[:territory], point_id: point_id))
+    when "availability"
+      client.post("/v1/inAppPurchaseAvailabilities", lifetime_availability_payload(iap_id: iap_id, territories: territories))
+    when "review screenshot"
+      create_screenshot(client: client, path: settings[:screenshot], create_path: "/v1/inAppPurchaseAppStoreReviewScreenshots",
+                        related_name: "inAppPurchaseV2", related_type: "inAppPurchases", related_id: iap_id,
+                        screenshot_type: "inAppPurchaseAppStoreReviewScreenshots",
+                        update_path_prefix: "/v1/inAppPurchaseAppStoreReviewScreenshots")
+    end
+    done << entry[:step]
+  rescue ApiError => e
+    raise "#{entry[:step]} failed after #{done.length} created (#{done.join(", ")}): #{e.message}. " \
+          "Re-run: created steps show as unchanged."
+  end
+  io.puts "applied created=#{done.length} id=#{iap_id}"
+end
+
 COMMANDS = %w[
   status upload-localizations upload-introductory-offers upload-review-screenshots
-  schedule-subscription-price cancel-subscription-price upload-win-back-offer
+  schedule-subscription-price cancel-subscription-price upload-win-back-offer create-lifetime-product
 ].freeze
 PRICE_COMMANDS = %w[schedule-subscription-price cancel-subscription-price upload-win-back-offer].freeze
 
@@ -1245,7 +1595,10 @@ def parse_options(argv)
   parser = OptionParser.new do |opts|
     opts.banner = "Usage: bundle exec ruby tools/app_store_iap_metadata.rb [#{COMMANDS.join("|")}] [options]"
     opts.on("--metadata PATH", "Path to app_store_connect_iap_metadata.json") { |value| options[:metadata_path] = value }
-    opts.on("--screenshot PATH", "Path to review screenshot image") { |value| options[:screenshot_path] = value }
+    opts.on("--screenshot PATH", "Path to review screenshot image") do |value|
+      options[:screenshot_path] = value
+      options[:lifetime_screenshot_path] = value
+    end
     opts.on("--env PATH", "Path to env file with App Store Connect credentials") { |value| options[:env_path] = value }
     opts.on("--no-env", "Do not load .env automatically") { options[:env_path] = nil }
     opts.separator ""
@@ -1277,6 +1630,10 @@ def parse_options(argv)
     opts.on("--end-date YYYY-MM-DD", "Last day of the win-back offer") { |value| options[:end_date] = value }
     opts.on("--priority VALUE", WIN_BACK_PRIORITIES.join(", ")) { |value| options[:priority] = value }
     opts.on("--promotion-intent VALUE", WIN_BACK_PROMOTION_INTENTS.join(", ")) { |value| options[:promotion_intent] = value }
+    opts.separator ""
+    opts.separator "create-lifetime-product (dry-run unless --apply; --product, --base-territory, --base-price and"
+    opts.separator "--screenshot default to #{LIFETIME_PRODUCT_ID}, #{LIFETIME_DEFAULT_TERRITORY}, #{LIFETIME_DEFAULT_PRICE} and the review image):"
+    opts.on("--family-sharing yes|no", "Required. Family Sharing cannot be turned off once on") { |value| options[:family_sharing] = value }
     opts.on("--apply", "Write to App Store Connect. Only after the owner says yes.") { options[:apply] = true }
   end
 
@@ -1301,6 +1658,9 @@ def main(argv)
   client = AppStoreConnectClient.new
 
   case command
+  when "create-lifetime-product"
+    create_lifetime_product(client, load_payload(options[:metadata_path]), options)
+    return
   when "schedule-subscription-price"
     schedule_subscription_price(client, options)
     return
