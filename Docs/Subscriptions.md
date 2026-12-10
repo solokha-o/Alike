@@ -35,7 +35,7 @@ for a different product.
 
 | Product ID | Type | Intended US price | Status |
 | --- | --- | ---: | --- |
-| `com.alike.app.pro.lifetime` | Non-consumable | Not decided (StoreKit file: $39.99 placeholder) | Not in App Store Connect; paywall does not offer it |
+| `com.alike.app.pro.lifetime` | Non-consumable | $49.99 (decided for Experiment B; the StoreKit file matches) | Not in App Store Connect; the paywall offers it only when `PaywallFeatureFlags.showsLifetimeOption` is on (Debug: `-ShowLifetimeOption`) |
 
 `SubscriptionCatalog.production` knows this ID as `lifetimeProductID`. It is
 not a `SubscriptionPlan`: it has no duration, no trial and no subscription
@@ -390,7 +390,7 @@ controls only for the scenario under test and restore their defaults afterward.
 | Expiration | Disable renewal or expire the transaction and confirm entitlement refresh removes premium. |
 | Revocation/refund | Revoke or refund the transaction and confirm entitlement refresh removes premium. |
 | Upgrade | Buy monthly, then yearly; yearly becomes the active higher-level entitlement. |
-| Lifetime | Not on the paywall yet; exercise `purchaseLifetime()` from a test build. Premium has no expiration date, outranks an active subscription, and a refund removes it. |
+| Lifetime | Run a Debug build with `Alike.storekit` and `-ShowLifetimeOption`: the paywall shows a third card ("One-time purchase", $49.99) and the third disclosure paragraph. Premium has no expiration date, outranks an active subscription, and a refund removes it. |
 | Trial eligibility | Use a clean transaction history to test the trial, then repurchase in the same group and verify the trial is no longer offered. |
 
 Before release, repeat purchase and restore checks with sandbox products from
