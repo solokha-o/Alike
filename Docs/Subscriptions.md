@@ -346,6 +346,112 @@ Pro Monthly → Win-Back Offers, then end or delete the offer. The API
 equivalents are `PATCH /v1/winBackOffers/{id}` with an `endDate` and
 `DELETE /v1/winBackOffers/{id}`.
 
+## Creating the lifetime product
+
+`create-lifetime-product` creates the non-consumable
+`com.alike.app.pro.lifetime` in App Store Connect. It follows the same rules as
+the price commands above: a dry run by default, `--apply` only after the
+owner's "yes" in chat, a safe re-run, and no write when any step is a conflict.
+
+```bash
+bundle exec ruby tools/app_store_iap_metadata.rb create-lifetime-product --family-sharing no
+```
+
+- `--family-sharing yes|no` is required and has no default. The owner decides
+  it for Experiment B. Do not use `yes` before that decision: Apple does not let
+  you turn Family Sharing off again.
+- `--base-territory` and `--base-price` default to `USA` and `49.99`.
+- `--screenshot` defaults to `Docs/images/review/11-paywall-lifetime.png`
+  (added by solokha-o/Alike#295). The
+  `ALIKE_IAP_REVIEW_SCREENSHOT_PATH` variable does not apply: it is the
+  subscription screenshot.
+- The reference name and the localizations come from the generated IAP
+  metadata (`consumables`), so from `Alike.storekit`. Run
+  `tools/prepare_app_store_upload_bundle.py` first. The command refuses a name
+  outside 2-30 characters, a description outside 1-45 characters, and any
+  subscription word in the 12 languages.
+
+The plan has one line per step, in the order `--apply` writes them:
+
+| Step | Endpoint | Unchanged when |
+| --- | --- | --- |
+| product | `POST /v2/inAppPurchases` | `NON_CONSUMABLE`, same `familySharable`, same reference name |
+| version | `POST /v1/inAppPurchaseVersions` | a draft (`PREPARE_FOR_SUBMISSION`) or a later version exists |
+| localization (one per locale) | `POST /v2/inAppPurchaseLocalizations`, related to the version | same name and description. A locale only in App Store Connect stays, unless it uses a subscription word |
+| price schedule | `POST /v1/inAppPurchasePriceSchedules` | base territory `USA`, one manual price at 49.99, no start date and no end date |
+| availability | `POST /v1/inAppPurchaseAvailabilities` | all territories from `GET /v1/territories`, `availableInNewTerritories=true` |
+| review screenshot | `POST /v1/inAppPurchaseAppStoreReviewScreenshots` | same MD5 checksum, delivery state not `FAILED`. A record with no checksum or state `FAILED` is an unfinished upload: `--apply` deletes it and uploads again |
+
+Localizations belong to an In-App Purchase version. Apple deprecated the
+product-level `POST /v1/inAppPurchaseLocalizations`, which `upload-localizations`
+still uses for the existing products. The command writes the localizations into
+the draft version and creates the draft if the product has none. A version past
+the draft state is read-only: a locale that it lacks or holds differently is a
+conflict, to change through a new version in App Store Connect.
+
+The price schedule has one manual price, in the base territory, with no start
+or end date. App Store Connect then prices the other 174 storefronts itself and
+keeps them equalized when exchange rates and taxes change. Before the product
+exists, the dry run cannot resolve the price point: the plan says so, and
+`--apply` resolves it after it creates the product. A failure in the middle
+names the steps already created. Run the command again: those steps show as
+`unchanged`.
+
+API reference, checked on 10.12.2026:
+
+- [Create an in-app purchase](https://developer.apple.com/documentation/appstoreconnectapi/post-v2-inapppurchases)
+- [List all in-app purchases for an app](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-apps-_id_-inapppurchasesv2)
+- [Working with In-App Purchase versions](https://developer.apple.com/documentation/appstoreconnectapi/working-with-in-app-purchase-versions),
+  [list versions](https://developer.apple.com/documentation/appstoreconnectapi/get-v2-inapppurchases-_id_-versions),
+  [create a version](https://developer.apple.com/documentation/appstoreconnectapi/post-v1-inapppurchaseversions),
+  [list a version's localizations](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-inapppurchaseversions-_id_-localizations)
+- [Create an In-App Purchase localization (v2)](https://developer.apple.com/documentation/appstoreconnectapi/post-v2-inapppurchaselocalizations)
+- [List in-app purchase price points](https://developer.apple.com/documentation/appstoreconnectapi/get-v2-inapppurchases-_id_-pricepoints)
+- [List equalized price points](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-inapppurchasepricepoints-_id_-equalizations)
+- [Create an in-app purchase price schedule](https://developer.apple.com/documentation/appstoreconnectapi/post-v1-inapppurchasepriceschedules)
+- [Read the price schedule](https://developer.apple.com/documentation/appstoreconnectapi/get-v2-inapppurchases-_id_-iappriceschedule),
+  [its base territory](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-inapppurchasepriceschedules-_id_-baseterritory)
+  and [its manual prices](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-inapppurchasepriceschedules-_id_-manualprices)
+- [List territories](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-territories)
+- [Create in-app purchase availability](https://developer.apple.com/documentation/appstoreconnectapi/post-v1-inapppurchaseavailabilities),
+  [read it](https://developer.apple.com/documentation/appstoreconnectapi/get-v2-inapppurchases-_id_-inapppurchaseavailability)
+  and [its territories](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-inapppurchaseavailabilities-_id_-availableterritories)
+- [Create an App Store review screenshot](https://developer.apple.com/documentation/appstoreconnectapi/post-v1-inapppurchaseappstorereviewscreenshots)
+- [Set a price for an in-app purchase](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-a-price-for-an-in-app-purchase)
+  (automatic equalization)
+
+### Rollback of the lifetime product
+
+Fix a wrong step in place. Do not delete the product to start again:
+
+- A product ID can never be used again in the same app, even after the
+  product is deleted
+  ([In-app purchase information](https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information/)).
+  A deleted `com.alike.app.pro.lifetime` means a new ID in
+  `SubscriptionCatalog`, the StoreKit file and an app release.
+- Family Sharing cannot be turned off after it is on
+  ([Explore Family Sharing for In-App Purchases](https://developer.apple.com/videos/play/tech-talks/110345/)).
+
+What to do for each step:
+
+1. Localization: while the version is a draft, edit it in App Store Connect →
+   In-App Purchases → Alike Pro Lifetime. After review, change it through a new
+   version.
+2. Price: set a new price in App Store Connect. A new
+   `POST /v1/inAppPurchasePriceSchedules` replaces the schedule.
+3. Availability: change the territories in App Store Connect. A new
+   `POST /v1/inAppPurchaseAvailabilities` replaces the list.
+4. Review screenshot: upload a replacement in App Store Connect. The UI
+   replaces an uploaded screenshot but does not remove it. The command itself
+   deletes only an unfinished upload (no checksum, or state `FAILED`).
+5. The whole product, only before it was ever submitted for review: delete it
+   in App Store Connect (`DELETE /v2/inAppPurchases/{id}`), and accept the
+   loss of the product ID. After approval, remove it from sale instead.
+
+The paywall offers lifetime only when `PaywallFeatureFlags.showsLifetimeOption`
+is on, so a product in App Store Connect changes nothing for users while the
+flag is off.
+
 ## App Store Connect setup
 
 1. Create one auto-renewable subscription group named **Alike Pro**.
