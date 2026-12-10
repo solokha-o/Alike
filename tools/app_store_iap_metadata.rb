@@ -1233,8 +1233,12 @@ end
 # Endpoints (App Store Connect API, checked 10.12.2026):
 #   GET  /v1/apps/{id}/inAppPurchasesV2?filter[productId]=
 #   POST /v2/inAppPurchases                      InAppPurchaseV2CreateRequest
-#   GET  /v2/inAppPurchases/{id}/inAppPurchaseLocalizations
-#   POST /v1/inAppPurchaseLocalizations          InAppPurchaseLocalizationCreateRequest
+#   GET  /v2/inAppPurchases/{id}/versions
+#   POST /v1/inAppPurchaseVersions               InAppPurchaseVersionCreateRequest
+#   GET  /v1/inAppPurchaseVersions/{id}/localizations
+#   POST /v2/inAppPurchaseLocalizations          InAppPurchaseLocalizationV2CreateRequest
+#   (POST /v1/inAppPurchaseLocalizations, the product-level localization, is
+#   deprecated: localizations now belong to an In-App Purchase version.)
 #   GET  /v2/inAppPurchases/{id}/pricePoints?filter[territory]=
 #   GET  /v1/inAppPurchasePricePoints/{id}/equalizations
 #   GET  /v2/inAppPurchases/{id}/iapPriceSchedule
@@ -1258,9 +1262,9 @@ LIFETIME_DESCRIPTION_MAX_LENGTH = 45
 # A one-time purchase must not read as a subscription in any locale: the
 # subscription words of the 12 languages in the StoreKit file, matched
 # anywhere (Arabic and Chinese have no word boundaries), and the German "Abo"
-# only as a whole word.
+# only at the end of a word, so "Jahresabo" counts and "about" does not.
 SUBSCRIPTION_WORD_PATTERNS = [
-  /subscri/i, /abonne/i, /abonnier/i, /\babo\b/i, /suscrip/i, /assinatura/i, /abbonament/i,
+  /subscri/i, /abonne/i, /abonnier/i, /abo\b/i, /suscrip/i, /assinatura/i, /abbonament/i,
   /abonament/i, /subskrypc/i, /abonelik/i, /підписк/i, /передплат/i, /訂閱/, /订阅/, /اشتراك/
 ].freeze
 
@@ -1334,7 +1338,8 @@ def live_iap_price_schedule(client, iap_id)
   prices = response.fetch(:data).map do |row|
     point_id = row.dig("relationships", "inAppPurchasePricePoint", "data", "id")
     customer_price = points.dig(point_id, "attributes", "customerPrice")
-    { territory: row.dig("relationships", "territory", "data", "id"), price: customer_price && BigDecimal(customer_price) }
+    { territory: row.dig("relationships", "territory", "data", "id"), price: customer_price && BigDecimal(customer_price),
+      start_date: row.dig("attributes", "startDate"), end_date: row.dig("attributes", "endDate") }
   end
   return nil if base.nil? && prices.empty?
 
@@ -1368,15 +1373,43 @@ def plan_lifetime_product(iap, name:, family_sharable:)
   { step: "product", action: "conflict", detail: "#{detail}: #{differences.join(", ")}" }
 end
 
-def plan_lifetime_localizations(live_records, desired)
+# Localizations belong to an In-App Purchase version. The command writes them
+# into the draft version (PREPARE_FOR_SUBMISSION) and creates that draft when
+# the product has no version yet. A version past the draft state is read-only:
+# any locale it lacks or holds differently is a conflict, to change through a
+# new version in App Store Connect.
+LIFETIME_DRAFT_VERSION_STATE = "PREPARE_FOR_SUBMISSION"
+
+def live_iap_versions(client, iap_id)
+  client.paged("/v2/inAppPurchases/#{iap_id}/versions?limit=200")
+end
+
+def iap_version_localizations(client, version_id)
+  client.paged("/v1/inAppPurchaseVersions/#{version_id}/localizations?limit=200")
+end
+
+def lifetime_target_version(versions)
+  versions.find { |version| version.dig("attributes", "state") == LIFETIME_DRAFT_VERSION_STATE } ||
+    versions.find { |version| version.dig("attributes", "state") != "REPLACED_WITH_NEW_VERSION" }
+end
+
+def plan_lifetime_version(version)
+  return { step: "version", action: "create", detail: "draft In-App Purchase version for the localizations" } unless version
+
+  { step: "version", action: "unchanged", detail: "id=#{version.fetch("id")} state=#{version.dig("attributes", "state")}" }
+end
+
+def plan_lifetime_localizations(live_records, desired, editable: true)
   live = localizations_by_locale(live_records)
-  desired.map do |localization|
+  planned = desired.map do |localization|
     locale = localization.fetch("locale")
     record = live[locale]
     wanted = { "name" => localization.fetch("displayName"), "description" => localization.fetch("description") }
     entry = { step: "localization #{locale}", locale: locale, attributes: wanted }
     if record.nil?
-      entry.merge(action: "create", detail: "#{wanted["name"].inspect} / #{wanted["description"].inspect}")
+      next entry.merge(action: "create", detail: "#{wanted["name"].inspect} / #{wanted["description"].inspect}") if editable
+
+      entry.merge(action: "conflict", detail: "missing from a version that is no longer a draft")
     elsif record.fetch("attributes").slice("name", "description") == wanted
       entry.merge(action: "unchanged", detail: wanted["name"].inspect)
     else
@@ -1384,6 +1417,16 @@ def plan_lifetime_localizations(live_records, desired)
       entry.merge(action: "conflict", detail: "live #{have.values.map(&:inspect).join(" / ")}")
     end
   end
+  extra = (live.keys - desired.map { |localization| localization.fetch("locale") }).sort.map do |locale|
+    attributes = live.fetch(locale).fetch("attributes")
+    words = subscription_words("#{attributes["name"]} #{attributes["description"]}")
+    if words.empty?
+      { step: "localization #{locale}", action: "unchanged", detail: "live only, not in Alike.storekit" }
+    else
+      { step: "localization #{locale}", action: "conflict", detail: "live only, uses a subscription word (#{words.join(", ")})" }
+    end
+  end
+  planned + extra
 end
 
 def plan_lifetime_price(live_schedule, territory:, price:, point_id:, equalized:)
@@ -1393,12 +1436,19 @@ def plan_lifetime_price(live_schedule, territory:, price:, point_id:, equalized:
   return { step: "price schedule", action: "create", detail: wanted, point_id: point_id } if live_schedule.nil?
 
   prices = live_schedule.fetch(:prices)
+  # Unchanged only for the schedule this command writes: one manual price in
+  # the base territory, in effect from the start (no start date) and with no
+  # end date. A future or ending row is someone else's change.
   if live_schedule.fetch(:base) == territory && prices.length == 1 &&
-     prices.first.fetch(:territory) == territory && prices.first.fetch(:price) == price
+     prices.first.fetch(:territory) == territory && prices.first.fetch(:price) == price &&
+     prices.first[:start_date].nil? && prices.first[:end_date].nil?
     return { step: "price schedule", action: "unchanged", detail: wanted }
   end
 
-  live = prices.map { |row| "#{row[:territory]} #{format_price(row[:price])}" }.join(", ")
+  live = prices.map do |row|
+    dates = [row[:start_date] && "from #{row[:start_date]}", row[:end_date] && "until #{row[:end_date]}"].compact
+    (["#{row[:territory]} #{format_price(row[:price])}"] + dates).join(" ")
+  end.join(", ")
   { step: "price schedule", action: "conflict", detail: "live base=#{live_schedule[:base].inspect} manual=[#{live}]" }
 end
 
@@ -1427,6 +1477,15 @@ def plan_lifetime_screenshot(live_screenshot, path)
   state = attributes.dig("assetDeliveryState", "state")
   if attributes["sourceFileChecksum"] == checksum && state != "FAILED"
     return { step: "review screenshot", action: "unchanged", detail: "#{wanted} state=#{state}" }
+  end
+
+  # An upload that stopped after the reservation leaves a record without a
+  # checksum; a failed one has state FAILED. Neither holds a file anyone chose,
+  # so a re-run deletes it and uploads again instead of calling it a conflict.
+  if attributes["sourceFileChecksum"].nil? || state == "FAILED"
+    replace_id = live_screenshot.dig("data", "id")
+    return { step: "review screenshot", action: "create", replace_id: replace_id,
+             detail: "#{wanted} (replaces unfinished upload #{replace_id}, state=#{state.inspect})" }
   end
 
   { step: "review screenshot", action: "conflict",
@@ -1499,7 +1558,10 @@ def create_lifetime_product(client, payload, options, io: $stdout)
   settings = lifetime_options(options)
   product_id = settings.fetch(:product_id)
   screenshot = settings.fetch(:screenshot)
-  raise "Review screenshot not found: #{screenshot}" unless File.file?(screenshot)
+  unless File.file?(screenshot)
+    raise "Review screenshot not found: #{screenshot}. Pass --screenshot, or use a checkout that has " \
+          "Docs/images/review/11-paywall-lifetime.png (solokha-o/Alike#295)"
+  end
 
   item = lifetime_payload_item(payload, product_id)
   localizations = item.fetch("localizations")
@@ -1514,7 +1576,11 @@ def create_lifetime_product(client, payload, options, io: $stdout)
   equalized = point_id && iap_equalization_count(client, point_id)
 
   plan = [plan_lifetime_product(iap, name: name, family_sharable: settings[:family_sharable])]
-  plan.concat(plan_lifetime_localizations(iap_id ? in_app_purchase_localizations(client, iap_id) : [], localizations))
+  version = iap_id && lifetime_target_version(live_iap_versions(client, iap_id))
+  plan << plan_lifetime_version(version)
+  live_localizations = version ? iap_version_localizations(client, version.fetch("id")) : []
+  editable = version.nil? || version.dig("attributes", "state") == LIFETIME_DRAFT_VERSION_STATE
+  plan.concat(plan_lifetime_localizations(live_localizations, localizations, editable: editable))
   plan << plan_lifetime_price(iap_id && live_iap_price_schedule(client, iap_id), territory: settings[:territory],
                               price: settings[:price], point_id: point_id, equalized: equalized)
   plan << plan_lifetime_availability(iap_id && live_iap_availability(client, iap_id), territories)
@@ -1532,11 +1598,12 @@ def create_lifetime_product(client, payload, options, io: $stdout)
   end
   return plan unless options[:apply]
 
-  apply_lifetime_plan(client, plan, app_id: app_id, iap_id: iap_id, name: name, settings: settings, territories: territories, io: io)
+  apply_lifetime_plan(client, plan, app_id: app_id, iap_id: iap_id, version_id: version&.fetch("id"), name: name,
+                                    settings: settings, territories: territories, io: io)
   plan
 end
 
-def apply_lifetime_plan(client, plan, app_id:, iap_id:, name:, settings:, territories:, io:)
+def apply_lifetime_plan(client, plan, app_id:, iap_id:, version_id:, name:, settings:, territories:, io:)
   creates = plan.select { |entry| entry[:action] == "create" }
   done = []
   creates.each do |entry|
@@ -1545,10 +1612,16 @@ def apply_lifetime_plan(client, plan, app_id:, iap_id:, name:, settings:, territ
       iap_id = client.post("/v2/inAppPurchases", lifetime_product_payload(
         app_id: app_id, product_id: settings[:product_id], name: name, family_sharable: settings[:family_sharable]
       )).dig("data", "id")
+    when "version"
+      # A product created a moment ago may already carry its first draft.
+      draft = live_iap_versions(client, iap_id).find { |v| v.dig("attributes", "state") == LIFETIME_DRAFT_VERSION_STATE }
+      version_id = draft&.fetch("id") || client.post("/v1/inAppPurchaseVersions", {
+        data: { type: "inAppPurchaseVersions", relationships: { inAppPurchase: { data: { type: "inAppPurchases", id: iap_id } } } }
+      }).dig("data", "id")
     when /\Alocalization /
-      client.post("/v1/inAppPurchaseLocalizations", create_localization_payload(
+      client.post("/v2/inAppPurchaseLocalizations", create_localization_payload(
         type: "inAppPurchaseLocalizations", attributes: entry[:attributes].merge("locale" => entry[:locale]),
-        relationship_name: "inAppPurchaseV2", related_type: "inAppPurchases", related_id: iap_id
+        relationship_name: "version", related_type: "inAppPurchaseVersions", related_id: version_id
       ))
     when "price schedule"
       point_id = entry[:point_id] || iap_price_point_for(client, iap_id, settings[:territory], settings[:price])
@@ -1557,13 +1630,14 @@ def apply_lifetime_plan(client, plan, app_id:, iap_id:, name:, settings:, territ
     when "availability"
       client.post("/v1/inAppPurchaseAvailabilities", lifetime_availability_payload(iap_id: iap_id, territories: territories))
     when "review screenshot"
+      client.delete("/v1/inAppPurchaseAppStoreReviewScreenshots/#{entry[:replace_id]}") if entry[:replace_id]
       create_screenshot(client: client, path: settings[:screenshot], create_path: "/v1/inAppPurchaseAppStoreReviewScreenshots",
                         related_name: "inAppPurchaseV2", related_type: "inAppPurchases", related_id: iap_id,
                         screenshot_type: "inAppPurchaseAppStoreReviewScreenshots",
                         update_path_prefix: "/v1/inAppPurchaseAppStoreReviewScreenshots")
     end
     done << entry[:step]
-  rescue ApiError => e
+  rescue StandardError => e
     raise "#{entry[:step]} failed after #{done.length} created (#{done.join(", ")}): #{e.message}. " \
           "Re-run: created steps show as unchanged."
   end

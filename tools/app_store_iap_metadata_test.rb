@@ -389,7 +389,10 @@ class LifetimeStubClient
     when %r{/inAppPurchaseAvailability\z}
       @live[:territories] ? { "data" => { "id" => "avail1", "attributes" => { "availableInNewTerritories" => @live.fetch(:new_territories, true) } } } : nil
     when %r{/appStoreReviewScreenshot\z}
-      @live[:screenshot_md5] ? { "data" => { "attributes" => { "fileName" => "x.png", "sourceFileChecksum" => @live[:screenshot_md5], "assetDeliveryState" => { "state" => "COMPLETE" } } } } : nil
+      return nil unless @live.key?(:screenshot_md5)
+
+      { "data" => { "id" => "shot0", "attributes" => { "fileName" => "x.png", "sourceFileChecksum" => @live[:screenshot_md5],
+                                                       "assetDeliveryState" => { "state" => @live.fetch(:screenshot_state, "COMPLETE") } } } }
     else raise "unexpected get_optional #{path}"
     end
   end
@@ -406,7 +409,11 @@ class LifetimeStubClient
     when %r{/inAppPurchases/iap1/pricePoints\?}
       %w[39.99 49.99].map { |price| { "id" => "USA-#{price}", "attributes" => { "customerPrice" => price } } }
     when %r{/inAppPurchasePricePoints/USA-49.99/equalizations} then [{ "id" => "DEU-49.99" }, { "id" => "UKR-49.99" }]
-    when %r{/inAppPurchaseLocalizations\?}
+    when %r{/inAppPurchases/iap1/versions\?}
+      return [] unless @live
+
+      @live.fetch(:versions, [{ "id" => "ver1", "attributes" => { "state" => "PREPARE_FOR_SUBMISSION" } }])
+    when %r{/inAppPurchaseVersions/ver1/localizations\?}
       @live.fetch(:localizations, []).map { |locale, name, description| { "attributes" => { "locale" => locale, "name" => name, "description" => description } } }
     when %r{/availableTerritories\?} then @live[:territories].map { |id| { "id" => id } }
     else raise "unexpected paged #{path}"
@@ -416,11 +423,12 @@ class LifetimeStubClient
   def paged_with_included(path)
     raise "unexpected paged_with_included #{path}" unless path.include?("/inAppPurchasePriceSchedules/sched1/manualPrices")
 
-    data = @live[:prices].map do |territory, price|
-      { "relationships" => { "territory" => { "data" => { "id" => territory } },
+    data = @live[:prices].map do |territory, price, start_date, end_date|
+      { "attributes" => { "startDate" => start_date, "endDate" => end_date },
+        "relationships" => { "territory" => { "data" => { "id" => territory } },
                              "inAppPurchasePricePoint" => { "data" => { "id" => "#{territory}-#{price}" } } } }
     end
-    points = @live[:prices].map { |territory, price| { "type" => "inAppPurchasePricePoints", "id" => "#{territory}-#{price}", "attributes" => { "customerPrice" => price } } }
+    points = @live[:prices].map { |territory, price, *| { "type" => "inAppPurchasePricePoints", "id" => "#{territory}-#{price}", "attributes" => { "customerPrice" => price } } }
     { data: data, included: points }
   end
 
@@ -430,7 +438,8 @@ class LifetimeStubClient
       return { "data" => { "id" => "shot1", "attributes" => { "uploadOperations" => [{ "url" => "https://upload" }] } } }
     end
 
-    { "data" => { "id" => path == "/v2/inAppPurchases" ? "iap1" : "new" } }
+    ids = { "/v2/inAppPurchases" => "iap1", "/v1/inAppPurchaseVersions" => "ver1" }
+    { "data" => { "id" => ids.fetch(path, "new") } }
   end
 
   def patch(path, body)
@@ -438,7 +447,14 @@ class LifetimeStubClient
     {}
   end
 
+  def delete(path)
+    @writes << [:delete, path]
+    {}
+  end
+
   def upload_operation(operation, bytes)
+    raise Errno::ECONNRESET if @live&.fetch(:upload_fails, false)
+
     @uploads << [operation, bytes.bytesize]
   end
 end
@@ -488,12 +504,12 @@ class CreateLifetimeProductTest < Minitest::Test
     plan, output = run_create(client)
 
     assert_empty client.writes
-    assert_equal %w[create] * 6, plan.map { |entry| entry[:action] }
+    assert_equal %w[create] * 7, plan.map { |entry| entry[:action] }
     assert_includes output, "mode=dry-run"
     assert_includes output, "NON_CONSUMABLE name=\"Alike Pro Lifetime\" familySharable=false"
     assert_includes output, "USA 49.99 manual, Apple equalization elsewhere (price point resolved after the product exists)"
     assert_includes output, "3 territories, availableInNewTerritories=true"
-    assert_includes output, "plan create=6 unchanged=0 conflict=0"
+    assert_includes output, "plan create=7 unchanged=0 conflict=0"
   end
 
   def test_apply_creates_every_step_with_the_documented_fields
@@ -506,9 +522,12 @@ class CreateLifetimeProductTest < Minitest::Test
                  product[:attributes])
     assert_equal({ type: "apps", id: "app1" }, product.dig(:relationships, :app, :data))
 
-    localization_posts = client.writes.select { |_, path| path == "/v1/inAppPurchaseLocalizations" }
+    version = posts.fetch("/v1/inAppPurchaseVersions").fetch(:data)
+    assert_equal({ type: "inAppPurchases", id: "iap1" }, version.dig(:relationships, :inAppPurchase, :data))
+    localization_posts = client.writes.select { |_, path| path == "/v2/inAppPurchaseLocalizations" }
     assert_equal %w[en-US uk], localization_posts.map { |_, _, body| body.dig(:data, :attributes, "locale") }
-    assert_equal "iap1", localization_posts.first.last.dig(:data, :relationships, "inAppPurchaseV2", :data, :id)
+    assert_equal({ type: "inAppPurchaseVersions", id: "ver1" }, localization_posts.first.last.dig(:data, :relationships, "version", :data))
+    assert_empty client.writes.select { |_, path| path == "/v1/inAppPurchaseLocalizations" }
 
     schedule = posts.fetch("/v1/inAppPurchasePriceSchedules")
     assert_equal({ type: "territories", id: "USA" }, schedule.dig(:data, :relationships, :baseTerritory, :data))
@@ -529,15 +548,17 @@ class CreateLifetimeProductTest < Minitest::Test
     plan, output = run_create(client, apply: true)
 
     assert_empty client.writes
-    assert_equal %w[unchanged] * 6, plan.map { |entry| entry[:action] }
+    assert_equal %w[unchanged] * 7, plan.map { |entry| entry[:action] }
     assert_includes output, "USA 49.99 manual, Apple equalization elsewhere (2 territories)"
   end
 
   def test_a_half_finished_product_creates_only_the_missing_steps
-    client = LifetimeStubClient.new(live: matching_live(prices: nil, territories: nil, screenshot_md5: nil, localizations: []))
+    live = matching_live(prices: nil, territories: nil, localizations: [])
+    live.delete(:screenshot_md5)
+    client = LifetimeStubClient.new(live: live)
     run_create(client, apply: true)
 
-    assert_equal ["/v1/inAppPurchaseLocalizations", "/v1/inAppPurchaseLocalizations", "/v1/inAppPurchasePriceSchedules",
+    assert_equal ["/v2/inAppPurchaseLocalizations", "/v2/inAppPurchaseLocalizations", "/v1/inAppPurchasePriceSchedules",
                   "/v1/inAppPurchaseAvailabilities", "/v1/inAppPurchaseAppStoreReviewScreenshots"],
                  client.writes.select { |write| write.first == :post }.map { |write| write[1] }
   end
@@ -548,13 +569,60 @@ class CreateLifetimeProductTest < Minitest::Test
       price: matching_live(prices: [%w[USA 39.99]]),
       localization: matching_live(localizations: [["en-US", "Lifetime", "Old text."]]),
       availability: matching_live(territories: %w[USA]),
-      screenshot: matching_live(screenshot_md5: "other")
+      screenshot: matching_live(screenshot_md5: "other"),
+      future_price: matching_live(prices: [["USA", "49.99", "2027-02-01", nil]]),
+      ending_price: matching_live(prices: [["USA", "49.99", nil, "2027-02-01"]]),
+      extra_locale: matching_live(localizations: matching_live[:localizations] + [["de-DE", "Alike Pro", "Jahresabo mit allen Funktionen."]]),
+      approved_version_missing_locale: matching_live(versions: [{ "id" => "ver1", "attributes" => { "state" => "APPROVED" } }],
+                                                     localizations: matching_live[:localizations].first(1))
     }.each do |label, live|
       client = LifetimeStubClient.new(live: live)
       error = assert_raises(RuntimeError, label.to_s) { run_create(client, apply: true) }
       assert_match(/conflict\(s\); nothing written/, error.message, label.to_s)
       assert_empty client.writes, label.to_s
     end
+  end
+
+  def test_an_unfinished_screenshot_upload_is_deleted_and_uploaded_again
+    [matching_live(screenshot_md5: nil, screenshot_state: "AWAITING_UPLOAD"),
+     matching_live(screenshot_md5: Digest::MD5.hexdigest("png-bytes"), screenshot_state: "FAILED")].each do |live|
+      client = LifetimeStubClient.new(live: live)
+      plan, = run_create(client, apply: true)
+
+      assert_equal %w[create], plan.reject { |entry| entry[:action] == "unchanged" }.map { |entry| entry[:action] }
+      assert_equal [:delete, "/v1/inAppPurchaseAppStoreReviewScreenshots/shot0"], client.writes.first
+      assert_equal "/v1/inAppPurchaseAppStoreReviewScreenshots", client.writes[1][1]
+    end
+  end
+
+  def test_a_non_api_failure_still_names_the_steps_already_created
+    live = matching_live(prices: nil, upload_fails: true)
+    live.delete(:screenshot_md5)
+    error = assert_raises(RuntimeError) { run_create(LifetimeStubClient.new(live: live), apply: true) }
+
+    assert_match(/review screenshot failed after 1 created \(price schedule\)/, error.message)
+    assert_match(/Re-run/, error.message)
+  end
+
+  def test_an_extra_live_locale_without_subscription_words_is_kept
+    live = matching_live(localizations: matching_live[:localizations] + [["ja", "Alike Pro 永久版", "一度の支払いですべての Pro 機能。"]])
+    plan, output = run_create(LifetimeStubClient.new(live: live), apply: true)
+
+    assert_equal "unchanged", plan.find { |entry| entry[:step] == "localization ja" }[:action]
+    assert_includes output, "live only, not in Alike.storekit"
+  end
+
+  def test_an_existing_draft_version_is_reused_after_the_product_is_created
+    client = LifetimeStubClient.new
+    def client.paged(path)
+      return [{ "id" => "draft9", "attributes" => { "state" => "PREPARE_FOR_SUBMISSION" } }] if path.include?("/versions?") && @writes.any?
+
+      super
+    end
+    run_create(client, apply: true)
+
+    assert_empty client.writes.select { |_, path| path == "/v1/inAppPurchaseVersions" }
+    assert_equal "draft9", client.writes.find { |_, path| path == "/v2/inAppPurchaseLocalizations" }.last.dig(:data, :relationships, "version", :data, :id)
   end
 
   def test_family_sharing_is_required_and_strict
