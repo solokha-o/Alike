@@ -159,7 +159,15 @@ Skills/GitFlow/ios-git-flow/scripts/bump-ios-version.sh \
 - [ ] `tools/full` green — whitespace, every package's tests, the full app
       compile gate with `xcodebuild -scheme Alike`, and `AlikeTests`.
 - [ ] `tools/release-check X.Y.Z N` green — version check, bundle validation,
-      Release archive, no-upload IPA export.
+      Release archive, no-upload IPA export, and the DEBUG-only switch scan.
+- [ ] The lifetime paywall option stays hidden until Experiment B starts on
+      16.01.2027. The `release-check` step "no DEBUG-only switches in the Release
+      app" (`tools/check_release_binary_flags.py`) fails when the Release archive
+      or IPA contains `-ShowLifetimeOption`, the DEBUG-only launch argument of
+      `PaywallFeatureFlags.showsLifetimeOption`. Set
+      `ALIKE_ALLOW_LIFETIME_OPTION=1` only for the release that the owner approves
+      to ship the option; the report then records the step as skipped. When the
+      flag is removed from the code, remove the step and this item.
 - [ ] No leftover debug flags, premium overrides or test endpoints.
 - [ ] Dead code: run `periphery scan` from the repository root (config:
       `.periphery.yml`). File a card for each finding. Do not delete code in

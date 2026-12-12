@@ -76,7 +76,8 @@ Usage:
 Modes:
   quick          Fast local checks for day-to-day agent or solo development.
   full           All package tests, App Store metadata bundle validation, the full app compile gate, and AlikeTests.
-  release-check  Version/build check, strict metadata validation, and Release archive/export validation.
+  release-check  Version/build check, strict metadata validation, Release archive/export validation,
+                 and a scan of the Release app for DEBUG-only switches.
 
 Environment:
   ALIKE_BUILD_ROOT               Build data root. Default: $HOME/Library/Developer
@@ -102,6 +103,9 @@ Environment:
                                   Optional override for xcodebuild App Store Connect auth key path.
   ALIKE_UPLOAD_SYMBOLS=0         Omit App Store symbols during Release export. Default: 1,
                                  so Xcode Organizer can symbolicate released crashes.
+  ALIKE_ALLOW_LIFETIME_OPTION=1  Record the DEBUG-only switch scan of release-check as skipped. Only for
+                                  the release that is meant to ship the lifetime paywall option
+                                  (Experiment B, from 16.01.2027). See Docs/release-checklist.md.
   ALIKE_PRESERVE_ARCHIVE=0       Skip copying the release archive and IPA into Xcode's Archives folder. Default: 1.
   ALIKE_XCODE_ARCHIVES_ROOT      Override the Xcode Archives folder. Default: ~/Library/Developer/Xcode/Archives.
   ALIKE_PRIVACY_URL              Enables strict metadata generation in quick and full when set with ALIKE_SUPPORT_URL.
@@ -782,6 +786,24 @@ run_release_export() {
   fi
 }
 
+# PaywallFeatureFlags.showsLifetimeOption reads `-ShowLifetimeOption` only under
+# `#if DEBUG`, so the literal is in a Release app only when that guard is gone and
+# the lifetime option could reach users before Experiment B (16.01.2027). Both the
+# archive and the IPA that tools/upload-build sends are scanned.
+run_release_flag_validation() {
+  run_step "release flag check script tests" python3 tools/check_release_binary_flags_test.py
+
+  if [[ "${ALIKE_ALLOW_LIFETIME_OPTION:-0}" == "1" ]]; then
+    skip_step "no DEBUG-only switches in the Release app" \
+      "ALIKE_ALLOW_LIFETIME_OPTION=1 (the lifetime paywall option is meant to ship)"
+    return
+  fi
+  run_step "no DEBUG-only switches in the Release app" \
+    python3 tools/check_release_binary_flags.py \
+      --archive "$RELEASE_ARCHIVE_PATH" \
+      --ipa "$RELEASE_EXPORT_PATH/Alike.ipa"
+}
+
 parse_release_args() {
   RELEASE_VERSION=""
   RELEASE_BUILD=""
@@ -862,6 +884,7 @@ main() {
       run_metadata_validation
       run_release_archive
       run_release_export
+      run_release_flag_validation
       preserve_release_artifacts
       ;;
     *)
