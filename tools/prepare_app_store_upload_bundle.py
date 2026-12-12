@@ -1101,7 +1101,7 @@ METADATA = {
         "description": DE_DE_DESCRIPTION,
         "keywords": "aussortieren,bilder,duplikate,speicher,reinigen,aufräumen,galerie,sortieren,ähnliche,cleanup",
         "promotional_text": "Hol dir Speicher zurück: Du siehst vor dem Löschen, wie viel frei wird, und kein Foto verlässt dein iPhone. Pro: 7 Tage gratis im Jahresplan. Keine Werbung, kein Konto.",
-        "release_notes": "Ein kleines Update, damit Alike weiterhin zuverlässig läuft. Ähnliche Fotos findest und räumst du genauso auf wie bisher.\n\nDeine Fotos bleiben wie immer auf deinem iPhone.\n\nIst dir etwas aufgefallen? Schreib mir über den Support-Link auf der App-Store-Seite.",
+        "release_notes": "Ein kleines Update, damit Alike weiterhin zuverlässig läuft. Du findest ähnliche Fotos und räumst deine Mediathek auf wie bisher.\n\nDeine Fotos bleiben wie immer auf deinem iPhone.\n\nIst dir etwas aufgefallen? Schreib mir über den Support-Link auf der App-Store-Seite.",
     },
     "fr-FR": {
         "subtitle": "Tri et nettoyage des doublons",
@@ -1186,7 +1186,7 @@ METADATA = {
         "description": NL_NL_DESCRIPTION,
         "keywords": "opruimen,opschonen,opslag,galerij,telefoon,sorteren,ruimte,vergelijkbare,wazige,fotos,swipe,clean",
         "promotional_text": "Win ruimte terug: je ziet vóór het verwijderen hoeveel er vrijkomt, en geen foto verlaat je iPhone. Pro: 7 dagen gratis op het jaarabonnement. Geen reclame, geen account.",
-        "release_notes": "Een kleine update zodat Alike goed blijft werken. Je vindt en ruimt vergelijkbare foto's op zoals je gewend bent.\n\nJe foto's blijven zoals altijd op je iPhone.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
+        "release_notes": "Een kleine update zodat Alike goed blijft werken. Je vindt vergelijkbare foto's en ruimt ze op zoals je gewend bent.\n\nJe foto's blijven zoals altijd op je iPhone.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
     },
     "pl": {
         "subtitle": "Czyszczenie galerii, duplikaty",
