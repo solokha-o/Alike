@@ -23,6 +23,7 @@ to show, before purchase:
 | Price, and price per period | Plan card, from StoreKit `displayPrice` |
 | Free trial duration and what follows | Disclosure block, second paragraph |
 | Auto-renewal and how to cancel | Disclosure block, first and second paragraphs |
+| Lifetime: one-time, no renewal | Lifetime card caption and disclosure block, third paragraph (only while the option is shown) |
 | Functional Privacy Policy link | Disclosure block link row |
 | Functional Terms of Use link | Disclosure block link row |
 
@@ -31,7 +32,7 @@ per storefront. Never hardcode a price in UI copy.
 
 ## Disclosure block
 
-Rendered by `disclosure` in
+Rendered by `PaywallDisclosure` (`Packages/Purchases/Sources/PurchasesUI/PaywallDisclosure.swift`), shown by `disclosure` in
 `Packages/Purchases/Sources/PurchasesUI/SubscriptionPaywallView.swift`.
 
 ### Paragraph 1 — renewal and billing
@@ -190,6 +191,84 @@ requisitos", "qualificados", "berechtigte", "éligibles", "idonei", "die daarvoo
 aanmerking komen", "uprawnionych", "uygun", "符合資格的", "الجدد المؤهلين" — and a
 translation pass
 must not smooth it away.
+
+### Paragraph 3 — lifetime purchase
+
+Shown only while the lifetime option is on the paywall: `PaywallFeatureFlags.showsLifetimeOption`
+is on and StoreKit returned `com.alike.app.pro.lifetime`. The lifetime card itself never
+says "subscription".
+
+**EN-AU**
+
+> The lifetime option is a one-time purchase. Payment is charged to your Apple Account once and never renews.
+
+**EN-CA**
+
+> The lifetime option is a one-time purchase. Payment is charged to your Apple Account once and never renews.
+
+**PT-PT**
+
+> A opção vitalícia é uma compra única. O pagamento é cobrado uma única vez na tua Conta Apple e nunca é renovado.
+
+**FR-CA**
+
+> L’accès à vie est un achat unique. Le paiement est débité une seule fois de votre compte Apple et n’est jamais renouvelé.
+
+**EN-GB**
+
+> The lifetime option is a one-time purchase. Payment is charged to your Apple Account once and never renews.
+
+**EN**
+
+> The lifetime option is a one-time purchase. Payment is charged to your Apple Account once and never renews.
+
+**UK**
+
+> Довічний доступ — це одноразова покупка. Оплату стягнуть з вашого облікового запису Apple лише один раз. Покупка не поновлюється.
+
+**ES-419**
+
+> La opción de por vida es una compra única. El pago se cobra una sola vez a tu cuenta de Apple y nunca se renueva.
+
+**ES**
+
+> La opción de por vida es una compra única. El pago se carga una sola vez a tu cuenta de Apple y nunca se renueva.
+
+**PT-BR**
+
+> A opção vitalícia é uma compra única. A cobrança é feita uma única vez na sua conta Apple e nunca é renovada.
+
+**DE**
+
+> Der lebenslange Zugang ist ein Einmalkauf. Die Zahlung wird einmalig über deinen Apple-Account abgerechnet. Der Kauf verlängert sich nicht.
+
+**FR**
+
+> L’accès à vie est un achat unique. Le paiement est débité une seule fois de votre compte Apple et n’est jamais renouvelé.
+
+**IT**
+
+> L'opzione a vita è un acquisto una tantum. Il pagamento viene addebitato una sola volta sul tuo account Apple. L'acquisto non si rinnova mai.
+
+**NL**
+
+> De levenslange optie is een eenmalige aankoop. Het bedrag wordt één keer afgeschreven van je Apple Account. De aankoop wordt nooit verlengd.
+
+**PL**
+
+> Opcja dożywotnia to jednorazowy zakup. Płatność zostanie pobrana z Twojego konta Apple tylko raz. Zakup nigdy się nie odnawia.
+
+**TR**
+
+> Ömür boyu seçeneği tek seferlik bir satın almadır. Ödeme Apple Hesabından yalnızca bir kez tahsil edilir ve hiçbir zaman yenilenmez.
+
+**ZH-HANT**
+
+> 終身方案為一次性購買。款項只會向你的 Apple 帳戶收取一次，且不會續訂。
+
+**AR**
+
+> خيار مدى الحياة هو شراء لمرة واحدة. تُخصم قيمة الدفع من حساب Apple الخاص بك مرة واحدة فقط ولا تتجدد أبدًا.
 
 ### Link row
 
