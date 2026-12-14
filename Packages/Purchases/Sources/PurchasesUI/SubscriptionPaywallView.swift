@@ -28,7 +28,9 @@ public struct SubscriptionPaywallView: View {
     private let context: PremiumSurfaceContext
     private let store: SubscriptionStore?
     private let legalLinksOverride: SubscriptionLegalLinks?
-    private let showsLifetimeOption: Bool
+    /// Read from the flag only, never from a caller, so no call site can show
+    /// the lifetime option in a release build before the experiment starts.
+    private let showsLifetimeOption = PaywallFeatureFlags.showsLifetimeOption
     @State private var selectedOption: PaywallOption
     @State private var purchaseFeedback: PurchaseFeedback?
     @State private var isPurchasing = false
@@ -39,13 +41,11 @@ public struct SubscriptionPaywallView: View {
     public init(
         context: PremiumSurfaceContext,
         store: SubscriptionStore? = nil,
-        legalLinks: SubscriptionLegalLinks? = nil,
-        showsLifetimeOption: Bool = PaywallFeatureFlags.showsLifetimeOption
+        legalLinks: SubscriptionLegalLinks? = nil
     ) {
         self.context = context
         self.store = store
         legalLinksOverride = legalLinks
-        self.showsLifetimeOption = showsLifetimeOption
         _selectedOption = State(initialValue: .default)
     }
 
