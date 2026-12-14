@@ -129,7 +129,7 @@ rules behind it.
 | 8 | Screenshot cleanup | ✅ | n/a | n/a | n/a | — | `08-screenshot-cleanup` |
 | 9 | History | optional | optional | n/a | n/a | — | — |
 | 10 | Settings with Legal section | open | n/a | n/a | n/a | — | — |
-| 11 | Paywall with disclosure | ✅ | n/a | n/a | n/a | — | `review/11-paywall-features`, `review/11-paywall-disclosure` |
+| 11 | Paywall with disclosure | ✅ | n/a | n/a | n/a | — | `review/11-paywall-features`, `review/11-paywall-disclosure`, `review/11-paywall-lifetime` |
 | 12 | User Guide | retired | retired | n/a | n/a | — | — |
 | 13 | Welcome / privacy | ✅ | ✅ | n/a | n/a | — | `13-welcome-privacy` |
 | 14 | Cluster details, enhanced | ✅ | ✅ | ✅ | ✅ | ✅ | `14-best-shot-enhanced` |
@@ -280,6 +280,11 @@ in `Docs/images/en-US/` and `Docs/images/uk/` are copied into the listing.
 
 `review/11-paywall-disclosure.png` is the paywall shot App Store Connect asks
 for with the subscription; point `ALIKE_IAP_REVIEW_SCREENSHOT_PATH` at it.
+`review/11-paywall-lifetime.png` is the review screenshot for the lifetime
+in-app purchase `com.alike.app.pro.lifetime`: the paywall with the lifetime
+card selected, its price, and the one-time-purchase disclosure. It came from the
+iPhone 17 simulator (Debug, `Alike.storekit`, `-ShowLifetimeOption`, English)
+and was converted to 1320 × 2868 the same way.
 Both shot 11 files came from the iPhone 17 Pro simulator at 1206 × 2622, which
 the import script does not handle. Converting a 6.3" capture takes:
 

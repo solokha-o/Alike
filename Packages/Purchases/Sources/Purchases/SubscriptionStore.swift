@@ -139,6 +139,11 @@ public final class SubscriptionStore: PremiumAccessControlling {
         return try await purchase(productID: productID)
     }
 
+    /// The catalog's lifetime product ID, known before StoreKit loads the product.
+    public var lifetimeProductID: String? {
+        catalog.lifetimeProductID
+    }
+
     /// Buys the non-expiring Premium product. It must have loaded first.
     public func purchaseLifetime() async throws -> PurchaseOutcome {
         guard let productID = catalog.lifetimeProductID else {
