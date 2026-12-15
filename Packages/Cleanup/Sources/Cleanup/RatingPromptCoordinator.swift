@@ -42,6 +42,7 @@ public final class RatingPromptCoordinator {
     /// Call once per completed cleanup, as soon as it completes and whatever is on screen:
     /// the totals must not depend on whether the ask can be shown right now.
     public func recordCompletedCleanup(_ record: CleanupCompletionRecord) async {
+        guard record.deletedCount > 0 else { return }
         await repository.recordCleanup(deletedCount: record.deletedCount, at: now())
         pendingCleanupID = record.id
     }
@@ -68,11 +69,13 @@ public final class RatingPromptCoordinator {
 
         guard pendingCleanupID == cleanupID else { return false }
         let shouldRequest = await requestReviewIfEligible(isBusy: isBusy)
-        if pendingCleanupID == cleanupID { pendingCleanupID = nil }
 
-        // Recheck live state once more: nothing else has run between the eligibility check
-        // and the caller's `RequestReviewAction`.
-        return shouldRequest && !isBusy()
+        // A screen that became busy during the check leaves it pending: the caller runs it
+        // again once the screen is free. This is also the last recheck before the caller's
+        // `RequestReviewAction`.
+        guard !isBusy() else { return false }
+        if pendingCleanupID == cleanupID { pendingCleanupID = nil }
+        return shouldRequest
     }
 
     /// Decides whether the system review sheet may be requested now and, when it may,

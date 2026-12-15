@@ -278,4 +278,35 @@ struct RatingPromptCoordinatorTests {
         #expect(coordinator.pendingCleanupID == nil)
         #expect(await repository.currentHistory().promptCount == 0)
     }
+
+    /// A sheet that opens while the history loads must not spend the pending check: it runs
+    /// again once the screen is free.
+    @Test func testScreenBusyDuringTheCheckKeepsItPending() async {
+        let repository = MockRatingPromptHistoryRepository(history: establishedHistory())
+        let coordinator = makeCoordinator(repository: repository, clock: TestClock(now: referenceDate))
+        let busy = Box(false)
+        let record = makeRecord(deletedCount: 1)
+
+        await coordinator.recordCompletedCleanup(record)
+        await repository.setOnLoadHistory { busy.value = true }
+        let duringBusy = await coordinator.requestReviewIfPending(isBusy: { busy.value })
+        #expect(!duringBusy)
+        #expect(coordinator.pendingCleanupID == record.id)
+
+        await repository.setOnLoadHistory(nil)
+        busy.value = false
+        let whenFree = await coordinator.requestReviewIfPending(isBusy: { busy.value })
+        #expect(whenFree)
+        #expect(coordinator.pendingCleanupID == nil)
+    }
+
+    @Test func testCleanupThatRemovedNothingLeavesNoPendingCheck() async {
+        let repository = MockRatingPromptHistoryRepository(history: establishedHistory())
+        let coordinator = makeCoordinator(repository: repository, clock: TestClock(now: referenceDate))
+
+        await coordinator.recordCompletedCleanup(makeRecord(deletedCount: 0))
+
+        #expect(coordinator.pendingCleanupID == nil)
+        #expect(await coordinator.requestReviewIfPending(isBusy: { false }) == false)
+    }
 }
