@@ -99,6 +99,10 @@ public protocol RatingPromptHistoryRepository: Sendable {
 
     /// Records that a review request was issued.
     func recordPromptShown(at date: Date, appVersion: String) async
+
+    /// Adds a finished cleanup to the running totals the policy reads. A cleanup that
+    /// removed nothing is ignored. Seeds the install date if it is still missing.
+    func recordCleanup(deletedCount: Int, at date: Date) async
 }
 
 /// Repository for cleanup review state per photo cluster.

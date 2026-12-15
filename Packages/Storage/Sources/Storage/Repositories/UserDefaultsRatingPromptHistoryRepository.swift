@@ -42,6 +42,16 @@ public actor UserDefaultsRatingPromptHistoryRepository: RatingPromptHistoryRepos
         }
     }
 
+    public func recordCleanup(deletedCount: Int, at date: Date) {
+        guard deletedCount > 0 else { return }
+        Self.historyLock.withLockUnchecked {
+            var history = decodeHistory()
+            history.firstLaunchDate = history.firstLaunchDate ?? date
+            history.recordCleanup(deletedCount: deletedCount)
+            save(history)
+        }
+    }
+
     private func decodeHistory() -> RatingPromptHistory {
         guard
             let data = defaults.data(forKey: historyKey),

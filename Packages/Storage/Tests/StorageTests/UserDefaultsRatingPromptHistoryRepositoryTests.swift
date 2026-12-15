@@ -85,6 +85,40 @@ final class UserDefaultsRatingPromptHistoryRepositoryTests {
         #expect(history.firstLaunchDate == referenceDate)
     }
 
+    /// A 1.8.3 payload has no cleanup totals. It must decode with nil totals, and the first
+    /// recorded cleanup must keep every shipped field and add the totals beside them.
+    @Test func testShippedPayloadGainsCleanupTotalsWithoutLosingFields() async {
+        let shipped = #"{"firstLaunchDate":800000000,"lastPromptedDate":801000000,"lastPromptedAppVersion":"1.6.1","promptCount":1}"#
+        defaults.set(Data(shipped.utf8), forKey: key)
+        let repository = makeRepository()
+
+        let before = await repository.loadHistory(now: referenceDate)
+        #expect(before.successfulCleanupCount == nil)
+        #expect(before.totalDeletedCount == nil)
+
+        await repository.recordCleanup(deletedCount: 3, at: referenceDate)
+        let after = await makeRepository().loadHistory(now: referenceDate)
+
+        #expect(after.firstLaunchDate == Date(timeIntervalSinceReferenceDate: 800_000_000))
+        #expect(after.lastPromptedDate == Date(timeIntervalSinceReferenceDate: 801_000_000))
+        #expect(after.lastPromptedAppVersion == "1.6.1")
+        #expect(after.promptCount == 1)
+        #expect(after.successfulCleanupCount == 1)
+        #expect(after.totalDeletedCount == 3)
+    }
+
+    @Test func testRecordCleanupAccumulatesAcrossInstancesAndSkipsEmptyCleanups() async {
+        await makeRepository().recordCleanup(deletedCount: 1, at: referenceDate)
+        await makeRepository().recordCleanup(deletedCount: 0, at: referenceDate)
+        await makeRepository().recordCleanup(deletedCount: 4, at: referenceDate)
+
+        let history = await makeRepository().loadHistory(now: referenceDate)
+
+        #expect(history.successfulCleanupCount == 2)
+        #expect(history.totalDeletedCount == 5)
+        #expect(history.firstLaunchDate == referenceDate)
+    }
+
     private func makeRepository() -> UserDefaultsRatingPromptHistoryRepository {
         UserDefaultsRatingPromptHistoryRepository(defaults: UserDefaults(suiteName: suiteName)!, historyKey: key)
     }
