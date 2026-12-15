@@ -14,6 +14,12 @@ private enum CleanupRoute: Hashable {
     case history
 }
 
+/// What restarts the rating check: a newly recorded cleanup, or the screen becoming free.
+private struct RatingPromptTrigger: Equatable {
+    let cleanupID: UUID?
+    let isBlocked: Bool
+}
+
 private struct PresentedCleanupCategory: Identifiable {
     let kind: CleanupCategoryKind
     let assets: [PHAsset]
@@ -32,8 +38,6 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
     private enum Constants {
         // Computed: a generic type cannot hold static stored properties.
         static var reconciliationDismissalDelay: Duration { .milliseconds(500) }
-        /// Lets the success banner land before the system review sheet takes over.
-        static var ratingPromptDelay: Duration { .milliseconds(1_500) }
     }
 
     private let workspace: CleanupWorkspaceModel
@@ -185,8 +189,10 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
         .navigationBarTitleDisplayMode(.large)
 #endif
         .toolbar { cleanupToolbar }
-        .task(id: terminalReconciliationState) {
-            await requestRatingIfEligible(for: terminalReconciliationState)
+        // Restarts when a cleanup is recorded or the screen becomes free, so an ask that met
+        // a sheet, a paywall, or the reconciliation scan waits instead of being lost.
+        .task(id: RatingPromptTrigger(cleanupID: ratingPrompt.pendingCleanupID, isBlocked: isRatingPromptBlocked)) {
+            if await ratingPrompt.requestReviewIfPending(isBusy: { isRatingPromptBlocked }) { requestReview() }
         }
         .onAppear(perform: refreshArrangement)
         .onChange(of: controls) { _, _ in refreshArrangement() }
@@ -207,7 +213,10 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
         // A deferred tap lives for one foreground session: a paywall surfacing on a
         // later resume, long after the tap, would read as the app acting on its own.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { pendingWidgetEntry = nil }
+            if phase == .background {
+                pendingWidgetEntry = nil
+                ratingPrompt.discardPendingCheck()
+            }
         }
     }
 
@@ -276,33 +285,6 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
             scanOperation: workspace.scanOperation,
             isSceneActive: scenePhase == .active
         )
-    }
-
-    /// Asks for an App Store review after a cleanup that actually removed photos.
-    ///
-    /// The request is fire-and-forget: iOS decides whether anything is shown, and the
-    /// result is deliberately not observed.
-    private func requestRatingIfEligible(for state: CleanupReconciliationState?) async {
-        guard case .success(let record) = state else { return }
-
-        do {
-            try await Task.sleep(for: Constants.ratingPromptDelay)
-        } catch {
-            return
-        }
-
-        guard
-            await ratingPrompt.requestReviewIfEligible(
-                after: record,
-                isBusy: { isRatingPromptBlocked }
-            )
-        else { return }
-
-        // Recheck live state one more time: the coordinator's own recheck covers the await
-        // it awaits internally, but nothing else has run between its return and this call.
-        guard !isRatingPromptBlocked else { return }
-
-        requestReview()
     }
 
     private func autoDismissReconciliationSuccess(_ state: CleanupReconciliationState) async {
@@ -538,6 +520,7 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
 
     private func reconcile(_ record: CleanupCompletionRecord) {
         let selectedSensitivity = sensitivity
+        Task { await ratingPrompt.recordCompletedCleanup(record) }
         Task {
             try? await Task.sleep(for: Constants.reconciliationDismissalDelay)
             await workspace.reconcile(after: record, sensitivity: selectedSensitivity)

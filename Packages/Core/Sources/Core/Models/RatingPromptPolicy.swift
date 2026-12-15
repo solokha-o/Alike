@@ -10,7 +10,13 @@ import Foundation
 /// at a good one.
 public struct RatingPromptPolicy: Sendable {
     public enum Defaults {
-        public static let minimumDeletedItems = 3
+        /// Successful cleanups needed before the first ask. Two, so the app is judged on a
+        /// repeated result rather than on one first impression.
+        public static let minimumSuccessfulCleanups = 2
+        /// Photos removed over all cleanups. Counted in total, not per cleanup: the free
+        /// plan removes one photo per cleanup, and a per-cleanup threshold above one never
+        /// asked a free user.
+        public static let minimumTotalDeletedItems = 5
         /// One day rather than three, so a user who comes back the next day and cleans again
         /// is asked. The first cleanup on install day is still never asked: the app is judged
         /// on a return visit, not on first impressions.
@@ -21,9 +27,6 @@ public struct RatingPromptPolicy: Sendable {
 
     /// The moment being evaluated.
     public struct Context: Sendable {
-        /// Photos removed by the cleanup that just finished.
-        public let deletedCount: Int
-
         /// Current time, injected so tests stay deterministic.
         public let now: Date
 
@@ -34,16 +37,18 @@ public struct RatingPromptPolicy: Sendable {
         /// scan, or a background scene phase.
         public let isBusy: Bool
 
-        public init(deletedCount: Int, now: Date, appVersion: String, isBusy: Bool) {
-            self.deletedCount = deletedCount
+        public init(now: Date, appVersion: String, isBusy: Bool) {
             self.now = now
             self.appVersion = appVersion
             self.isBusy = isBusy
         }
     }
 
-    /// Smallest cleanup that counts as delivered value.
-    public var minimumDeletedItems: Int
+    /// Successful cleanups recorded before the first ask.
+    public var minimumSuccessfulCleanups: Int
+
+    /// Photos removed over all recorded cleanups before the first ask.
+    public var minimumTotalDeletedItems: Int
 
     /// How long an installation must exist before it may be asked.
     public var minimumInstallAge: TimeInterval
@@ -55,12 +60,14 @@ public struct RatingPromptPolicy: Sendable {
     public var maximumLifetimePrompts: Int
 
     public init(
-        minimumDeletedItems: Int = Defaults.minimumDeletedItems,
+        minimumSuccessfulCleanups: Int = Defaults.minimumSuccessfulCleanups,
+        minimumTotalDeletedItems: Int = Defaults.minimumTotalDeletedItems,
         minimumInstallAge: TimeInterval = Defaults.minimumInstallAge,
         cooldown: TimeInterval = Defaults.cooldown,
         maximumLifetimePrompts: Int = Defaults.maximumLifetimePrompts
     ) {
-        self.minimumDeletedItems = minimumDeletedItems
+        self.minimumSuccessfulCleanups = minimumSuccessfulCleanups
+        self.minimumTotalDeletedItems = minimumTotalDeletedItems
         self.minimumInstallAge = minimumInstallAge
         self.cooldown = cooldown
         self.maximumLifetimePrompts = maximumLifetimePrompts
@@ -69,7 +76,8 @@ public struct RatingPromptPolicy: Sendable {
     /// Decides whether the system review sheet may be requested right now.
     public func shouldRequestReview(history: RatingPromptHistory, context: Context) -> Bool {
         guard !context.isBusy else { return false }
-        guard context.deletedCount >= minimumDeletedItems else { return false }
+        guard (history.successfulCleanupCount ?? 0) >= minimumSuccessfulCleanups else { return false }
+        guard (history.totalDeletedCount ?? 0) >= minimumTotalDeletedItems else { return false }
         guard history.promptCount < maximumLifetimePrompts else { return false }
 
         if let firstLaunchDate = history.firstLaunchDate {
