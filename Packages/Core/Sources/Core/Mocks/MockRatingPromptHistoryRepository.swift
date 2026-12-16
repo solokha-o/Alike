@@ -37,6 +37,14 @@ public actor MockRatingPromptHistoryRepository: RatingPromptHistoryRepository {
         history.promptCount += 1
     }
 
+    public func recordCleanup(deletedCount: Int, at date: Date) {
+        guard deletedCount > 0 else { return }
+        if history.firstLaunchDate == nil {
+            history.firstLaunchDate = date
+        }
+        history.recordCleanup(deletedCount: deletedCount)
+    }
+
     public func currentHistory() -> RatingPromptHistory {
         history
     }
