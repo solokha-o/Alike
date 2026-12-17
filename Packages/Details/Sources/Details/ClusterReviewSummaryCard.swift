@@ -439,7 +439,7 @@ struct ClusterReviewSummaryCard: View {
             reservedStatusSlot(.inReview)
             reservedStatusSlot(.reviewed)
 
-            statusContent(title: statusTitle, iconName: statusIconName)
+            ClusterReviewStatusContent(title: statusTitle, iconName: statusIconName)
         }
         .foregroundStyle(statusColor)
         .accessibilityElement(children: .combine)
@@ -458,22 +458,9 @@ struct ClusterReviewSummaryCard: View {
     ]
 
     private func reservedStatusSlot(_ status: ClusterReviewStatus) -> some View {
-        statusContent(title: statusTitle(for: status), iconName: statusIconName(for: status))
+        ClusterReviewStatusContent(title: statusTitle(for: status), iconName: statusIconName(for: status))
             .hidden()
             .accessibilityHidden(true)
-    }
-
-    private func statusContent(title: String, iconName: String) -> some View {
-        HStack(spacing: Spacing.xxSmall) {
-            Image(systemName: iconName)
-                .font(.caption.weight(.semibold))
-                .frame(width: 12, height: 12)
-
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     private var statusTitle: String {
