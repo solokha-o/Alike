@@ -187,8 +187,25 @@ struct ScannerNextStepTests {
 
     // MARK: - Card content
 
-    @Test func testEducationalStepHasNoCardYet() {
-        #expect(ScannerNextStepContent.resolve(.educational(index: 0)) == nil)
+    /// The "all clean" tips teach and open nothing: no hint, so the card is not a button.
+    @Test func testEveryEducationalTipIsADistinctTipWithNoAction() throws {
+        var titles = Set<String>()
+        for index in 0 ..< ScannerNextStep.educationalTipCount {
+            let content = try #require(ScannerNextStepContent.resolve(.educational(index: index)))
+            #expect(content.accessibilityHint == nil)
+            #expect(!content.isActionable)
+            #expect(!content.title.isEmpty && !content.detail.isEmpty)
+            titles.insert(content.title)
+        }
+        #expect(titles.count == ScannerNextStep.educationalTipCount)
+    }
+
+    @Test func testEducationalIndexOutsideTheListWraps() {
+        #expect(
+            ScannerNextStepContent.resolve(.educational(index: ScannerNextStep.educationalTipCount))
+                == ScannerNextStepContent.resolve(.educational(index: 0))
+        )
+        #expect(ScannerNextStepContent.resolve(.educational(index: -1)) != nil)
     }
 
     @Test func testEveryOtherStepHasACardWithAHint() {
@@ -204,7 +221,7 @@ struct ScannerNextStepTests {
             let content = ScannerNextStepContent.resolve(step)
             #expect(content != nil, "\(step)")
             #expect(content?.title.isEmpty == false, "\(step)")
-            #expect(content?.accessibilityHint.isEmpty == false, "\(step)")
+            #expect(content?.accessibilityHint?.isEmpty == false, "\(step)")
         }
     }
 

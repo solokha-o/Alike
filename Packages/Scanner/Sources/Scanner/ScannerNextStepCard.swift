@@ -7,10 +7,11 @@ struct ScannerNextStepContent: Equatable, Sendable {
     let symbol: String
     let title: String
     let detail: String
-    let accessibilityHint: String
+    /// `nil` for a tip with no action: the card is then plain text, not a button.
+    let accessibilityHint: String?
 
-    /// `nil` for a step the card does not show yet (the educational tips arrive with
-    /// the "all clean" state).
+    var isActionable: Bool { accessibilityHint != nil }
+
     static func resolve(_ step: ScannerNextStep) -> Self? {
         switch step {
         case .resumeReview(let remainingGroups):
@@ -57,50 +58,77 @@ struct ScannerNextStepContent: Equatable, Sendable {
                 detail: detail,
                 accessibilityHint: ScannerL10n.NextStep.startsScanHint
             )
-        case .educational:
-            return nil
+        case .educational(let index):
+            return educational(index: index)
         }
+    }
+
+    /// The "all clean" tips. They teach and open nothing, so none can lead to the
+    /// paywall. The index wraps, so a new count never crashes an old caller.
+    private static func educational(index: Int) -> Self {
+        let tips: [(title: String, detail: String)] = [
+            (ScannerL10n.NextStep.educationalICloudTitle, ScannerL10n.NextStep.educationalICloudDetail),
+            (ScannerL10n.NextStep.educationalHEIFTitle, ScannerL10n.NextStep.educationalHEIFDetail),
+            (ScannerL10n.NextStep.educationalBestShotTitle, ScannerL10n.NextStep.educationalBestShotDetail),
+        ]
+        let tip = tips[((index % tips.count) + tips.count) % tips.count]
+        return Self(symbol: "lightbulb", title: tip.title, detail: tip.detail, accessibilityHint: nil)
     }
 }
 
-/// One tappable suggestion under the home hero. The whole card is one button, so
-/// VoiceOver reads the title and the detail as one phrase.
+/// One suggestion under the home hero. An actionable card is one button, so VoiceOver
+/// reads the title and the detail as one phrase; a tip is one text element. Text styles
+/// grow with Dynamic Type; at the default size `.headline` and `.footnote` are 17 and
+/// 13 pt, the same as `.appHeadline` and `.appFootnote`.
 struct ScannerNextStepCard: View {
     let content: ScannerNextStepContent
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: Spacing.small) {
-                Image(systemName: content.symbol)
-                    .font(.title3)
-                    .foregroundStyle(Color.accent)
-                    .accessibilityHidden(true)
+        if let hint = content.accessibilityHint {
+            Button(action: action) {
+                row(showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            .alikeGlassSurface(cornerRadius: CornerRadius.large)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(Text(hint))
+        } else {
+            row(showsChevron: false)
+                .alikeGlassSurface(cornerRadius: CornerRadius.large)
+                .accessibilityElement(children: .combine)
+        }
+    }
 
-                VStack(alignment: .leading, spacing: Spacing.xxSmall) {
-                    Text(content.title)
-                        .font(.appHeadline)
-                        .foregroundStyle(.primary)
-                    Text(content.detail)
-                        .font(.appFootnote)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
-                .fixedSize(horizontal: false, vertical: true)
+    private func row(showsChevron: Bool) -> some View {
+        HStack(spacing: Spacing.small) {
+            Image(systemName: content.symbol)
+                .font(.title3)
+                .foregroundStyle(Color.accent)
+                .accessibilityHidden(true)
 
-                Spacer(minLength: Spacing.small)
+            VStack(alignment: .leading, spacing: Spacing.xxSmall) {
+                Text(content.title)
+                    .font(.headline)
+                    .fontDesign(.rounded)
+                    .foregroundStyle(.primary)
+                Text(content.detail)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: Spacing.small)
+            if showsChevron {
                 Image(systemName: "chevron.forward")
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .padding(Spacing.medium)
         }
-        .buttonStyle(.plain)
-        .alikeGlassSurface(cornerRadius: CornerRadius.large)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(Text(content.accessibilityHint))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .padding(Spacing.medium)
     }
 }

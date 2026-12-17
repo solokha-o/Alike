@@ -35,6 +35,15 @@ struct ScannerHeroEstimateTests {
         #expect(ScannerHeroEstimate.resolve(input(premium: true))?.bytes == 1_500)
     }
 
+    /// The Library Status card shows the same figure as the hero.
+    @Test func testVisibleBytesFollowTheSameRule() {
+        let estimate = ReclaimableEstimate(clusterBytes: 1_000, categoryBytes: 500)
+        #expect(ScannerHeroEstimate.visibleBytes(estimate, includesCategoryBytes: false) == 1_000)
+        #expect(ScannerHeroEstimate.visibleBytes(estimate, includesCategoryBytes: true) == 1_500)
+        let negative = ReclaimableEstimate(clusterBytes: -1, categoryBytes: -1)
+        #expect(ScannerHeroEstimate.visibleBytes(negative, includesCategoryBytes: true) == 0)
+    }
+
     @Test func testCategoryBytesNeedEveryPremiumCategory() {
         let categoryFeatures = PremiumFeature.allCases.filter { $0.categoryKind != nil }
         #expect(categoryFeatures.count >= 2)

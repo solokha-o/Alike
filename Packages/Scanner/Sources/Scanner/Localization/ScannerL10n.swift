@@ -47,6 +47,18 @@ public enum ScannerL10n {
     }
 
     public enum NextStep {
+        /// Keep smaller copies on iPhone
+        public static var educationalICloudTitle: String { ScannerL10n.string("scanner.nextStep.educational.icloud.title") }
+        /// With iCloud Photos, iPhone can keep smaller copies …
+        public static var educationalICloudDetail: String { ScannerL10n.string("scanner.nextStep.educational.icloud.detail") }
+        /// Shoot in High Efficiency
+        public static var educationalHEIFTitle: String { ScannerL10n.string("scanner.nextStep.educational.heif.title") }
+        /// The High Efficiency camera format saves new photos in smaller files …
+        public static var educationalHEIFDetail: String { ScannerL10n.string("scanner.nextStep.educational.heif.detail") }
+        /// Keep the best shot
+        public static var educationalBestShotTitle: String { ScannerL10n.string("scanner.nextStep.educational.bestShot.title") }
+        /// In each group of similar photos, Alike suggests a photo to keep …
+        public static var educationalBestShotDetail: String { ScannerL10n.string("scanner.nextStep.educational.bestShot.detail") }
         /// Review blurred photos
         public static var blurredTitle: String { ScannerL10n.string("scanner.nextStep.blurred.title") }
         /// %1$lld blurred photos · about %2$@ (plural)

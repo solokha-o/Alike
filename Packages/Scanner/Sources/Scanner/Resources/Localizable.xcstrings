@@ -7117,6 +7117,684 @@
           }
         }
       }
+    },
+    "scanner.nextStep.educational.icloud.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احتفظ بنسخ أصغر على iPhone"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleinere Kopien auf dem iPhone behalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep smaller copies on iPhone"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep smaller copies on iPhone"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep smaller copies on iPhone"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep smaller copies on iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda copias más pequeñas en el iPhone"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda copias más pequeñas en el iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez des copies plus légères sur l’iPhone"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez des copies plus légères sur l’iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserva copie più leggere su iPhone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar kleinere kopieën op je iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trzymaj mniejsze kopie na iPhonie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarde cópias menores no iPhone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarde cópias mais pequenas no iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone’da daha küçük kopyalar tut"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберігайте на iPhone менші копії"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上保留較小的副本"
+          }
+        }
+      }
+    },
+    "scanner.nextStep.educational.icloud.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مع صور iCloud، يمكن لـ iPhone الاحتفاظ بنسخ أصغر بينما تبقى الأصول في iCloud. فعّل ذلك من إعدادات الصور."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit iCloud-Fotos kann das iPhone kleinere Kopien behalten, während die Originale in iCloud bleiben. Aktiviere es in den Einstellungen für Fotos."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With iCloud Photos, iPhone can keep smaller copies while the originals stay in iCloud. Turn it on in the Photos settings."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With iCloud Photos, iPhone can keep smaller copies while the originals stay in iCloud. Turn it on in the Photos settings."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With iCloud Photos, iPhone can keep smaller copies while the originals stay in iCloud. Turn it on in the Photos settings."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With iCloud Photos, iPhone can keep smaller copies while the originals stay in iCloud. Turn it on in the Photos settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con Fotos en iCloud, el iPhone puede guardar copias más pequeñas y los originales quedan en iCloud. Actívalo en los ajustes de Fotos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con Fotos en iCloud, el iPhone puede guardar copias más pequeñas y los originales quedan en iCloud. Actívalo en los ajustes de Fotos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec Photos iCloud, l’iPhone peut garder des copies plus légères et les originaux restent dans iCloud. Activez-le dans les réglages de Photos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec Photos iCloud, l’iPhone peut garder des copies plus légères et les originaux restent dans iCloud. Activez-le dans les réglages de Photos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con Foto di iCloud, iPhone può conservare copie più leggere mentre gli originali restano su iCloud. Attivalo nelle impostazioni di Foto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met iCloud-foto’s kan je iPhone kleinere kopieën bewaren terwijl de originelen in iCloud blijven. Zet het aan in de instellingen van Foto’s."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z Zdjęciami iCloud iPhone może trzymać mniejsze kopie, a oryginały zostają w iCloud. Włącz to w ustawieniach Zdjęć."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com Fotos do iCloud, o iPhone pode guardar cópias menores enquanto os originais ficam no iCloud. Ative nos ajustes de Fotos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com Fotografias em iCloud, o iPhone pode guardar cópias mais pequenas e os originais ficam em iCloud. Ative nas definições de Fotografias."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Fotoğrafları ile iPhone daha küçük kopyalar tutabilir, orijinaller iCloud’da kalır. Bunu Fotoğraflar ayarlarından aç."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З Фото iCloud iPhone може зберігати менші копії, а оригінали залишаються в iCloud. Увімкніть це в параметрах Фото."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用「iCloud 照片」時，iPhone 可保留較小的副本，原始檔案則留在 iCloud。請在「照片」設定中開啟。"
+          }
+        }
+      }
+    },
+    "scanner.nextStep.educational.heif.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التقط بتنسيق الكفاءة العالية"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In „High Efficiency“ fotografieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shoot in High Efficiency"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shoot in High Efficiency"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shoot in High Efficiency"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shoot in High Efficiency"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz fotos en Alta eficiencia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz fotos en Alta eficiencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photographiez en Haute efficacité"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photographiez en Haute efficacité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scatta in Alta efficienza"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografeer in Hoge efficiëntie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rób zdjęcia w formacie Wysoka wydajność"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografe em Alta eficiência"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografe em Alta eficiência"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüksek Verimlilik ile çek"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знімайте у форматі «Висока ефективність»"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以「高效率」格式拍攝"
+          }
+        }
+      }
+    },
+    "scanner.nextStep.educational.heif.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحفظ تنسيق الكاميرا عالي الكفاءة الصور الجديدة في ملفات أصغر. يمكنك اختياره من إعدادات الكاميرا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Kameraformat „High Efficiency“ speichert neue Fotos in kleineren Dateien. Du kannst es in den Einstellungen für die Kamera auswählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The High Efficiency camera format saves new photos in smaller files. You can choose it in the Camera settings."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The High Efficiency camera format saves new photos in smaller files. You can choose it in the Camera settings."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The High Efficiency camera format saves new photos in smaller files. You can choose it in the Camera settings."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The High Efficiency camera format saves new photos in smaller files. You can choose it in the Camera settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El formato de cámara Alta eficiencia guarda las fotos nuevas en archivos más pequeños. Puedes elegirlo en los ajustes de Cámara."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El formato de cámara Alta eficiencia guarda las fotos nuevas en archivos más pequeños. Puedes elegirlo en los ajustes de Cámara."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le format d’appareil photo Haute efficacité enregistre les nouvelles photos dans des fichiers plus légers. Choisissez-le dans les réglages de l’appareil photo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le format d’appareil photo Haute efficacité enregistre les nouvelles photos dans des fichiers plus légers. Choisissez-le dans les réglages de l’appareil photo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il formato fotocamera Alta efficienza salva le nuove foto in file più leggeri. Puoi sceglierlo nelle impostazioni di Fotocamera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het cameraformaat Hoge efficiëntie bewaart nieuwe foto’s in kleinere bestanden. Je kiest het in de instellingen van Camera."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format aparatu Wysoka wydajność zapisuje nowe zdjęcia w mniejszych plikach. Wybierzesz go w ustawieniach Aparatu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O formato de câmera Alta eficiência salva fotos novas em arquivos menores. Você pode escolher nos ajustes da Câmera."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O formato de câmara Alta eficiência guarda as fotografias novas em ficheiros mais pequenos. Pode escolhê-lo nas definições da Câmara."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüksek Verimlilik kamera biçimi yeni fotoğrafları daha küçük dosyalarda saklar. Bunu Kamera ayarlarından seçebilirsin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формат камери «Висока ефективність» зберігає нові фото в менших файлах. Його можна вибрати в параметрах Камери."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「高效率」相機格式會以較小的檔案儲存新照片。你可以在「相機」設定中選擇。"
+          }
+        }
+      }
+    },
+    "scanner.nextStep.educational.bestShot.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احتفظ بأفضل لقطة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das beste Foto behalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the best shot"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the best shot"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the best shot"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the best shot"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quédate con la mejor foto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quédate con la mejor foto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez la meilleure photo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez la meilleure photo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni lo scatto migliore"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd de beste foto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostaw najlepsze ujęcie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fique com a melhor foto"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fique com a melhor fotografia"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iyi kareyi sakla"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залиште найкращий кадр"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留最佳照片"
+          }
+        }
+      }
+    },
+    "scanner.nextStep.educational.bestShot.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في كل مجموعة من الصور المتشابهة، يقترح Alike صورة للاحتفاظ بها. لا يُحذف شيء حتى تؤكد."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In jeder Gruppe ähnlicher Fotos schlägt Alike ein Foto zum Behalten vor. Nichts wird ohne deine Bestätigung entfernt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In each group of similar photos, Alike suggests a photo to keep. Nothing is removed until you confirm."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In each group of similar photos, Alike suggests a photo to keep. Nothing is removed until you confirm."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In each group of similar photos, Alike suggests a photo to keep. Nothing is removed until you confirm."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In each group of similar photos, Alike suggests a photo to keep. Nothing is removed until you confirm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cada grupo de fotos similares, Alike sugiere una foto para conservar. No se elimina nada hasta que lo confirmes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cada grupo de fotos similares, Alike sugiere una foto para conservar. No se elimina nada hasta que lo confirmes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans chaque groupe de photos similaires, Alike suggère une photo à garder. Rien n’est supprimé sans votre confirmation."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans chaque groupe de photos similaires, Alike suggère une photo à garder. Rien n’est supprimé sans votre confirmation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ogni gruppo di foto simili, Alike suggerisce una foto da tenere. Niente viene rimosso finché non confermi."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In elke groep vergelijkbare foto’s stelt Alike een foto voor om te houden. Er wordt niets verwijderd tot je bevestigt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W każdej grupie podobnych zdjęć Alike proponuje zdjęcie do zachowania. Nic nie zostanie usunięte bez Twojego potwierdzenia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em cada grupo de fotos semelhantes, o Alike sugere uma foto para manter. Nada é removido até você confirmar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em cada grupo de fotografias semelhantes, o Alike sugere uma para manter. Nada é removido até confirmar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benzer fotoğrafların her grubunda Alike saklanacak bir fotoğraf önerir. Sen onaylamadan hiçbir şey silinmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У кожній групі схожих фото Alike пропонує, яке фото залишити. Нічого не видаляється без вашого підтвердження."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在每組相似照片中，Alike 會建議保留一張。在你確認之前，不會移除任何照片。"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
