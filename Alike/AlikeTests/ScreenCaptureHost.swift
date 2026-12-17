@@ -32,6 +32,10 @@ final class ScreenCaptureHost {
         case "light": window.overrideUserInterfaceStyle = .light
         default: break
         }
+        try #require(
+            Self.textSizeIsValid,
+            "Unknown TEST_RUNNER_ALIKE_SCREENSHOT_TEXT_SIZE: use large, xxxl, or ax1 to ax5"
+        )
         // Only an explicit text size overrides the simulator's setting. The trait
         // reaches SwiftUI text styles and UIKit bars alike.
         if let category = Self.contentSizeCategory {
@@ -123,6 +127,12 @@ final class ScreenCaptureHost {
     /// `xxxl`, or `ax1` to `ax5`. Empty when not set.
     nonisolated static var textSize: String {
         ProcessInfo.processInfo.environment["ALIKE_SCREENSHOT_TEXT_SIZE"]?.lowercased() ?? ""
+    }
+
+    /// False for a typo such as `xxl`, which would otherwise draw at the
+    /// simulator's size into the default folder.
+    nonisolated static var textSizeIsValid: Bool {
+        textSize.isEmpty || contentSizeCategory != nil
     }
 
     nonisolated static var contentSizeCategory: UIContentSizeCategory? {
