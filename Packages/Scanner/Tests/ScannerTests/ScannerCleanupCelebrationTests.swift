@@ -33,4 +33,44 @@ struct ScannerCleanupCelebrationTests {
     @Test func testCleanupThatRemovedNothingPlaysNothing() {
         #expect(ScannerCleanupCelebration.cue(latest: record(deleted: 0), lastSeenID: nil) == nil)
     }
+
+    // MARK: - Tracker: the view's events in order
+
+    @Test func testCleanupBeforeTheFirstLoadNeverPlays() {
+        let old = record()
+        var tracker = ScannerCleanupCelebrationTracker()
+        tracker.setVisible(true)
+        #expect(tracker.cue(latest: old) == nil, "onAppear before the load finishes")
+        tracker.recordBaseline(latestCleanupID: old.id)
+        #expect(tracker.cue(latest: old) == nil, "onChange after the load")
+    }
+
+    @Test func testLaterLoadKeepsTheBaseline() {
+        let old = record()
+        let new = record()
+        var tracker = ScannerCleanupCelebrationTracker()
+        tracker.recordBaseline(latestCleanupID: old.id)
+        tracker.recordBaseline(latestCleanupID: new.id)
+        tracker.setVisible(true)
+        #expect(tracker.cue(latest: new) != nil)
+    }
+
+    @Test func testCleanupOnAnotherTabPlaysOnReturnOnce() {
+        let new = record()
+        var tracker = ScannerCleanupCelebrationTracker()
+        tracker.recordBaseline(latestCleanupID: nil)
+        tracker.setVisible(false)
+        #expect(tracker.cue(latest: new) == nil, "hidden: the cleanup stays unseen")
+        tracker.setVisible(true)
+        #expect(tracker.cue(latest: new)?.id.eventID == .cleanup(new.id))
+        tracker.setVisible(false)
+        tracker.setVisible(true)
+        #expect(tracker.cue(latest: new) == nil, "the same cleanup never plays twice")
+    }
+
+    @Test func testNoBaselineNoReaction() {
+        var tracker = ScannerCleanupCelebrationTracker()
+        tracker.setVisible(true)
+        #expect(tracker.cue(latest: record()) == nil)
+    }
 }

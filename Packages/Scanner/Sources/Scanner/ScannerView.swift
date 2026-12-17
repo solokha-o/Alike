@@ -12,9 +12,7 @@ public struct ScannerView: View {
     @State private var viewModel: ScannerViewModel
     @State private var paywall: PresentedPaywall?
     @State private var isGuidePresented = false
-    @State private var isVisible = false
-    @State private var hasCleanupBaseline = false
-    @State private var seenCleanupID: UUID?
+    @State private var celebrationTracker = ScannerCleanupCelebrationTracker()
     @State private var celebrationCue: AlikeReactionCue?
     @Binding private var sensitivity: SensitivityLevel
     @Binding private var shouldStartScan: Bool
@@ -91,10 +89,10 @@ public struct ScannerView: View {
             recordCleanupBaseline()
         }
         .onAppear {
-            isVisible = true
+            celebrationTracker.setVisible(true)
             celebrateNewCleanup()
         }
-        .onDisappear { isVisible = false }
+        .onDisappear { celebrationTracker.setVisible(false) }
         .onChange(of: observedCleanupID) { _, _ in
             celebrateNewCleanup()
         }
@@ -249,18 +247,16 @@ public struct ScannerView: View {
     /// The latest cleanup when tab 1 first loaded. Later loads keep it, so only a
     /// cleanup from this launch can play the reaction.
     private func recordCleanupBaseline() {
-        guard ScannerFeatureFlags.showsNextStepCard, !hasCleanupBaseline else { return }
-        seenCleanupID = viewModel.workspace.cleanupInsights.latestCleanup?.id
-        hasCleanupBaseline = true
+        guard ScannerFeatureFlags.showsNextStepCard else { return }
+        celebrationTracker.recordBaseline(latestCleanupID: viewModel.workspace.cleanupInsights.latestCleanup?.id)
     }
 
     /// Plays `cleanupSuccess` once for a cleanup tab 1 has not seen, and only while the
     /// tab is on screen: a cleanup on another tab plays when the user comes back.
     private func celebrateNewCleanup() {
-        guard ScannerFeatureFlags.showsNextStepCard, hasCleanupBaseline, isVisible else { return }
-        let latest = viewModel.workspace.cleanupInsights.latestCleanup
-        guard let cue = ScannerCleanupCelebration.cue(latest: latest, lastSeenID: seenCleanupID) else { return }
-        seenCleanupID = latest?.id
+        guard ScannerFeatureFlags.showsNextStepCard,
+              let cue = celebrationTracker.cue(latest: viewModel.workspace.cleanupInsights.latestCleanup)
+        else { return }
         celebrationCue = cue
         Task {
             try? await Task.sleep(for: ScannerCleanupCelebration.duration)

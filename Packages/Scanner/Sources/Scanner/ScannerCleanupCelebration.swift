@@ -25,3 +25,34 @@ enum ScannerCleanupCelebration {
         )
     }
 }
+
+/// When tab 1 plays the reaction: the baseline from the first load, the last cleanup
+/// it played or saw, and whether the tab is on screen. A value type, so tests can
+/// replay the view's events in order.
+struct ScannerCleanupCelebrationTracker: Equatable, Sendable {
+    private(set) var hasBaseline = false
+    private(set) var seenCleanupID: UUID?
+    private(set) var isVisible = false
+
+    /// Called after every load. Only the first call counts, so a later load (the tab
+    /// appearing again reruns `.task`) never resets the baseline.
+    mutating func recordBaseline(latestCleanupID: UUID?) {
+        guard !hasBaseline else { return }
+        seenCleanupID = latestCleanupID
+        hasBaseline = true
+    }
+
+    mutating func setVisible(_ visible: Bool) {
+        isVisible = visible
+    }
+
+    /// The cue to play now, or `nil`. A cleanup that arrives while the tab is hidden
+    /// stays unseen, so it plays on the next appear.
+    mutating func cue(latest: CleanupCompletionRecord?) -> AlikeReactionCue? {
+        guard hasBaseline, isVisible,
+              let cue = ScannerCleanupCelebration.cue(latest: latest, lastSeenID: seenCleanupID)
+        else { return nil }
+        seenCleanupID = latest?.id
+        return cue
+    }
+}
