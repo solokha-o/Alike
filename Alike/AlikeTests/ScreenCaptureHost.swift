@@ -120,23 +120,29 @@ final class ScreenCaptureHost {
     /// `-xxxl` when `ALIKE_SCREENSHOT_TEXT_SIZE` is set, so a text-size run never
     /// overwrites the default-size captures.
     nonisolated static var textSizeSuffix: String {
-        contentSizeCategory == nil ? "" : "-\(textSize)"
+        guard let textSize, contentSizeCategory != nil else { return "" }
+        return "-\(textSize)"
     }
 
     /// The value of `ALIKE_SCREENSHOT_TEXT_SIZE`: `large` (the iOS default),
-    /// `xxxl`, or `ax1` to `ax5`. Empty when not set.
-    nonisolated static var textSize: String {
-        ProcessInfo.processInfo.environment["ALIKE_SCREENSHOT_TEXT_SIZE"]?.lowercased() ?? ""
+    /// `xxxl`, or `ax1` to `ax5`. `nil` when not set.
+    nonisolated static var textSize: String? {
+        ProcessInfo.processInfo.environment["ALIKE_SCREENSHOT_TEXT_SIZE"]?.lowercased()
     }
 
-    /// False for a typo such as `xxl`, which would otherwise draw at the
-    /// simulator's size into the default folder.
+    /// False for a set but unknown value, such as `xxl` or an empty string, which
+    /// would otherwise draw at the simulator's size into the default folder.
     nonisolated static var textSizeIsValid: Bool {
-        textSize.isEmpty || contentSizeCategory != nil
+        textSize == nil || contentSizeCategory != nil
     }
 
     nonisolated static var contentSizeCategory: UIContentSizeCategory? {
-        switch textSize {
+        textSize.flatMap(contentSizeCategory(for:))
+    }
+
+    /// Maps a `TEST_RUNNER_ALIKE_SCREENSHOT_TEXT_SIZE` value to a size category.
+    nonisolated static func contentSizeCategory(for value: String) -> UIContentSizeCategory? {
+        switch value {
         case "large": .large
         case "xxxl": .extraExtraExtraLarge
         case "ax1": .accessibilityMedium
