@@ -29,6 +29,13 @@ struct ScannerHeroEstimate: Equatable, Sendable {
         var isLibraryChanged: Bool
     }
 
+    /// `true` only when the user can open every cleanup category that needs Premium.
+    /// With one of them locked, the category bytes stay out of the figure.
+    static func includesCategoryBytes(hasAccess: (PremiumFeature) -> Bool) -> Bool {
+        let categoryFeatures = PremiumFeature.allCases.filter { $0.categoryKind != nil }
+        return !categoryFeatures.isEmpty && categoryFeatures.allSatisfy(hasAccess)
+    }
+
     /// `nil` outside the `reviews` and `libraryChanged` phases, without a scan date,
     /// or when there is nothing to free.
     static func resolve(_ input: Input) -> Self? {

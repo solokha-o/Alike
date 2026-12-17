@@ -35,6 +35,19 @@ struct ScannerHeroEstimateTests {
         #expect(ScannerHeroEstimate.resolve(input(premium: true))?.bytes == 1_500)
     }
 
+    @Test func testCategoryBytesNeedEveryPremiumCategory() {
+        let categoryFeatures = PremiumFeature.allCases.filter { $0.categoryKind != nil }
+        #expect(categoryFeatures.count >= 2)
+        #expect(ScannerHeroEstimate.includesCategoryBytes { _ in false } == false)
+        #expect(ScannerHeroEstimate.includesCategoryBytes { _ in true })
+        // Access to one category only, such as screenshots without blurred photos.
+        let first = categoryFeatures[0]
+        #expect(ScannerHeroEstimate.includesCategoryBytes { $0 == first } == false)
+        // Access to every feature except one category.
+        let last = categoryFeatures[categoryFeatures.count - 1]
+        #expect(ScannerHeroEstimate.includesCategoryBytes { $0 != last } == false)
+    }
+
     @Test func testFreeUserWithOnlyCategoryBytesGetsNoEstimate() {
         #expect(ScannerHeroEstimate.resolve(input(clusterBytes: 0, categoryBytes: 900)) == nil)
         #expect(ScannerHeroEstimate.resolve(input(clusterBytes: 0, categoryBytes: 900, premium: true))?.bytes == 900)

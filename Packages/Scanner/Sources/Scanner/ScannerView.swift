@@ -131,12 +131,12 @@ public struct ScannerView: View {
     private var heroEstimate: ScannerHeroEstimate? {
         guard ScannerFeatureFlags.showsNextStepCard else { return nil }
         let premiumAccess = viewModel.premiumAccess
-        let premiumCategories = PremiumFeature.allCases.filter { $0.categoryKind != nil }
         return .resolve(ScannerHeroEstimate.Input(
             visualPhase: homePresentation.visualPhase,
             estimate: viewModel.workspace.reclaimableEstimate,
-            includesCategoryBytes: !premiumCategories.isEmpty
-                && premiumCategories.allSatisfy { premiumAccess.hasAccess(to: $0) },
+            includesCategoryBytes: ScannerHeroEstimate.includesCategoryBytes {
+                premiumAccess.hasAccess(to: $0)
+            },
             scanDate: viewModel.librarySummary?.completedAt,
             isLibraryChanged: viewModel.workspace.shouldShowRescanPrompt
         ))
