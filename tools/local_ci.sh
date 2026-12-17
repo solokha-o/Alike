@@ -103,7 +103,7 @@ Environment:
                                   Optional override for xcodebuild App Store Connect auth key path.
   ALIKE_UPLOAD_SYMBOLS=0         Omit App Store symbols during Release export. Default: 1,
                                  so Xcode Organizer can symbolicate released crashes.
-  ALIKE_ALLOW_LIFETIME_OPTION=1  Record the DEBUG-only switch scan of release-check as skipped. Only for
+  ALIKE_ALLOW_LIFETIME_OPTION=1  Let the scan of release-check accept the DEBUG-only lifetime switch. Only for
                                   the release that is meant to ship the lifetime paywall option
                                   (Experiment B, from 16.01.2027). See Docs/release-checklist.md.
   ALIKE_ALLOW_TAB1_NEXT_STEP=1   Let the scan of release-check accept the DEBUG-only tab 1 "Next step" switch.

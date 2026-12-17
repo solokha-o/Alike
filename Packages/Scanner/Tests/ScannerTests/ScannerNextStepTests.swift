@@ -208,7 +208,11 @@ struct ScannerNextStepTests {
         }
     }
 
-    @Test func testFlagFollowsTheLaunchArgumentOnly() {
-        #expect(ScannerFeatureFlags.showsNextStepCard == ProcessInfo.processInfo.arguments.contains("-ShowTab1NextStep"))
+    @Test func testFlagFollowsTheDebugSwitchesOnly() {
+        let process = ProcessInfo.processInfo
+        #expect(ScannerFeatureFlags.showsNextStepCard == (
+            process.arguments.contains("-ShowTab1NextStep")
+                || process.environment["ALIKE_SHOW_TAB1_NEXT_STEP"] == "1"
+        ))
     }
 }
