@@ -342,12 +342,7 @@ public struct SubscriptionPaywallView: View {
                             .tint(.white)
                             .transition(.opacity)
                     }
-                    // A long title wraps at large text sizes instead of truncating.
-                    Text(purchaseButtonTitle)
-                        .font(.appHeadline)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .contentTransition(.opacity)
+                    PaywallPurchaseTitle(text: purchaseButtonTitle)
                 }
                 .frame(maxWidth: .infinity)
                 .animation(stateAnimation, value: isPurchasing)
