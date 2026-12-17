@@ -264,6 +264,9 @@ struct MainTabView: View {
                 onOpenCleanup: {
                     tabManager.navigateToCleanup()
                 },
+                onOpenNextStep: { route in
+                    tabManager.follow(WidgetDestination(nextStep: route))
+                },
                 viewModel: AppComposition.makeScannerViewModel(
                     workspace: cleanupWorkspace,
                     sensitivity: sensitivity.wrappedValue,

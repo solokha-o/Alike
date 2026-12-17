@@ -17,6 +17,7 @@ public struct ScannerView: View {
     @Binding private var isModalPresented: Bool
     private let subscriptionStore: SubscriptionStore?
     private let onOpenCleanup: () -> Void
+    private let onOpenNextStep: (ScannerNextStepRoute) -> Void
 
     public init(
         workspace: CleanupWorkspaceModel,
@@ -25,6 +26,7 @@ public struct ScannerView: View {
         isModalPresented: Binding<Bool> = .constant(false),
         subscriptionStore: SubscriptionStore? = nil,
         onOpenCleanup: @escaping () -> Void = {},
+        onOpenNextStep: @escaping (ScannerNextStepRoute) -> Void = { _ in },
         viewModel: ScannerViewModel? = nil
     ) {
         _sensitivity = sensitivity
@@ -32,6 +34,7 @@ public struct ScannerView: View {
         _isModalPresented = isModalPresented
         self.subscriptionStore = subscriptionStore
         self.onOpenCleanup = onOpenCleanup
+        self.onOpenNextStep = onOpenNextStep
         _viewModel = State(initialValue: viewModel ?? ScannerViewModel(
             workspace: workspace,
             sensitivity: sensitivity.wrappedValue
@@ -46,6 +49,14 @@ public struct ScannerView: View {
                         presentation: homePresentation,
                         onAction: perform
                     )
+
+                    if homePresentation.progress == nil,
+                       let nextStep,
+                       let content = ScannerNextStepContent.resolve(nextStep)
+                    {
+                        ScannerNextStepCard(content: content) { perform(nextStep) }
+                            .alikeTransition(.alikeRise)
+                    }
 
                     if homePresentation.progress == nil {
                         supportingContent
@@ -115,6 +126,35 @@ public struct ScannerView: View {
         )
     }
 
+    /// `nil` whenever the flag is off, so the release screen has no new view at all.
+    private var nextStep: ScannerNextStep? {
+        guard ScannerFeatureFlags.showsNextStepCard else { return nil }
+        let workspace = viewModel.workspace
+        let progress = workspace.sessionProgress()
+        let premiumAccess = viewModel.premiumAccess
+        let accessibleCategories = Set(
+            PremiumFeature.allCases
+                .filter { $0.categoryKind != nil && premiumAccess.hasAccess(to: $0) }
+                .compactMap(\.categoryKind)
+        )
+        return .resolve(ScannerNextStep.Input(
+            visualPhase: homePresentation.visualPhase,
+            isPremiumOfferPending: viewModel.pendingPostScanPremiumOffer != nil,
+            reviewedGroups: progress.reviewedCount,
+            inReviewGroups: progress.inReviewCount,
+            needsReReviewGroups: progress.needsReReviewCount,
+            notReviewedGroups: progress.notReviewedCount,
+            clusterBytes: workspace.reclaimableEstimate.clusterBytes,
+            categories: workspace.cleanupCategories,
+            accessibleCategories: accessibleCategories,
+            isLibraryChanged: workspace.shouldShowRescanPrompt,
+            hasUnlimitedScans: viewModel.hasUnlimitedScanAccess,
+            remainingFreeScans: viewModel.remainingFreeScans,
+            totalFreeScans: PremiumAccessPolicy.monthlyFreeScanLimit,
+            dayOfYear: Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
+        ))
+    }
+
     private var allowancePresentation: ScannerAllowancePresentation? {
         .resolve(
             hasUnlimitedAccess: viewModel.hasUnlimitedScanAccess,
@@ -142,6 +182,16 @@ public struct ScannerView: View {
             Task { await startScan() }
         case .openCleanup:
             onOpenCleanup()
+        }
+    }
+
+    /// A route opens the same place as the widget link of the same name. A refresh uses
+    /// the scan action of the hero, with its own allowance check.
+    private func perform(_ step: ScannerNextStep) {
+        if let route = step.route {
+            onOpenNextStep(route)
+        } else if case .refreshScan = step {
+            Task { await startScan() }
         }
     }
 
