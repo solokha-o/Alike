@@ -1051,7 +1051,7 @@
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld صورتان ضبابيتان · ≈ %2$@"
+                  "value" : "الصور الضبابية: %1$lld · ≈ %2$@"
                 }
               },
               "zero" : {
@@ -1156,6 +1156,12 @@
         "es" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld fotos borrosas · ≈ %2$@"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1174,6 +1180,12 @@
         "es-419" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld fotos borrosas · ≈ %2$@"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1195,7 +1207,7 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld de photos floues · ≈ %2$@"
+                  "value" : "%1$lld photos floues · ≈ %2$@"
                 }
               },
               "one" : {
@@ -1219,7 +1231,7 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld de photos floues · ≈ %2$@"
+                  "value" : "%1$lld photos floues · ≈ %2$@"
                 }
               },
               "one" : {
@@ -1240,6 +1252,12 @@
         "it" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld foto sfocate · ≈ %2$@"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1309,7 +1327,7 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld de fotos desfocadas · ≈ %2$@"
+                  "value" : "%1$lld fotos desfocadas · ≈ %2$@"
                 }
               },
               "one" : {
@@ -1333,7 +1351,7 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld de fotografias desfocadas · ≈ %2$@"
+                  "value" : "%1$lld fotografias desfocadas · ≈ %2$@"
                 }
               },
               "one" : {
@@ -1598,7 +1616,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opent Opruimen"
+            "value" : "Opent Opruiming"
           }
         },
         "pl" : {
@@ -1729,7 +1747,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analise novamente para atualizar os resultados."
+            "value" : "Analisa novamente para atualizar os resultados."
           }
         },
         "tr" : {
@@ -1842,7 +1860,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A sua fototeca mudou"
+            "value" : "A tua fototeca mudou"
           }
         },
         "tr" : {
@@ -1854,7 +1872,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бібліотека змінилася"
+            "value" : "Фототека змінилася"
           }
         },
         "zh-Hant" : {
@@ -1898,7 +1916,7 @@
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "بقيت %1$lld مجموعتان"
+                  "value" : "المجموعات المتبقية: %1$lld"
                 }
               },
               "zero" : {
@@ -2003,6 +2021,12 @@
         "es" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Quedan %1$lld grupos"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2021,6 +2045,12 @@
         "es-419" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Quedan %1$lld grupos"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2087,6 +2117,12 @@
         "it" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld gruppi rimasti"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2240,7 +2276,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Залишилося %1$lld груп"
+                  "value" : "Залишилося %1$lld групи"
                 }
               }
             }
@@ -2350,7 +2386,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continue a revisão"
+            "value" : "Continua a rever"
           }
         },
         "tr" : {
@@ -2406,7 +2442,7 @@
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld لقطتا شاشة · ≈ %2$@"
+                  "value" : "لقطات الشاشة: %1$lld · ≈ %2$@"
                 }
               },
               "zero" : {
@@ -2511,6 +2547,12 @@
         "es" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld capturas de pantalla · ≈ %2$@"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2529,6 +2571,12 @@
         "es-419" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld capturas de pantalla · ≈ %2$@"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2550,7 +2598,7 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld de captures d’écran · ≈ %2$@"
+                  "value" : "%1$lld captures d’écran · ≈ %2$@"
                 }
               },
               "one" : {
@@ -2574,7 +2622,7 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld de captures d’écran · ≈ %2$@"
+                  "value" : "%1$lld captures d’écran · ≈ %2$@"
                 }
               },
               "one" : {
@@ -2595,6 +2643,12 @@
         "it" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld screenshot · ≈ %2$@"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2664,7 +2718,7 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld de capturas de tela · ≈ %2$@"
+                  "value" : "%1$lld capturas de tela · ≈ %2$@"
                 }
               },
               "one" : {
@@ -2688,7 +2742,7 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld de capturas de ecrã · ≈ %2$@"
+                  "value" : "%1$lld capturas de ecrã · ≈ %2$@"
                 }
               },
               "one" : {
@@ -2914,7 +2968,7 @@
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld مجموعتان · ≈ %2$@"
+                  "value" : "المجموعات: %1$lld · ≈ %2$@"
                 }
               },
               "zero" : {
@@ -3019,6 +3073,12 @@
         "es" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld grupos · ≈ %2$@"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -3037,6 +3097,12 @@
         "es-419" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld grupos · ≈ %2$@"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -3103,6 +3169,12 @@
         "it" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld gruppi · ≈ %2$@"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -3256,7 +3328,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld груп · ≈ %2$@"
+                  "value" : "%1$lld групи · ≈ %2$@"
                 }
               }
             }
@@ -6791,7 +6863,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etwa %@ freigeben"
+            "value" : "Etwa %@ freigebbar"
           }
         },
         "en" : {
@@ -6994,7 +7066,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За скануванням %@"
+            "value" : "За результатами сканування від %@"
           }
         },
         "zh-Hant" : {
@@ -7017,7 +7089,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etwa %1$@ freizugeben, laut letztem Scan vom %2$@"
+            "value" : "Laut letztem Scan vom %2$@ kannst du etwa %1$@ freigeben."
           }
         },
         "en" : {
@@ -7107,13 +7179,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "≈ %1$@ можна звільнити за останнім скануванням %2$@"
+            "value" : "За результатами останнього сканування від %2$@ можна звільнити ≈ %1$@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "根據 %2$@ 的上次掃描，約可釋放 %1$@"
+            "value" : "上次掃描日期為 %2$@，當時估計可釋放約 %1$@"
           }
         }
       }
@@ -7208,7 +7280,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guarde cópias mais pequenas no iPhone"
+            "value" : "Guarda cópias mais pequenas no iPhone"
           }
         },
         "tr" : {
@@ -7243,7 +7315,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit iCloud-Fotos kann das iPhone kleinere Kopien behalten, während die Originale in iCloud bleiben. Aktiviere es in den Einstellungen für Fotos."
+            "value" : "Mit iCloud-Fotos kann das iPhone kleinere Kopien behalten, während die Originale in iCloud bleiben. Aktiviere die Speicheroptimierung in den Einstellungen für Fotos."
           }
         },
         "en" : {
@@ -7279,19 +7351,19 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con Fotos en iCloud, el iPhone puede guardar copias más pequeñas y los originales quedan en iCloud. Actívalo en los ajustes de Fotos."
+            "value" : "Con Fotos en iCloud, el iPhone puede guardar copias más pequeñas y los originales quedan en iCloud. Activa la optimización del almacenamiento en Configuración › Fotos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec Photos iCloud, l’iPhone peut garder des copies plus légères et les originaux restent dans iCloud. Activez-le dans les réglages de Photos."
+            "value" : "Avec Photos iCloud, l’iPhone peut garder des copies plus légères et les originaux restent dans iCloud. Activez l’optimisation du stockage dans les réglages de Photos."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec Photos iCloud, l’iPhone peut garder des copies plus légères et les originaux restent dans iCloud. Activez-le dans les réglages de Photos."
+            "value" : "Avec Photos iCloud, l’iPhone peut garder des copies plus légères et les originaux restent dans iCloud. Activez l’optimisation du stockage dans les réglages de Photos."
           }
         },
         "it" : {
@@ -7303,13 +7375,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Met iCloud-foto’s kan je iPhone kleinere kopieën bewaren terwijl de originelen in iCloud blijven. Zet het aan in de instellingen van Foto’s."
+            "value" : "Met iCloud-foto's kan je iPhone kleinere kopieën bewaren terwijl de originelen in iCloud blijven. Zet het aan in de instellingen van Foto's."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z Zdjęciami iCloud iPhone może trzymać mniejsze kopie, a oryginały zostają w iCloud. Włącz to w ustawieniach Zdjęć."
+            "value" : "Dzięki funkcji Zdjęcia w iCloud iPhone może trzymać mniejsze kopie, a oryginały zostają w iCloud. Włącz optymalizację miejsca w ustawieniach Zdjęć."
           }
         },
         "pt-BR" : {
@@ -7321,7 +7393,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com Fotografias em iCloud, o iPhone pode guardar cópias mais pequenas e os originais ficam em iCloud. Ative nas definições de Fotografias."
+            "value" : "Com Fotografias em iCloud, o iPhone pode guardar cópias mais pequenas e os originais ficam em iCloud. Ativa a otimização do armazenamento nas definições de Fotografias."
           }
         },
         "tr" : {
@@ -7350,7 +7422,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التقط بتنسيق الكفاءة العالية"
+            "value" : "التقط الصور بتنسيق «عالي الكفاءة»"
           }
         },
         "de" : {
@@ -7392,7 +7464,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haz fotos en Alta eficiencia"
+            "value" : "Toma fotos en Alta eficiencia"
           }
         },
         "fr" : {
@@ -7410,43 +7482,43 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scatta in Alta efficienza"
+            "value" : "Scatta in Efficienza elevata"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotografeer in Hoge efficiëntie"
+            "value" : "Fotografeer in 'High Efficiency'"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rób zdjęcia w formacie Wysoka wydajność"
+            "value" : "Rób zdjęcia w formacie HEIF"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotografe em Alta eficiência"
+            "value" : "Fotografe em Alta Eficiência"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotografe em Alta eficiência"
+            "value" : "Fotografa em Alta eficiência"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yüksek Verimlilik ile çek"
+            "value" : "“Yüksek Verimlilik” biçiminde çek"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Знімайте у форматі «Висока ефективність»"
+            "value" : "Знімайте у форматі HEIF"
           }
         },
         "zh-Hant" : {
@@ -7505,7 +7577,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El formato de cámara Alta eficiencia guarda las fotos nuevas en archivos más pequeños. Puedes elegirlo en los ajustes de Cámara."
+            "value" : "El formato de cámara Alta eficiencia guarda las fotos nuevas en archivos más pequeños. Puedes elegirlo en Configuración › Cámara › Formatos."
           }
         },
         "fr" : {
@@ -7517,37 +7589,37 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le format d’appareil photo Haute efficacité enregistre les nouvelles photos dans des fichiers plus légers. Choisissez-le dans les réglages de l’appareil photo."
+            "value" : "Le format Haute efficacité enregistre les nouvelles photos dans des fichiers plus légers. Choisissez-le dans Réglages › Caméra › Formats."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il formato fotocamera Alta efficienza salva le nuove foto in file più leggeri. Puoi sceglierlo nelle impostazioni di Fotocamera."
+            "value" : "Il formato Efficienza elevata salva le nuove foto in file più leggeri. Puoi sceglierlo in Impostazioni › Fotocamera › Formati."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het cameraformaat Hoge efficiëntie bewaart nieuwe foto’s in kleinere bestanden. Je kiest het in de instellingen van Camera."
+            "value" : "Met 'High Efficiency' nemen nieuwe foto's minder ruimte in. Kies het in Instellingen › Camera › Bestandsstructuren."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Format aparatu Wysoka wydajność zapisuje nowe zdjęcia w mniejszych plikach. Wybierzesz go w ustawieniach Aparatu."
+            "value" : "Nowe zdjęcia w formacie HEIF zajmują mniej miejsca. Wybierz „High Efficiency” w menu Ustawienia › Aparat › Formaty."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O formato de câmera Alta eficiência salva fotos novas em arquivos menores. Você pode escolher nos ajustes da Câmera."
+            "value" : "O formato de câmera Alta Eficiência salva fotos novas em arquivos menores. Você pode escolher nos ajustes da Câmera."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O formato de câmara Alta eficiência guarda as fotografias novas em ficheiros mais pequenos. Pode escolhê-lo nas definições da Câmara."
+            "value" : "O formato de câmara Alta eficiência guarda as fotografias novas em ficheiros mais pequenos. Podes escolhê-lo nas definições da Câmara."
           }
         },
         "tr" : {
@@ -7559,7 +7631,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Формат камери «Висока ефективність» зберігає нові фото в менших файлах. Його можна вибрати в параметрах Камери."
+            "value" : "Нові фото у форматі HEIF займають менше місця. Виберіть «Високоефективний» у меню «Параметри» › «Камера» › «Формати»."
           }
         },
         "zh-Hant" : {
@@ -7660,7 +7732,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fique com a melhor fotografia"
+            "value" : "Fica com a melhor fotografia"
           }
         },
         "tr" : {
@@ -7755,7 +7827,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In elke groep vergelijkbare foto’s stelt Alike een foto voor om te houden. Er wordt niets verwijderd tot je bevestigt."
+            "value" : "In elke groep vergelijkbare foto's stelt Alike een foto voor om te houden. Er wordt niets verwijderd tot je bevestigt."
           }
         },
         "pl" : {
@@ -7773,7 +7845,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em cada grupo de fotografias semelhantes, o Alike sugere uma para manter. Nada é removido até confirmar."
+            "value" : "Em cada grupo de fotografias semelhantes, o Alike sugere uma para manter. Nada é removido até confirmares."
           }
         },
         "tr" : {
