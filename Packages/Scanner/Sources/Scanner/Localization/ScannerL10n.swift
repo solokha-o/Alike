@@ -20,6 +20,23 @@ public enum ScannerL10n {
         public static var readySupporting: String { ScannerL10n.string("scanner.alike.ready.supporting") }
     }
 
+    public enum HeroEstimate {
+        /// About %@ to free up
+        public static func title(_ byteCount: String) -> String {
+            String(format: ScannerL10n.string("scanner.heroEstimate.title"), locale: .current, byteCount)
+        }
+
+        /// From the scan on %@
+        public static func scanDate(_ date: String) -> String {
+            String(format: ScannerL10n.string("scanner.heroEstimate.scanDate"), locale: .current, date)
+        }
+
+        /// About %1$@ to free up, from the last scan on %2$@
+        public static func stale(_ byteCount: String, _ date: String) -> String {
+            String(format: ScannerL10n.string("scanner.heroEstimate.stale"), locale: .current, byteCount, date)
+        }
+    }
+
     public enum Main {
         /// How to Use
         public static var howToUse: String { ScannerL10n.string("scanner.main.howToUse") }

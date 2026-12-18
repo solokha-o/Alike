@@ -7,6 +7,8 @@ struct ScannerHomeHero: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let presentation: ScannerHomePresentation
+    /// The live estimate. `nil` keeps the hero exactly as it was before the estimate.
+    var estimate: ScannerHeroEstimateContent?
     let onAction: (ScannerHomeAction) -> Void
 
     var body: some View {
@@ -20,16 +22,25 @@ struct ScannerHomeHero: View {
             .transition(.opacity)
 
             VStack(spacing: Spacing.xSmall) {
-                Text(presentation.title)
-                    .font(.appTitle2)
+                Text(estimate?.title ?? presentation.title)
+                    .font(estimate == nil ? .appTitle2 : .system(.title2, design: .rounded, weight: .semibold))
                     .foregroundStyle(.primary)
 
+                if let estimate, estimate.title != nil {
+                    estimateDetail(estimate.detail)
+                }
+
                 Text(presentation.message)
-                    .font(.appBody)
+                    .font(estimate == nil ? .appBody : .body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+
+                if let estimate, estimate.title == nil {
+                    estimateDetail(estimate.detail)
+                }
             }
             .multilineTextAlignment(.center)
+            .modifier(ScannerHeroTextGrouping(isCombined: estimate != nil))
 
             if let progress = presentation.progress {
                 scanProgress(progress)
@@ -41,6 +52,16 @@ struct ScannerHomeHero: View {
         .padding(Spacing.large)
         .alikeGlassSurface(cornerRadius: CornerRadius.large)
         .alikeAnimation(.appQuick, value: presentation.visualPhase)
+    }
+
+    /// With an estimate the hero texts use text styles, so they grow with Dynamic
+    /// Type. At the default size `.title2`, `.body` and `.subheadline` are 22, 17 and
+    /// 15 pt, the same as `.appTitle2`, `.appBody` and `.appSubheadline`.
+    private func estimateDetail(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var heroWidth: CGFloat {
@@ -86,6 +107,20 @@ struct ScannerHomeHero: View {
             Button(title) { onAction(action) }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+        }
+    }
+}
+
+/// With an estimate, VoiceOver reads the title, the figure, its date and the message
+/// as one phrase. Without one, the texts stay separate elements, as before.
+private struct ScannerHeroTextGrouping: ViewModifier {
+    let isCombined: Bool
+
+    func body(content: Content) -> some View {
+        if isCombined {
+            content.accessibilityElement(children: .combine)
+        } else {
+            content
         }
     }
 }

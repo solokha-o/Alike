@@ -3,7 +3,6 @@ import Core
 import Launch
 import Photos
 import PurchasesUI
-import Scanner
 import Settings
 import SwiftUI
 import Testing
@@ -12,6 +11,7 @@ import Welcome
 @testable import Alike
 @testable import Cleanup
 @testable import Details
+@testable import Scanner
 
 /// Draws every main screen with fake library data, for the iPad layout audit.
 ///
@@ -64,6 +64,36 @@ struct FakeLibraryScreenCaptureTests {
                     premiumPromptHistoryRepository: environment.premiumPromptRepository
                 )
             )
+        }
+    }
+
+    /// The tab 1 live estimate and "Next step" card (slice 2). Runs only with the debug
+    /// switch: export `TEST_RUNNER_ALIKE_SHOW_TAB1_NEXT_STEP=1` with the screenshot
+    /// folder. Without it the test is skipped, so the iPad capture sets stay as they are.
+    /// A free user sees only similar-photo bytes; AX5 checks that nothing is cut.
+    @Test(
+        .enabled(if: ScannerFeatureFlags.showsNextStepCard, "Export TEST_RUNNER_ALIKE_SHOW_TAB1_NEXT_STEP=1"),
+        arguments: [
+            (false, DynamicTypeSize.large),
+            (true, .large),
+            (false, .accessibility5),
+        ]
+    )
+    func testScannerLiveHero(isPremium: Bool, typeSize: DynamicTypeSize) async throws {
+        let (environment, workspace) = try await prepared(.manyClusters, isPremium: isPremium)
+        let suffix = (isPremium ? "-premium" : "-free") + (typeSize.isAccessibilitySize ? "-ax5" : "")
+        try await capture("scanner-live-hero\(suffix)") {
+            ScannerView(
+                workspace: workspace,
+                sensitivity: .constant(.medium),
+                viewModel: ScannerViewModel(
+                    workspace: workspace,
+                    premiumAccess: environment.premiumAccess,
+                    scanUsageRepository: environment.scanUsageRepository,
+                    premiumPromptHistoryRepository: environment.premiumPromptRepository
+                )
+            )
+            .environment(\.dynamicTypeSize, typeSize)
         }
     }
 

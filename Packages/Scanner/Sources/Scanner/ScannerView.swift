@@ -47,6 +47,7 @@ public struct ScannerView: View {
                 VStack(spacing: Spacing.medium) {
                     ScannerHomeHero(
                         presentation: homePresentation,
+                        estimate: heroEstimate.map { ScannerHeroEstimateContent.resolve($0) },
                         onAction: perform
                     )
 
@@ -124,6 +125,21 @@ public struct ScannerView: View {
             hasCompletedScanBaseline: viewModel.hasCompletedScanBaseline,
             scanEventID: viewModel.scanEventID
         )
+    }
+
+    /// `nil` whenever the flag is off, so the release hero keeps its old title.
+    private var heroEstimate: ScannerHeroEstimate? {
+        guard ScannerFeatureFlags.showsNextStepCard else { return nil }
+        let premiumAccess = viewModel.premiumAccess
+        return .resolve(ScannerHeroEstimate.Input(
+            visualPhase: homePresentation.visualPhase,
+            estimate: viewModel.workspace.reclaimableEstimate,
+            includesCategoryBytes: ScannerHeroEstimate.includesCategoryBytes {
+                premiumAccess.hasAccess(to: $0)
+            },
+            scanDate: viewModel.librarySummary?.completedAt,
+            isLibraryChanged: viewModel.workspace.shouldShowRescanPrompt
+        ))
     }
 
     /// `nil` whenever the flag is off, so the release screen has no new view at all.
