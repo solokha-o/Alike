@@ -36,6 +36,14 @@ struct ScannerHeroEstimate: Equatable, Sendable {
         return !categoryFeatures.isEmpty && categoryFeatures.allSatisfy(hasAccess)
     }
 
+    /// The bytes this user can free: the similar-photo bytes, plus the category bytes
+    /// only with every Premium category. The hero and the Library Status card both show it.
+    static func visibleBytes(_ estimate: ReclaimableEstimate, includesCategoryBytes: Bool) -> Int64 {
+        let clusterBytes = max(0, estimate.clusterBytes)
+        let categoryBytes = includesCategoryBytes ? max(0, estimate.categoryBytes) : 0
+        return clusterBytes + categoryBytes
+    }
+
     /// `nil` outside the `reviews` and `libraryChanged` phases, without a scan date,
     /// or when there is nothing to free.
     static func resolve(_ input: Input) -> Self? {
@@ -44,9 +52,7 @@ struct ScannerHeroEstimate: Equatable, Sendable {
         case .ready, .scanning, .caughtUp, .error: return nil
         }
         guard let scanDate = input.scanDate else { return nil }
-        let clusterBytes = max(0, input.estimate.clusterBytes)
-        let categoryBytes = input.includesCategoryBytes ? max(0, input.estimate.categoryBytes) : 0
-        let bytes = clusterBytes + categoryBytes
+        let bytes = visibleBytes(input.estimate, includesCategoryBytes: input.includesCategoryBytes)
         guard bytes > 0 else { return nil }
         let isStale = input.visualPhase == .libraryChanged || input.isLibraryChanged
         return Self(bytes: bytes, scanDate: scanDate, freshness: isStale ? .stale : .current)

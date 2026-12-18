@@ -9,16 +9,18 @@ struct ScannerHomeHero: View {
     let presentation: ScannerHomePresentation
     /// The live estimate. `nil` keeps the hero exactly as it was before the estimate.
     var estimate: ScannerHeroEstimateContent?
+    /// A one-shot reaction that replaces the phase art for a moment. `nil` keeps the art.
+    var celebrationCue: AlikeReactionCue?
     let onAction: (ScannerHomeAction) -> Void
 
     var body: some View {
         VStack(spacing: Spacing.medium) {
             ScannerHeroArtwork(
-                cue: presentation.cue,
+                cue: celebrationCue ?? presentation.cue,
                 maximumWidth: heroWidth
             )
             .equatable()
-            .id(presentation.visualPhase)
+            .id(artworkIdentity)
             .transition(.opacity)
 
             VStack(spacing: Spacing.xSmall) {
@@ -52,6 +54,7 @@ struct ScannerHomeHero: View {
         .padding(Spacing.large)
         .alikeGlassSurface(cornerRadius: CornerRadius.large)
         .alikeAnimation(.appQuick, value: presentation.visualPhase)
+        .alikeAnimation(.appQuick, value: celebrationCue?.id)
     }
 
     /// With an estimate the hero texts use text styles, so they grow with Dynamic
@@ -62,6 +65,12 @@ struct ScannerHomeHero: View {
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The phase alone, as before, when no reaction plays.
+    private var artworkIdentity: AnyHashable {
+        if let celebrationCue { return AnyHashable(celebrationCue.id) }
+        return AnyHashable(presentation.visualPhase)
     }
 
     private var heroWidth: CGFloat {
@@ -140,6 +149,8 @@ struct ScannerLibraryStatusCard: View {
     let summary: ScanSummary
     let isStale: Bool
     let allowance: ScannerAllowancePresentation?
+    /// Replaces the summary's reclaimable figure. `nil` keeps the card as it was.
+    var reclaimableBytes: Int64?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
@@ -166,7 +177,7 @@ struct ScannerLibraryStatusCard: View {
                     label: ScannerL10n.ScannerHomeComponents.opportunities
                 )
                 metric(
-                    value: String.alikeByteCount(summary.estimatedSavingsBytes),
+                    value: String.alikeByteCount(reclaimableBytes ?? summary.estimatedSavingsBytes),
                     label: ScannerL10n.ScannerHomeComponents.reclaimable
                 )
             }
