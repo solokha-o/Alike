@@ -106,6 +106,8 @@ Environment:
   ALIKE_ALLOW_LIFETIME_OPTION=1  Record the DEBUG-only switch scan of release-check as skipped. Only for
                                   the release that is meant to ship the lifetime paywall option
                                   (Experiment B, from 16.01.2027). See Docs/release-checklist.md.
+  ALIKE_ALLOW_TAB1_NEXT_STEP=1   Let the scan of release-check accept the DEBUG-only tab 1 "Next step" switch.
+                                  Only for the release that is meant to ship the card (after 16.01.2027).
   ALIKE_PRESERVE_ARCHIVE=0       Skip copying the release archive and IPA into Xcode's Archives folder. Default: 1.
   ALIKE_XCODE_ARCHIVES_ROOT      Override the Xcode Archives folder. Default: ~/Library/Developer/Xcode/Archives.
   ALIKE_PRIVACY_URL              Enables strict metadata generation in quick and full when set with ALIKE_SUPPORT_URL.
@@ -786,22 +788,36 @@ run_release_export() {
   fi
 }
 
-# PaywallFeatureFlags.showsLifetimeOption reads `-ShowLifetimeOption` only under
-# `#if DEBUG`, so the literal is in a Release app only when that guard is gone and
-# the lifetime option could reach users before Experiment B (16.01.2027). Both the
-# archive and the IPA that tools/upload-build sends are scanned.
+# Each DEBUG-only switch reads its launch argument only under `#if DEBUG`, so the
+# literal is in a Release app only when that guard is gone and the feature could
+# reach users before its date: `-ShowLifetimeOption`
+# (PaywallFeatureFlags.showsLifetimeOption, Experiment B, 16.01.2027) and
+# `-ShowTab1NextStep` (ScannerFeatureFlags.showsNextStepCard, the release after
+# 16.01.2027). Both the archive and the IPA that tools/upload-build sends are
+# scanned. An override variable set to 1 lets that one switch ship; the others
+# are still scanned.
 run_release_flag_validation() {
   run_step "release flag check script tests" python3 tools/check_release_binary_flags_test.py
 
+  local allowed=()
+  local reasons=()
   if [[ "${ALIKE_ALLOW_LIFETIME_OPTION:-0}" == "1" ]]; then
-    skip_step "no DEBUG-only switches in the Release app" \
-      "ALIKE_ALLOW_LIFETIME_OPTION=1 (the lifetime paywall option is meant to ship)"
+    allowed+=(--allow lifetime)
+    reasons+=("ALIKE_ALLOW_LIFETIME_OPTION=1 (the lifetime paywall option is meant to ship)")
+  fi
+  if [[ "${ALIKE_ALLOW_TAB1_NEXT_STEP:-0}" == "1" ]]; then
+    allowed+=(--allow tab1-next-step)
+    reasons+=("ALIKE_ALLOW_TAB1_NEXT_STEP=1 (the tab 1 Next step card is meant to ship)")
+  fi
+  if [[ "${#allowed[@]}" -eq 4 ]]; then
+    skip_step "no DEBUG-only switches in the Release app" "${reasons[*]}"
     return
   fi
   run_step "no DEBUG-only switches in the Release app" \
     python3 tools/check_release_binary_flags.py \
       --archive "$RELEASE_ARCHIVE_PATH" \
-      --ipa "$RELEASE_EXPORT_PATH/Alike.ipa"
+      --ipa "$RELEASE_EXPORT_PATH/Alike.ipa" \
+      ${allowed[@]+"${allowed[@]}"}
 }
 
 parse_release_args() {
