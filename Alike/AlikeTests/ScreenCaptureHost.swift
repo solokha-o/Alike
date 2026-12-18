@@ -32,6 +32,15 @@ final class ScreenCaptureHost {
         case "light": window.overrideUserInterfaceStyle = .light
         default: break
         }
+        try #require(
+            Self.textSizeIsValid,
+            "Unknown TEST_RUNNER_ALIKE_SCREENSHOT_TEXT_SIZE: use large, xxxl, or ax1 to ax5"
+        )
+        // Only an explicit text size overrides the simulator's setting. The trait
+        // reaches SwiftUI text styles and UIKit bars alike.
+        if let category = Self.contentSizeCategory {
+            window.traitOverrides.preferredContentSizeCategory = category
+        }
         // Measured as in the app, so iPad grids get the same column count.
         window.rootViewController = UIHostingController(rootView: content().dsMeasuresPhotoGridWidth())
         window.makeKeyAndVisible()
@@ -104,8 +113,45 @@ final class ScreenCaptureHost {
     nonisolated static var folderName: String {
         let environment = ProcessInfo.processInfo.environment
         guard environment["ALIKE_SCREENSHOT_ORIENTATION"] != nil || environment["ALIKE_SCREENSHOT_STYLE"] != nil
-        else { return deviceSlug }
-        return "\(deviceSlug)-\(orientation)-\(style)"
+        else { return deviceSlug + textSizeSuffix }
+        return "\(deviceSlug)-\(orientation)-\(style)" + textSizeSuffix
+    }
+
+    /// `-xxxl` when `ALIKE_SCREENSHOT_TEXT_SIZE` is set, so a text-size run never
+    /// overwrites the default-size captures.
+    nonisolated static var textSizeSuffix: String {
+        guard let textSize, contentSizeCategory != nil else { return "" }
+        return "-\(textSize)"
+    }
+
+    /// The value of `ALIKE_SCREENSHOT_TEXT_SIZE`: `large` (the iOS default),
+    /// `xxxl`, or `ax1` to `ax5`. `nil` when not set.
+    nonisolated static var textSize: String? {
+        ProcessInfo.processInfo.environment["ALIKE_SCREENSHOT_TEXT_SIZE"]?.lowercased()
+    }
+
+    /// False for a set but unknown value, such as `xxl` or an empty string, which
+    /// would otherwise draw at the simulator's size into the default folder.
+    nonisolated static var textSizeIsValid: Bool {
+        textSize == nil || contentSizeCategory != nil
+    }
+
+    nonisolated static var contentSizeCategory: UIContentSizeCategory? {
+        textSize.flatMap(contentSizeCategory(for:))
+    }
+
+    /// Maps a `TEST_RUNNER_ALIKE_SCREENSHOT_TEXT_SIZE` value to a size category.
+    nonisolated static func contentSizeCategory(for value: String) -> UIContentSizeCategory? {
+        switch value {
+        case "large": .large
+        case "xxxl": .extraExtraExtraLarge
+        case "ax1": .accessibilityMedium
+        case "ax2": .accessibilityLarge
+        case "ax3": .accessibilityExtraLarge
+        case "ax4": .accessibilityExtraExtraLarge
+        case "ax5": .accessibilityExtraExtraExtraLarge
+        default: nil
+        }
     }
 
     /// `portrait` (default) or `landscape`.

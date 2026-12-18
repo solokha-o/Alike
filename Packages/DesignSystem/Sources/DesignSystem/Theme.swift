@@ -53,16 +53,18 @@ public enum ColorOpacity {
 // MARK: - Typography
 
 extension Font {
-    public static let appLargeTitle = Font.system(size: 34, weight: .bold, design: .rounded)
-    public static let appTitle = Font.system(size: 28, weight: .bold, design: .rounded)
-    public static let appTitle2 = Font.system(size: 22, weight: .semibold, design: .rounded)
-    public static let appTitle3 = Font.system(size: 20, weight: .semibold, design: .rounded)
-    public static let appHeadline = Font.system(size: 17, weight: .semibold, design: .rounded)
-    public static let appBody = Font.system(size: 17, weight: .regular, design: .default)
-    public static let appCallout = Font.system(size: 16, weight: .regular, design: .default)
-    public static let appSubheadline = Font.system(size: 15, weight: .regular, design: .default)
-    public static let appFootnote = Font.system(size: 13, weight: .regular, design: .default)
-    public static let appCaption = Font.system(size: 12, weight: .regular, design: .default)
+    // Each font is a text style with the same default size (Large text size),
+    // so it keeps today's look and grows with Dynamic Type.
+    public static let appLargeTitle = Font.system(.largeTitle, design: .rounded, weight: .bold) // 34 pt
+    public static let appTitle = Font.system(.title, design: .rounded, weight: .bold) // 28 pt
+    public static let appTitle2 = Font.system(.title2, design: .rounded, weight: .semibold) // 22 pt
+    public static let appTitle3 = Font.system(.title3, design: .rounded, weight: .semibold) // 20 pt
+    public static let appHeadline = Font.system(.headline, design: .rounded, weight: .semibold) // 17 pt
+    public static let appBody = Font.system(.body, design: .default, weight: .regular) // 17 pt
+    public static let appCallout = Font.system(.callout, design: .default, weight: .regular) // 16 pt
+    public static let appSubheadline = Font.system(.subheadline, design: .default, weight: .regular) // 15 pt
+    public static let appFootnote = Font.system(.footnote, design: .default, weight: .regular) // 13 pt
+    public static let appCaption = Font.system(.caption, design: .default, weight: .regular) // 12 pt
 }
 
 // MARK: - Spacing
