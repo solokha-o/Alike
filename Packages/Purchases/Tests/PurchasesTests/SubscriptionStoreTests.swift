@@ -389,6 +389,11 @@ final class MockStoreKitClient: StoreKitClient, @unchecked Sendable {
     var entitlementError: Error?
     var entitlementRequests: ControlledRequest<[StoreKitEntitlement]>?
     let productRequests: ControlledRequest<[StorefrontProduct]>?
+    var subscriptionGroupIDs: Set<String> = ["test.group"]
+    var subscriptionGroupError: Error?
+    var subscriptionStatuses: [String: [SubscriptionStatusSnapshot]] = [:]
+    var failingStatusGroupIDs: Set<String> = []
+    var requestedSubscriptionProductIDs: Set<String>?
 
     init(
         products: [StorefrontProduct] = [],
@@ -428,6 +433,21 @@ final class MockStoreKitClient: StoreKitClient, @unchecked Sendable {
     }
 
     func transactionUpdates() -> AsyncStream<StoreKitTransactionUpdate> {
+        AsyncStream { $0.finish() }
+    }
+
+    func subscriptionGroupIDs(productIDs: Set<String>) async throws -> Set<String> {
+        requestedSubscriptionProductIDs = productIDs
+        if let subscriptionGroupError { throw subscriptionGroupError }
+        return subscriptionGroupIDs
+    }
+
+    func subscriptionStatuses(groupID: String) async throws -> [SubscriptionStatusSnapshot] {
+        if failingStatusGroupIDs.contains(groupID) { throw TestFailure.expected }
+        return subscriptionStatuses[groupID] ?? []
+    }
+
+    func subscriptionStatusUpdates() -> AsyncStream<Void> {
         AsyncStream { $0.finish() }
     }
 }
