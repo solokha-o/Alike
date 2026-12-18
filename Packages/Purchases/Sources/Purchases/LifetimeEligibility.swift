@@ -15,7 +15,8 @@ public enum LifetimeEligibility: Equatable, Sendable {
     /// An own subscription can still renew, is in billing retry, or is in a grace
     /// period. The customer must cancel it in Manage Subscription first.
     case blockedByRenewingSubscription
-    /// Premium is already active.
+    /// Premium is already active, or StoreKit reports an own subscription in its
+    /// paid period even if the cached Premium state does not show it yet.
     case blockedByActivePremium
     /// A status lookup failed or StoreKit could not verify it. Lifetime is not
     /// offered until a later check succeeds.
@@ -86,6 +87,7 @@ public enum LifetimeEligibilityRule {
         guard !groups.isEmpty else { return .unavailable }
 
         var isIncomplete = false
+        var ownsActivePeriod = false
         for group in groups {
             guard case .loaded(let statuses) = group else {
                 isIncomplete = true
@@ -97,11 +99,13 @@ public enum LifetimeEligibilityRule {
                     continue
                 }
                 if blocksLifetime(status) { return .blockedByRenewingSubscription }
+                if status.state == .subscribed, !status.isFamilyShared { ownsActivePeriod = true }
                 // A state this build does not know might still renew.
                 if status.state == .unknown, !status.isFamilyShared { isIncomplete = true }
             }
         }
-        return isIncomplete ? .unavailable : .eligible
+        if isIncomplete { return .unavailable }
+        return ownsActivePeriod ? .blockedByActivePremium : .eligible
     }
 
     private static func blocksLifetime(_ status: SubscriptionStatusSnapshot) -> Bool {

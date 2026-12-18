@@ -44,8 +44,11 @@ struct LifetimeEligibilityRuleTests {
         #expect(evaluate([.loaded([status(.expired, willAutoRenew: false)])]) == .eligible)
     }
 
-    @Test func testCancelledButStillActiveSubscriptionIsEligibleWhenPremiumIsOff() {
-        #expect(evaluate([.loaded([status(.subscribed, willAutoRenew: false)])]) == .eligible)
+    /// The paid period still runs: StoreKit decides even when the cached Premium
+    /// state is stale.
+    @Test func testCancelledButStillActiveSubscriptionBlocks() {
+        #expect(evaluate([.loaded([status(.subscribed, willAutoRenew: false)])]) == .blockedByActivePremium)
+        #expect(evaluate([.loaded([status(.subscribed, willAutoRenew: false, isFamilyShared: true)])]) == .eligible)
     }
 
     @Test func testBillingRetryBlocksEvenWithoutPremium() {
@@ -186,13 +189,60 @@ struct SubscriptionStoreLifetimeEligibilityTests {
 
     @Test func testFailedStatusLookupInOneGroupBlocks() async {
         let client = makeClient()
-        client.subscriptionGroupIDs = ["a", "b"]
+        client.subscriptionGroupIDs = [
+            "test.alike.monthly": "a", "test.alike.yearly": "b", "test.alike.monthly.v0": "a",
+        ]
         client.failingStatusGroupIDs = ["b"]
         let store = makeStore(client: client)
 
         await store.refreshLifetimeEligibility()
 
         #expect(store.lifetimeEligibility == .unavailable)
+    }
+
+    /// StoreKit may omit a product without an error; its group is then unknown.
+    @Test func testAnOmittedSubscriptionProductFailsClosed() async {
+        let client = makeClient()
+        client.subscriptionGroupIDs = ["test.alike.monthly": "a", "test.alike.yearly": "a"]
+        let store = makeStore(client: client)
+
+        await store.refreshLifetimeEligibility()
+
+        #expect(store.lifetimeEligibility == .unavailable)
+    }
+
+    /// A newer refresh that finishes first must not let the purchase check use
+    /// an older stored answer.
+    @Test func testPurchaseUsesItsOwnCheckWhenANewerRefreshIsInFlight() async throws {
+        let client = makeClient()
+        let gate = ControlledRequest<[String: String]>()
+        client.groupRequests = gate
+        let store = makeStore(client: client)
+        await store.loadProducts()
+
+        let ids = ["test.alike.monthly": "g", "test.alike.yearly": "g", "test.alike.monthly.v0": "g"]
+        let first = Task { await store.refreshLifetimeEligibility() }
+        await gate.waitForRequestCount(1)
+        await gate.resumeRequest(at: 0, returning: ids)
+        _ = await first.value
+        #expect(store.lifetimeEligibility == .eligible)
+
+        let purchase = Task { try await store.purchaseLifetime() }
+        await gate.waitForRequestCount(2)
+        let newer = Task { await store.refreshLifetimeEligibility() }
+        await gate.waitForRequestCount(3)
+        // The newer check sees no subscription and stores `.eligible`.
+        await gate.resumeRequest(at: 2, returning: ids)
+        _ = await newer.value
+        #expect(store.lifetimeEligibility == .eligible)
+        // The purchase check then sees billing retry.
+        client.subscriptionStatuses["g"] = [
+            SubscriptionStatusSnapshot(productID: "test.alike.monthly", state: .inBillingRetryPeriod, willAutoRenew: true),
+        ]
+        await gate.resumeRequest(at: 1, returning: ids)
+
+        #expect(try await purchase.value == .lifetimeNotEligible)
+        #expect(client.purchasedProductID == nil)
     }
 
     @Test func testRecoveredStatusAllowsTheLifetimePurchaseAgain() async throws {

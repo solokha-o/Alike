@@ -161,8 +161,8 @@ public final class SubscriptionStore: PremiumAccessControlling {
         }
         // Check again right before the purchase: the status can change while the
         // paywall is open, and Apple never cancels a subscription for us.
-        await refreshLifetimeEligibility()
-        guard lifetimeEligibility.allowsLifetimePurchase else {
+        // Use this check's own answer: a newer refresh may still be in flight.
+        guard await refreshLifetimeEligibility().allowsLifetimePurchase else {
             lastError = nil
             return .lifetimeNotEligible
         }
@@ -324,19 +324,23 @@ public final class SubscriptionStore: PremiumAccessControlling {
 extension SubscriptionStore {
     /// Reads the status of every known subscription group from StoreKit and
     /// updates `lifetimeEligibility`. Any failure leaves lifetime blocked.
-    public func refreshLifetimeEligibility() async {
+    @discardableResult
+    public func refreshLifetimeEligibility() async -> LifetimeEligibility {
         guard catalog.lifetimeProductID != nil else {
             lifetimeEligibility = .unavailable
-            return
+            return .unavailable
         }
         eligibilityGeneration &+= 1
         let generation = eligibilityGeneration
 
         let groups: [SubscriptionGroupStatusLookup]
         do {
-            let groupIDs = try await client.subscriptionGroupIDs(productIDs: catalog.subscriptionProductIDs)
+            let productIDs = catalog.subscriptionProductIDs
+            let groupsByProduct = try await client.subscriptionGroupIDs(productIDs: productIDs)
             var lookups: [SubscriptionGroupStatusLookup] = []
-            for groupID in groupIDs.sorted() {
+            // A product StoreKit left out may be the only one in its group.
+            if !productIDs.isSubset(of: groupsByProduct.keys) { lookups.append(.failed) }
+            for groupID in Set(groupsByProduct.values).sorted() {
                 do {
                     lookups.append(.loaded(try await client.subscriptionStatuses(groupID: groupID)))
                 } catch {
@@ -347,12 +351,13 @@ extension SubscriptionStore {
         } catch {
             groups = [.failed]
         }
-        // A newer check started meanwhile: it owns the answer.
-        guard generation == eligibilityGeneration else { return }
-        lifetimeEligibility = LifetimeEligibilityRule.evaluate(
+        let eligibility = LifetimeEligibilityRule.evaluate(
             groups: groups,
             hasActivePremium: entitlementState.isPremium
         )
+        // A newer check started meanwhile: it owns the stored answer.
+        if generation == eligibilityGeneration { lifetimeEligibility = eligibility }
+        return eligibility
     }
 
     /// Refreshes `lifetimeEligibility` on every subscription status change until

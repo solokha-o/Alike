@@ -7,8 +7,9 @@ protocol StoreKitClient: Sendable {
     func sync() async throws
     func currentEntitlements() async throws -> [StoreKitEntitlement]
     func transactionUpdates() -> AsyncStream<StoreKitTransactionUpdate>
-    /// The subscription group IDs of the products StoreKit returns for `productIDs`.
-    func subscriptionGroupIDs(productIDs: Set<String>) async throws -> Set<String>
+    /// The subscription group ID of each product StoreKit returns for `productIDs`.
+    /// StoreKit can omit a product without an error, so callers check coverage.
+    func subscriptionGroupIDs(productIDs: Set<String>) async throws -> [String: String]
     /// Every status entry of one subscription group, own and family-shared.
     func subscriptionStatuses(groupID: String) async throws -> [SubscriptionStatusSnapshot]
     /// Fires when any subscription status changes.
@@ -95,9 +96,13 @@ struct AppStoreKitClient: StoreKitClient {
         }
     }
 
-    func subscriptionGroupIDs(productIDs: Set<String>) async throws -> Set<String> {
+    func subscriptionGroupIDs(productIDs: Set<String>) async throws -> [String: String] {
         let products = try await Product.products(for: productIDs)
-        return Set(products.compactMap { $0.subscription?.subscriptionGroupID })
+        var groups: [String: String] = [:]
+        for product in products {
+            if let groupID = product.subscription?.subscriptionGroupID { groups[product.id] = groupID }
+        }
+        return groups
     }
 
     func subscriptionStatuses(groupID: String) async throws -> [SubscriptionStatusSnapshot] {
