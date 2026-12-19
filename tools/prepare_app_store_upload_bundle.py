@@ -1080,7 +1080,7 @@ METADATA = {
         # new build. It opens on the benefit and the privacy promise; the trial
         # sits in the middle rather than as the closing line.
         "promotional_text": "See how much space you could free. Photos stay on your iPhone. Yearly Pro: 7 days free for eligible new subscribers. No ads, no account.",
-        "release_notes": "A small update. Alike asks what you think of it only after a few cleanups, and never in the middle of one.\n\nYour photos stay on your iPhone, as always.\n\nSpotted something? Tell me through the support link on the App Store page.",
+        "release_notes": "A small update that keeps Alike running smoothly. You find and clean up similar photos the same way as before.\n\nYour photos stay on your iPhone, as always.\n\nSpotted something? Tell me through the support link on the App Store page.",
     },
     "uk": {
         "subtitle": "Дублікати й очищення фото",
@@ -1089,7 +1089,7 @@ METADATA = {
         # hence the four English words at the end.
         "keywords": "видалити,видалення,памʼяті,галерея,схожі,скріншот,місце,сховище,клінер,cleanup,storage,clean,up",
         "promotional_text": "Поверніть місце: видно, скільки звільниться, ще до видалення, і жодне фото не залишає iPhone. Pro: 7 днів безкоштовно на річному плані. Без реклами й акаунта.",
-        "release_notes": "Невелике оновлення. Alike питає вашу думку про себе лише після кількох прибирань і ніколи посеред прибирання.\n\nВаші фото, як і завжди, залишаються на вашому iPhone.\n\nПомітили щось? Напишіть мені через посилання на підтримку на сторінці App Store.",
+        "release_notes": "Невелике оновлення, щоб Alike і далі працював стабільно. Ви шукаєте й прибираєте схожі фото так само, як раніше.\n\nВаші фото, як і завжди, залишаються на вашому iPhone.\n\nПомітили щось? Напишіть мені через посилання на підтримку на сторінці App Store.",
     },
     # Subtitle and keyword words below come from each storefront's own search
     # suggestions and Search Popularity (September 2026), not from a translation
@@ -1101,35 +1101,35 @@ METADATA = {
         "description": DE_DE_DESCRIPTION,
         "keywords": "aussortieren,bilder,duplikate,speicher,reinigen,aufräumen,galerie,sortieren,ähnliche,cleanup",
         "promotional_text": "Hol dir Speicher zurück: Du siehst vor dem Löschen, wie viel frei wird, und kein Foto verlässt dein iPhone. Pro: 7 Tage gratis im Jahresplan. Keine Werbung, kein Konto.",
-        "release_notes": "Ein kleines Update. Alike fragt erst nach ein paar Aufräumrunden nach deiner Meinung und nie mitten in einer.\n\nDeine Fotos bleiben wie immer auf deinem iPhone.\n\nIst dir etwas aufgefallen? Schreib mir über den Support-Link auf der App-Store-Seite.",
+        "release_notes": "Ein kleines Update, damit Alike weiterhin zuverlässig läuft. Du findest ähnliche Fotos und räumst deine Mediathek auf wie bisher.\n\nDeine Fotos bleiben wie immer auf deinem iPhone.\n\nIst dir etwas aufgefallen? Schreib mir über den Support-Link auf der App-Store-Seite.",
     },
     "fr-FR": {
         "subtitle": "Tri et nettoyage des doublons",
         "description": FR_FR_DESCRIPTION,
         "keywords": "supprimer,trier,nettoyeur,nettoyer,liberer,espace,stockage,galerie,similaires,double,capture,cleanup",
         "promotional_text": "Gagnez de l'espace : voyez combien vous libérez avant de supprimer, et aucune photo ne quitte votre iPhone. Pro : 7 jours offerts en formule annuelle. Ni pub ni compte.",
-        "release_notes": "Une petite mise à jour. Alike ne vous demande votre avis qu’après quelques tris, et jamais au milieu de l’un d’eux.\n\nVos photos restent sur votre iPhone, comme toujours.\n\nVous avez remarqué quelque chose ? Écrivez-moi via le lien d’assistance de la page App Store.",
+        "release_notes": "Une petite mise à jour pour qu’Alike continue de fonctionner sans accroc. Vous trouvez et triez vos photos similaires exactement comme avant.\n\nVos photos restent sur votre iPhone, comme toujours.\n\nVous avez remarqué quelque chose ? Écrivez-moi via le lien d’assistance de la page App Store.",
     },
     "es-ES": {
         "subtitle": "Borrar fotos duplicadas",
         "description": ES_ES_DESCRIPTION,
         "keywords": "eliminar,repetidas,similares,limpiar,limpiador,liberar,espacio,almacenamiento,galería,captura",
         "promotional_text": "Recupera espacio: ves cuánto liberas antes de borrar nada y ninguna foto sale de tu iPhone. Pro: 7 días gratis en el plan anual. Sin anuncios ni cuenta.",
-        "release_notes": "Una pequeña actualización. Alike solo te pide tu opinión después de varias limpiezas, y nunca en mitad de una.\n\nTus fotos siguen en tu iPhone, como siempre.\n\n¿Has notado algo? Cuéntamelo a través del enlace de soporte de la página en App Store.",
+        "release_notes": "Una pequeña actualización para que Alike siga funcionando con fiabilidad. Encuentras y ordenas tus fotos parecidas igual que antes.\n\nTus fotos siguen en tu iPhone, como siempre.\n\n¿Has notado algo? Cuéntamelo a través del enlace de soporte de la página en App Store.",
     },
     "es-MX": {
         "subtitle": "Eliminar fotos duplicadas",
         "description": ES_MX_DESCRIPTION,
         "keywords": "borrar,repetidas,limpiar,limpiador,liberar,espacio,almacenamiento,galería,swipe,tidy,sort,picture",
         "promotional_text": "Recupera espacio: ves cuánto liberas antes de eliminar nada y ninguna foto sale de tu iPhone. Pro: 7 días gratis en el plan anual. Sin anuncios ni cuenta.",
-        "release_notes": "Una pequeña actualización. Alike solo te pide tu opinión después de varias limpiezas, y nunca a mitad de una.\n\nTus fotos siguen en tu iPhone, como siempre.\n\n¿Notaste algo? Cuéntame a través del enlace de soporte de la página en App Store.",
+        "release_notes": "Una pequeña actualización para que Alike siga funcionando sin problemas. Encuentras y ordenas tus fotos parecidas igual que antes.\n\nTus fotos siguen en tu iPhone, como siempre.\n\n¿Notaste algo? Cuéntame a través del enlace de soporte de la página en App Store.",
     },
     "pt-BR": {
         "subtitle": "Apagar fotos duplicadas",
         "description": PT_BR_DESCRIPTION,
         "keywords": "limpar,limpeza,limpador,repetidas,iguais,excluir,liberar,espaço,armazenamento,galeria,organizar",
         "promotional_text": "Recupere espaço: veja quanto vai liberar antes de apagar qualquer coisa, e nenhuma foto sai do seu iPhone. Pro: 7 dias grátis no plano anual. Sem anúncios, sem conta.",
-        "release_notes": "Uma pequena atualização. O Alike só pede sua opinião depois de algumas limpezas, e nunca no meio de uma.\n\nSuas fotos continuam no seu iPhone, como sempre.\n\nNotou algo? Conte pelo link de suporte na página da App Store.",
+        "release_notes": "Uma pequena atualização para o Alike continuar funcionando bem. Você encontra e organiza fotos parecidas do mesmo jeito de antes.\n\nSuas fotos continuam no seu iPhone, como sempre.\n\nNotou algo? Conte pelo link de suporte na página da App Store.",
     },
     # pt-PT: Portugal indexes en-GB next to pt-PT, so none of these repeats an
     # en-GB keyword (cross_indexed_keyword_errors() enforces it). The words
@@ -1140,7 +1140,7 @@ METADATA = {
         "description": PT_PT_DESCRIPTION,
         "keywords": "limpar,limpeza,repetidas,iguais,apagar,libertar,espaço,armazenamento,galeria,organizar,telemóvel",
         "promotional_text": "Recupere espaço: veja quanto vai libertar antes de eliminar o que quer que seja, e nenhuma foto sai do seu iPhone. Pro: 7 dias grátis no plano anual. Sem anúncios.",
-        "release_notes": "Uma pequena atualização. O Alike só te pede a opinião depois de algumas limpezas, e nunca a meio de uma.\n\nAs tuas fotografias continuam no teu iPhone, como sempre.\n\nReparaste em alguma coisa? Escreve-me através da ligação de suporte na página da App Store.",
+        "release_notes": "Uma pequena atualização para o Alike continuar a funcionar bem. Encontras e arrumas fotografias parecidas tal como antes.\n\nAs tuas fotografias continuam no teu iPhone, como sempre.\n\nReparaste em alguma coisa? Escreve-me através da ligação de suporte na página da App Store.",
     },
     # The same rules hold for the six locales below. tr keeps English words
     # because that is what that storefront measurably searches for, and the
@@ -1179,35 +1179,35 @@ METADATA = {
         "description": IT_DESCRIPTION,
         "keywords": "doppioni,galleria,pulisci,ordina,immagini,duplicati,scatti,raffica,sfocate,uguali,doppie,rimuovi",
         "promotional_text": "Recupera spazio: vedi quanto liberi prima di eliminare qualcosa, e nessuna foto lascia il tuo iPhone. Pro: 7 giorni gratis nel piano annuale. Senza pubblicità né account.",
-        "release_notes": "Un piccolo aggiornamento. Alike ti chiede un parere solo dopo qualche pulizia, e mai nel mezzo di una.\n\nLe tue foto restano sul tuo iPhone, come sempre.\n\nHai notato qualcosa? Scrivimi tramite il link di assistenza sulla pagina dell’App Store.",
+        "release_notes": "Un piccolo aggiornamento per far funzionare Alike sempre al meglio. Trovi e riordini le foto simili esattamente come prima.\n\nLe tue foto restano sul tuo iPhone, come sempre.\n\nHai notato qualcosa? Scrivimi tramite il link di assistenza sulla pagina dell’App Store.",
     },
     "nl-NL": {
         "subtitle": "Dubbele foto's verwijderen",
         "description": NL_NL_DESCRIPTION,
         "keywords": "opruimen,opschonen,opslag,galerij,telefoon,sorteren,ruimte,vergelijkbare,wazige,fotos,swipe,clean",
         "promotional_text": "Win ruimte terug: je ziet vóór het verwijderen hoeveel er vrijkomt, en geen foto verlaat je iPhone. Pro: 7 dagen gratis op het jaarabonnement. Geen reclame, geen account.",
-        "release_notes": "Een kleine update. Alike vraagt pas na een paar opruimrondes naar je mening, en nooit midden in een ronde.\n\nJe foto's blijven zoals altijd op je iPhone.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
+        "release_notes": "Een kleine update zodat Alike goed blijft werken. Je vindt vergelijkbare foto's en ruimt ze op zoals je gewend bent.\n\nJe foto's blijven zoals altijd op je iPhone.\n\nIets opgevallen? Laat het me weten via de ondersteuningslink op de App Store-pagina.",
     },
     "pl": {
         "subtitle": "Czyszczenie galerii, duplikaty",
         "description": PL_DESCRIPTION,
         "keywords": "usuwanie,zdjec,zdjęcia,podobne,pamieci,telefonu,sortowanie,porządki,miejsce,clean,swipe",
         "promotional_text": "Zobacz szacowane miejsce do odzyskania. Zdjęcia zostają na iPhonie. Plan roczny: 7 dni Pro gratis dla uprawnionych nowych subskrybentów. Bez reklam i konta.",
-        "release_notes": "Niewielka aktualizacja. Alike pyta o twoją opinię dopiero po kilku porządkach i nigdy w ich trakcie.\n\nTwoje zdjęcia jak zawsze zostają na twoim iPhonie.\n\nCoś zwróciło twoją uwagę? Napisz do mnie przez link do pomocy na stronie App Store.",
+        "release_notes": "Niewielka aktualizacja, dzięki której Alike nadal działa niezawodnie. Podobne zdjęcia znajdujesz i porządkujesz tak samo jak wcześniej.\n\nTwoje zdjęcia jak zawsze zostają na twoim iPhonie.\n\nCoś zwróciło twoją uwagę? Napisz do mnie przez link do pomocy na stronie App Store.",
     },
     "tr": {
         "subtitle": "Fotoğraf silme ve temizleyici",
         "description": TR_DESCRIPTION,
         "keywords": "temizleme,galeri,depolama,alanı,yer,açma,telefon,yinelenen,aynı,benzer,kopya,bulanık,albüm,cleanup",
         "promotional_text": "Yer kazan: silmeden önce ne kadar alan açılacağını gör; hiçbir fotoğraf iPhone'undan çıkmaz. Pro: yıllık planda 7 gün ücretsiz. Reklam yok, hesap yok.",
-        "release_notes": "Küçük bir güncelleme. Alike fikrini yalnızca birkaç temizlikten sonra sorar, asla bir temizliğin ortasında sormaz.\n\nFotoğrafların her zamanki gibi iPhone'unda kalır.\n\nBir şey mi fark ettin? App Store sayfasındaki destek bağlantısıyla bana yaz.",
+        "release_notes": "Alike'ın sorunsuz çalışmaya devam etmesi için küçük bir güncelleme. Benzer fotoğrafları eskisi gibi bulup düzenlersin.\n\nFotoğrafların her zamanki gibi iPhone'unda kalır.\n\nBir şey mi fark ettin? App Store sayfasındaki destek bağlantısıyla bana yaz.",
     },
     "zh-Hant": {
         "subtitle": "一鍵清理重複與多餘照片，整理手機相簿",
         "description": ZH_HANT_DESCRIPTION,
         "keywords": "相似,刪除,儲存,空間,截圖,大師,瘦身,釋放,連拍,模糊,相片,圖庫,助手,管家,清除,容量,記憶體,近似,最佳,分類,工具,圖片,智能,神器,優化,幫手,快照",
         "promotional_text": "騰出空間：刪除之前就能看到可以釋出多少空間，而且沒有任何照片會離開你的 iPhone。Pro：年繳方案 7 天免費。沒有廣告，不需帳戶。",
-        "release_notes": "這是一次小更新。Alike 只會在你完成幾次整理後才詢問你的意見，而且絕不會在整理途中打擾你。\n\n你的照片一如既往留在你的 iPhone 上。\n\n發現什麼問題嗎？歡迎透過 App Store 頁面上的支援連結告訴我。",
+        "release_notes": "這是一次小更新，讓 Alike 持續穩定運作。尋找和整理相似照片的方式和以前一樣。\n\n你的照片一如既往留在你的 iPhone 上。\n\n發現什麼問題嗎？歡迎透過 App Store 頁面上的支援連結告訴我。",
     },
     "ar-SA": {
         "subtitle": "حذف الصور المكررة من الجوال",
@@ -1216,7 +1216,7 @@ METADATA = {
         # in the SA storefront's suggestions.
         "keywords": "تنظيف,منظف,مساحة,تخزين,المكرره,الايفون,المتشابهة,معرض,ألبوم,ضبابية,لقطة,شاشة,ذاكرة,cleanup,storage",
         "promotional_text": "اعرف المساحة التي يمكنك استرجاعها قبل الحذف. صورك تبقى على iPhone. تجربة Pro مجانية لمدة 7 أيام بالخطة السنوية للمشتركين الجدد المؤهلين. بلا إعلانات أو حساب.",
-        "release_notes": "تحديث صغير. لا يسألك Alike عن رأيك إلا بعد عدة عمليات تنظيف، ولا يقاطعك أبدًا في منتصف إحداها.\n\nتبقى صورك على جهاز iPhone كما هو الحال دائمًا.\n\nهل لاحظت شيئًا؟ أخبرني عبر رابط الدعم في صفحة App Store.",
+        "release_notes": "تحديث صغير ليبقى Alike يعمل بثبات. تجد الصور المتشابهة وترتّبها كما كنت تفعل من قبل.\n\nتبقى صورك على جهاز iPhone كما هو الحال دائمًا.\n\nهل لاحظت شيئًا؟ أخبرني عبر رابط الدعم في صفحة App Store.",
     },
 }
 
