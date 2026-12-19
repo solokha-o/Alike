@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Fail when a Release build still contains a DEBUG-only feature switch.
 
-`PaywallFeatureFlags.showsLifetimeOption` (Packages/Purchases/Sources/PurchasesUI/
-PaywallOption.swift) reads the launch argument `-ShowLifetimeOption` only under
-`#if DEBUG`. The Release `#else` branch returns `false`, so the literal is not in
-a correct Release binary. If the literal is in the binary, the `#if DEBUG` guard
-is gone, and the lifetime paywall option can show before Experiment B starts on
-16.01.2027.
+Each switch reads a launch argument only under `#if DEBUG`. The Release `#else`
+branch returns `false`, so the literal is not in a correct Release binary. If the
+literal is in the binary, the `#if DEBUG` guard is gone, and the feature can reach
+users before its date:
+
+- `-ShowLifetimeOption`: `PaywallFeatureFlags.showsLifetimeOption`
+  (Packages/Purchases/Sources/PurchasesUI/PaywallOption.swift). The lifetime
+  paywall option, not before Experiment B on 16.01.2027.
+- `-ShowTab1NextStep`: `ScannerFeatureFlags.showsNextStepCard`
+  (Packages/Scanner/Sources/Scanner/ScannerFeatureFlags.swift). The "Next step"
+  card on tab 1, not before the release after 16.01.2027.
 
 The check reads every file of the app bundle: in the archive
 (`Products/Applications/*.app`) and in the exported IPA (`Payload/*.app`). The
@@ -16,9 +21,10 @@ flag into another target stays covered.
 Usage:
   python3 tools/check_release_binary_flags.py --archive Alike.xcarchive --ipa export/Alike.ipa
 
-To retire the check when the option is meant to ship, set
-ALIKE_ALLOW_LIFETIME_OPTION=1 for tools/local_ci.sh release-check
-(see Docs/release-checklist.md, section 2).
+For the release that is meant to ship a switch, pass `--allow <name>` (the
+`name` of a `ReleaseFlag` below). tools/local_ci.sh release-check does this when
+the switch's override variable is 1: ALIKE_ALLOW_LIFETIME_OPTION or
+ALIKE_ALLOW_TAB1_NEXT_STEP (see Docs/release-checklist.md, section 2).
 """
 
 from __future__ import annotations
@@ -27,9 +33,39 @@ import argparse
 import pathlib
 import sys
 import zipfile
+from dataclasses import dataclass
 from typing import BinaryIO, Iterable, Iterator
 
-FORBIDDEN_MARKERS = (b"-ShowLifetimeOption",)
+
+@dataclass(frozen=True)
+class ReleaseFlag:
+    name: str
+    marker: bytes
+    override: str
+    guidance: str
+
+
+RELEASE_FLAGS = (
+    ReleaseFlag(
+        name="lifetime",
+        marker=b"-ShowLifetimeOption",
+        override="ALIKE_ALLOW_LIFETIME_OPTION",
+        guidance=(
+            "The lifetime paywall option must stay off until Experiment B (16.01.2027).\n"
+            "Restore the `#if DEBUG` guard in PaywallFeatureFlags.showsLifetimeOption."
+        ),
+    ),
+    ReleaseFlag(
+        name="tab1-next-step",
+        marker=b"-ShowTab1NextStep",
+        override="ALIKE_ALLOW_TAB1_NEXT_STEP",
+        guidance=(
+            "The tab 1 \"Next step\" card must stay off until the release after 16.01.2027.\n"
+            "Restore the `#if DEBUG` guard in ScannerFeatureFlags.showsNextStepCard."
+        ),
+    ),
+)
+FORBIDDEN_MARKERS = tuple(flag.marker for flag in RELEASE_FLAGS)
 CHUNK_SIZE = 8 * 1024 * 1024
 
 
@@ -85,22 +121,38 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--archive", type=pathlib.Path, help="path to the .xcarchive")
     parser.add_argument("--ipa", type=pathlib.Path, help="path to the exported .ipa")
+    parser.add_argument(
+        "--allow",
+        action="append",
+        default=[],
+        choices=[flag.name for flag in RELEASE_FLAGS],
+        help="a switch that is meant to ship in this release; repeat for more",
+    )
     args = parser.parse_args(argv)
 
     if args.archive is None and args.ipa is None:
         parser.error("give --archive, --ipa, or both")
+
+    checked = [flag for flag in RELEASE_FLAGS if flag.name not in args.allow]
+    for flag in RELEASE_FLAGS:
+        if flag.name in args.allow:
+            print(f"Allowed in this release: {flag.marker.decode()} ({flag.override}=1)")
+    if not checked:
+        print("Every DEBUG-only switch is allowed in this release; nothing to scan.")
+        return 0
+    markers = tuple(flag.marker for flag in checked)
 
     found: list[str] = []
     try:
         if args.archive is not None:
             if not args.archive.is_dir():
                 raise ValueError(f"archive not found: {args.archive}")
-            found += find_markers(archive_app_files(args.archive))
+            found += find_markers(archive_app_files(args.archive), markers)
             print(f"Checked archive: {args.archive}")
         if args.ipa is not None:
             if not args.ipa.is_file():
                 raise ValueError(f"IPA not found: {args.ipa}")
-            found += find_markers(ipa_app_files(args.ipa))
+            found += find_markers(ipa_app_files(args.ipa), markers)
             print(f"Checked IPA: {args.ipa}")
     except (ValueError, zipfile.BadZipFile) as error:
         print(f"error: {error}", file=sys.stderr)
@@ -110,12 +162,13 @@ def main(argv: list[str] | None = None) -> int:
         print("A DEBUG-only switch is in the Release build:", file=sys.stderr)
         for line in found:
             print(f"  {line}", file=sys.stderr)
-        print(
-            "The lifetime paywall option must stay off until Experiment B (16.01.2027).\n"
-            "Restore the `#if DEBUG` guard in PaywallFeatureFlags.showsLifetimeOption.\n"
-            "If the option is meant to ship, set ALIKE_ALLOW_LIFETIME_OPTION=1 (Docs/release-checklist.md).",
-            file=sys.stderr,
-        )
+        for flag in checked:
+            if any(line.endswith(f": {flag.marker.decode()}") for line in found):
+                print(
+                    f"{flag.guidance}\n"
+                    f"If it is meant to ship, set {flag.override}=1 (Docs/release-checklist.md).",
+                    file=sys.stderr,
+                )
         return 1
 
     print("No DEBUG-only switch in the Release build.")

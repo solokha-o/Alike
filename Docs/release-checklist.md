@@ -166,8 +166,17 @@ Skills/GitFlow/ios-git-flow/scripts/bump-ios-version.sh \
       or IPA contains `-ShowLifetimeOption`, the DEBUG-only launch argument of
       `PaywallFeatureFlags.showsLifetimeOption`. Set
       `ALIKE_ALLOW_LIFETIME_OPTION=1` only for the release that the owner approves
-      to ship the option; the report then records the step as skipped. When the
-      flag is removed from the code, remove the step and this item.
+      to ship the option; the scan then accepts that literal and still checks the
+      others. When the flag is removed from the code, remove its entry from
+      `RELEASE_FLAGS` and this item.
+- [ ] The tab 1 "Next step" card stays hidden until the release after
+      16.01.2027 (not on the day window 2 of the lifetime experiment starts).
+      The same step fails when the Release archive or IPA contains
+      `-ShowTab1NextStep`, the DEBUG-only launch argument of
+      `ScannerFeatureFlags.showsNextStepCard`. Set
+      `ALIKE_ALLOW_TAB1_NEXT_STEP=1` only for the release that the owner approves
+      to ship the card. When both override variables are 1, the report records
+      the step as skipped.
 - [ ] No leftover debug flags, premium overrides or test endpoints.
 - [ ] Dead code: run `periphery scan` from the repository root (config:
       `.periphery.yml`). File a card for each finding. Do not delete code in

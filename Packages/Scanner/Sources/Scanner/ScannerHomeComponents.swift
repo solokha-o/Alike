@@ -7,29 +7,42 @@ struct ScannerHomeHero: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let presentation: ScannerHomePresentation
+    /// The live estimate. `nil` keeps the hero exactly as it was before the estimate.
+    var estimate: ScannerHeroEstimateContent?
+    /// A one-shot reaction that replaces the phase art for a moment. `nil` keeps the art.
+    var celebrationCue: AlikeReactionCue?
     let onAction: (ScannerHomeAction) -> Void
 
     var body: some View {
         VStack(spacing: Spacing.medium) {
             ScannerHeroArtwork(
-                cue: presentation.cue,
+                cue: celebrationCue ?? presentation.cue,
                 maximumWidth: heroWidth
             )
             .equatable()
-            .id(presentation.visualPhase)
+            .id(artworkIdentity)
             .transition(.opacity)
 
             VStack(spacing: Spacing.xSmall) {
-                Text(presentation.title)
-                    .font(.appTitle2)
+                Text(estimate?.title ?? presentation.title)
+                    .font(estimate == nil ? .appTitle2 : .system(.title2, design: .rounded, weight: .semibold))
                     .foregroundStyle(.primary)
 
+                if let estimate, estimate.title != nil {
+                    estimateDetail(estimate.detail)
+                }
+
                 Text(presentation.message)
-                    .font(.appBody)
+                    .font(estimate == nil ? .appBody : .body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+
+                if let estimate, estimate.title == nil {
+                    estimateDetail(estimate.detail)
+                }
             }
             .multilineTextAlignment(.center)
+            .modifier(ScannerHeroTextGrouping(isCombined: estimate != nil))
 
             if let progress = presentation.progress {
                 scanProgress(progress)
@@ -41,6 +54,23 @@ struct ScannerHomeHero: View {
         .padding(Spacing.large)
         .alikeGlassSurface(cornerRadius: CornerRadius.large)
         .alikeAnimation(.appQuick, value: presentation.visualPhase)
+        .alikeAnimation(.appQuick, value: celebrationCue?.id)
+    }
+
+    /// With an estimate the hero texts use text styles, so they grow with Dynamic
+    /// Type. At the default size `.title2`, `.body` and `.subheadline` are 22, 17 and
+    /// 15 pt, the same as `.appTitle2`, `.appBody` and `.appSubheadline`.
+    private func estimateDetail(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The phase alone, as before, when no reaction plays.
+    private var artworkIdentity: AnyHashable {
+        if let celebrationCue { return AnyHashable(celebrationCue.id) }
+        return AnyHashable(presentation.visualPhase)
     }
 
     private var heroWidth: CGFloat {
@@ -90,6 +120,20 @@ struct ScannerHomeHero: View {
     }
 }
 
+/// With an estimate, VoiceOver reads the title, the figure, its date and the message
+/// as one phrase. Without one, the texts stay separate elements, as before.
+private struct ScannerHeroTextGrouping: ViewModifier {
+    let isCombined: Bool
+
+    func body(content: Content) -> some View {
+        if isCombined {
+            content.accessibilityElement(children: .combine)
+        } else {
+            content
+        }
+    }
+}
+
 private struct ScannerHeroArtwork: View, Equatable {
     let cue: AlikeReactionCue
     let maximumWidth: CGFloat
@@ -105,6 +149,8 @@ struct ScannerLibraryStatusCard: View {
     let summary: ScanSummary
     let isStale: Bool
     let allowance: ScannerAllowancePresentation?
+    /// Replaces the summary's reclaimable figure. `nil` keeps the card as it was.
+    var reclaimableBytes: Int64?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
@@ -131,7 +177,7 @@ struct ScannerLibraryStatusCard: View {
                     label: ScannerL10n.ScannerHomeComponents.opportunities
                 )
                 metric(
-                    value: String.alikeByteCount(summary.estimatedSavingsBytes),
+                    value: String.alikeByteCount(reclaimableBytes ?? summary.estimatedSavingsBytes),
                     label: ScannerL10n.ScannerHomeComponents.reclaimable
                 )
             }

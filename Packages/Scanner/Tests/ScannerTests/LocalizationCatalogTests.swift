@@ -23,14 +23,15 @@ struct LocalizationCatalog {
 
     /// The CLDR plural categories each shipped language actually uses. `ar` needs all six —
     /// it is the only shipped language with `zero` and `two`; `uk` and `pl` need four;
-    /// `pt-BR` and `fr` add `many` for compact large numbers; `zh-Hant` has a single form,
+    /// `pt-BR`, `fr`, `es`, `es-419` and `it` add `many` (CLDR 48: exact nonzero multiples of
+    /// a million); `zh-Hant` has a single form,
     /// so a one/other pair there would be two spellings of the same sentence; everything else
     /// uses one/other.
     static func pluralCategories(for language: String) -> [String] {
         switch language {
         case "ar": ["few", "many", "one", "other", "two", "zero"]
         case "uk", "pl": ["few", "many", "one", "other"]
-        case "pt-BR", "fr": ["many", "one", "other"]
+        case "pt-BR", "fr", "es", "es-419", "it": ["many", "one", "other"]
         case "zh-Hant": ["other"]
         default: ["one", "other"]
         }

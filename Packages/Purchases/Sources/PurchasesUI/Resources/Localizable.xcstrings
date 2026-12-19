@@ -6723,6 +6723,120 @@
         }
       }
     },
+    "purchases.subscriptionPaywall.lifetimeBlockedByRenewingSubscription" : {
+      "comment" : "Paywall: replaces the lifetime card while an own subscription can still renew.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يزال اشتراكك في Alike Pro قابلاً للتجديد، لذا فإن الوصول مدى الحياة غير متاح. ألغِ الاشتراك أولاً حتى لا تدفع مرتين."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Alike-Pro-Abo kann sich noch verlängern. Deshalb ist der lebenslange Zugang nicht verfügbar. Kündige zuerst das Abo, damit du nicht doppelt bezahlst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Alike Pro subscription can still renew, so lifetime access isn't available. Cancel the subscription first so you don't pay twice."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Alike Pro subscription can still renew, so lifetime access isn't available. Cancel the subscription first so you don't pay twice."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Alike Pro subscription can still renew, so lifetime access isn't available. Cancel the subscription first so you don't pay twice."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Alike Pro subscription can still renew, so lifetime access isn't available. Cancel the subscription first so you don't pay twice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu suscripción a Alike Pro aún puede renovarse, así que el acceso de por vida no está disponible. Cancela primero la suscripción para no pagar dos veces."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu suscripción a Alike Pro aún puede renovarse, así que el acceso de por vida no está disponible. Cancela primero la suscripción para no pagar dos veces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre abonnement Alike Pro peut encore se renouveler. L’accès à vie n’est donc pas disponible. Annulez d’abord l’abonnement pour ne pas payer deux fois."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre abonnement Alike Pro peut encore se renouveler. L’accès à vie n’est donc pas disponible. Annulez d’abord l’abonnement pour ne pas payer deux fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo abbonamento Alike Pro può ancora rinnovarsi, quindi l'accesso a vita non è disponibile. Annulla prima l'abbonamento per non pagare due volte."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je Alike Pro-abonnement kan nog worden verlengd. Daarom is levenslange toegang niet beschikbaar. Zeg eerst het abonnement op, zodat je niet twee keer betaalt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja subskrypcja Alike Pro może się jeszcze odnowić, dlatego dostęp dożywotni jest niedostępny. Najpierw anuluj subskrypcję, aby nie zapłacić dwa razy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua assinatura do Alike Pro ainda pode ser renovada, então o acesso vitalício não está disponível. Cancele a assinatura primeiro para não pagar duas vezes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua subscrição do Alike Pro ainda pode ser renovada, por isso o acesso vitalício não está disponível. Cancela primeiro a subscrição para não pagares duas vezes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alike Pro aboneliğin hâlâ yenilenebilir, bu yüzden ömür boyu erişim kullanılamıyor. İki kez ödeme yapmamak için önce aboneliği iptal et."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша підписка Alike Pro ще може поновитися, тому довічний доступ недоступний. Спершу скасуйте підписку, щоб не платити двічі."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Alike Pro 訂閱仍可能續訂，因此目前無法購買終身方案。請先取消訂閱，以免重複付款。"
+          }
+        }
+      }
+    },
     "purchases.subscriptionPaywall.lifetimeOneTimePurchase" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7171,6 +7285,120 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在載入 App Store 方案…"
+          }
+        }
+      }
+    },
+    "purchases.subscriptionPaywall.manageSubscription" : {
+      "comment" : "Paywall button that opens Apple's Manage Subscription sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إدارة الاشتراك"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abo verwalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Subscription"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Subscription"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Subscription"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Subscription"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestionar suscripción"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrar suscripción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gérer l’abonnement"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gérer l’abonnement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestisci abbonamento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnement beheren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarządzaj subskrypcją"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerenciar assinatura"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerir subscrição"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aboneliği Yönet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Керувати підпискою"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理訂閱"
           }
         }
       }

@@ -7,6 +7,7 @@
 
 import Cleanup
 import Core
+import Scanner
 import SwiftUI
 import WidgetSupport
 
@@ -97,5 +98,19 @@ final class TabManager {
 
     func dismissRescan() {
         needsRescan = false
+    }
+}
+
+extension WidgetDestination {
+    /// A "Next step" card on tab 1 opens the same place as the widget link of the same
+    /// name, through the same `TabManager.follow(_:)`. A target that is gone resolves to
+    /// the cleanup root in `CleanupWidgetEntry.resolution`, as it does for the widget.
+    init(nextStep route: ScannerNextStepRoute) {
+        switch route {
+        case .resumeReview: self = .resumeReview
+        case .similarPhotos: self = .similarPhotos
+        case .screenshots: self = .screenshots
+        case .blurredPhotos: self = .blurredPhotos
+        }
     }
 }

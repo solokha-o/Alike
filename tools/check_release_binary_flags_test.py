@@ -19,8 +19,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 check = importlib.import_module("check_release_binary_flags")
 
 MARKER = b"-ShowLifetimeOption"
+TAB1_MARKER = b"-ShowTab1NextStep"
 CLEAN_BINARY = b"\xcf\xfa\xed\xfe" + b"\0" * 64 + b"PaywallFeatureFlags" + b"\0" * 64
 FLAGGED_BINARY = CLEAN_BINARY + MARKER + b"\0"
+TAB1_BINARY = CLEAN_BINARY + TAB1_MARKER + b"\0"
+BOTH_BINARY = CLEAN_BINARY + MARKER + b"\0" + TAB1_MARKER + b"\0"
 
 
 def make_archive(root: pathlib.Path, files: dict[str, bytes]) -> pathlib.Path:
@@ -64,12 +67,23 @@ class StreamTests(unittest.TestCase):
     def test_clean_stream_has_no_marker(self) -> None:
         self.assertEqual(check.markers_in_stream(io.BytesIO(CLEAN_BINARY), (MARKER,)), [])
 
-    def test_the_real_marker_is_the_launch_argument(self) -> None:
-        source = pathlib.Path(__file__).resolve().parents[1] / (
-            "Packages/Purchases/Sources/PurchasesUI/PaywallOption.swift"
-        )
-        self.assertIn('"-ShowLifetimeOption"', source.read_text())
-        self.assertEqual(check.FORBIDDEN_MARKERS, (MARKER,))
+    def test_the_real_markers_are_the_launch_arguments(self) -> None:
+        root = pathlib.Path(__file__).resolve().parents[1]
+        sources = {
+            MARKER: root / "Packages/Purchases/Sources/PurchasesUI/PaywallOption.swift",
+            TAB1_MARKER: root / "Packages/Scanner/Sources/Scanner/ScannerFeatureFlags.swift",
+        }
+        for marker, source in sources.items():
+            with self.subTest(marker=marker):
+                self.assertIn(f'"{marker.decode()}"', source.read_text())
+        self.assertEqual(check.FORBIDDEN_MARKERS, (MARKER, TAB1_MARKER))
+
+    def test_each_switch_has_its_own_override(self) -> None:
+        overrides = {flag.name: flag.override for flag in check.RELEASE_FLAGS}
+        self.assertEqual(overrides, {
+            "lifetime": "ALIKE_ALLOW_LIFETIME_OPTION",
+            "tab1-next-step": "ALIKE_ALLOW_TAB1_NEXT_STEP",
+        })
 
 
 class CommandTests(unittest.TestCase):
@@ -99,6 +113,40 @@ class CommandTests(unittest.TestCase):
         code, output = run("--ipa", str(ipa))
         self.assertEqual(code, 1)
         self.assertIn("Payload/Alike.app/Alike.debug.dylib: -ShowLifetimeOption", output)
+
+    def test_tab1_flag_in_the_main_binary_fails(self) -> None:
+        code, output = run("--archive", str(make_archive(self.root, {"Alike": TAB1_BINARY})))
+        self.assertEqual(code, 1)
+        self.assertIn("Products/Applications/Alike.app/Alike: -ShowTab1NextStep", output)
+        self.assertIn("ALIKE_ALLOW_TAB1_NEXT_STEP", output)
+        self.assertNotIn("ALIKE_ALLOW_LIFETIME_OPTION", output)
+
+    def test_allowing_one_switch_still_catches_the_other(self) -> None:
+        ipa = make_ipa(self.root, {"Alike": BOTH_BINARY})
+        code, output = run("--ipa", str(ipa), "--allow", "lifetime")
+        self.assertEqual(code, 1)
+        self.assertIn("Payload/Alike.app/Alike: -ShowTab1NextStep", output)
+        self.assertNotIn("Payload/Alike.app/Alike: -ShowLifetimeOption", output)
+
+    def test_allowed_switch_passes(self) -> None:
+        code, output = run(
+            "--archive", str(make_archive(self.root, {"Alike": TAB1_BINARY})),
+            "--allow", "tab1-next-step",
+        )
+        self.assertEqual(code, 0, output)
+        self.assertIn("Allowed in this release: -ShowTab1NextStep", output)
+
+    def test_allowing_every_switch_scans_nothing(self) -> None:
+        code, output = run(
+            "--ipa", str(make_ipa(self.root, {"Alike": BOTH_BINARY})),
+            "--allow", "lifetime", "--allow", "tab1-next-step",
+        )
+        self.assertEqual(code, 0, output)
+
+    def test_unknown_switch_name_is_a_usage_error(self) -> None:
+        with self.assertRaises(SystemExit) as raised:
+            run("--ipa", "x.ipa", "--allow", "nope")
+        self.assertEqual(raised.exception.code, 2)
 
     def test_missing_or_empty_inputs_fail_instead_of_passing(self) -> None:
         empty_archive = self.root / "Empty.xcarchive"
