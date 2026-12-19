@@ -68,6 +68,10 @@ public struct SubscriptionPaywallView: View {
                         plans
                             .transition(.opacity)
 
+                        if let store, PaywallManageSubscriptionNotice.isShown(for: store, showsLifetimeOption: showsLifetimeOption) {
+                            PaywallManageSubscriptionNotice(store: store, isDisabled: isPurchasing || isRestoring)
+                        }
+
                         if let purchaseFeedback {
                             feedbackView(purchaseFeedback)
                                 .transition(feedbackTransition)
@@ -89,6 +93,7 @@ public struct SubscriptionPaywallView: View {
                     if let options { selectedOption = selectedOption.keptSelection(in: options) }
                 }
             }
+            .modifier(LifetimeEligibilityRefresh(store: showsLifetimeOption ? store : nil))
             .safeAreaInset(edge: .bottom) {
                 if !isPremium {
                     purchaseActions
@@ -222,7 +227,8 @@ public struct SubscriptionPaywallView: View {
         PaywallOption.visibleOptions(
             loadedPlans: Set(store?.products.keys.map { $0 } ?? []),
             hasLifetimeProduct: store?.lifetimeProduct != nil,
-            showsLifetimeOption: showsLifetimeOption
+            showsLifetimeOption: showsLifetimeOption,
+            lifetimeEligibility: store?.lifetimeEligibility ?? .unknown
         )
     }
 
@@ -530,6 +536,10 @@ public struct SubscriptionPaywallView: View {
                     purchaseFeedback = .pending(PurchasesL10n.SubscriptionPaywall.purchasePendingAppStoreApproval)
                 case .cancelled:
                     purchaseFeedback = nil
+                case .lifetimeNotEligible:
+                    // A renewing subscription shows the Manage Subscription notice instead.
+                    let isBlocked = store.lifetimeEligibility == .blockedByRenewingSubscription
+                    purchaseFeedback = isBlocked ? nil : .failure(PurchasesL10n.SubscriptionPaywall.weCouldntCompletePurchaseCheck)
                 }
             } catch {
                 logFailure(operation: "purchase", details: error.localizedDescription)

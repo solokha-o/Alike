@@ -7,6 +7,13 @@ protocol StoreKitClient: Sendable {
     func sync() async throws
     func currentEntitlements() async throws -> [StoreKitEntitlement]
     func transactionUpdates() -> AsyncStream<StoreKitTransactionUpdate>
+    /// The subscription group ID of each product StoreKit returns for `productIDs`.
+    /// StoreKit can omit a product without an error, so callers check coverage.
+    func subscriptionGroupIDs(productIDs: Set<String>) async throws -> [String: String]
+    /// Every status entry of one subscription group, own and family-shared.
+    func subscriptionStatuses(groupID: String) async throws -> [SubscriptionStatusSnapshot]
+    /// Fires when any subscription status changes.
+    func subscriptionStatusUpdates() -> AsyncStream<Void>
 }
 
 struct AppStoreKitClient: StoreKitClient {
@@ -86,6 +93,77 @@ struct AppStoreKitClient: StoreKitClient {
                 continuation.finish()
             }
             continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    func subscriptionGroupIDs(productIDs: Set<String>) async throws -> [String: String] {
+        let products = try await Product.products(for: productIDs)
+        var groups: [String: String] = [:]
+        for product in products {
+            if let groupID = product.subscription?.subscriptionGroupID { groups[product.id] = groupID }
+        }
+        return groups
+    }
+
+    func subscriptionStatuses(groupID: String) async throws -> [SubscriptionStatusSnapshot] {
+        let statuses = try await Product.SubscriptionInfo.status(for: groupID)
+        return statuses.map(Self.makeSnapshot)
+    }
+
+    func subscriptionStatusUpdates() -> AsyncStream<Void> {
+        AsyncStream { continuation in
+            let task = Task {
+                for await _ in Product.SubscriptionInfo.Status.updates {
+                    continuation.yield()
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    private static func makeSnapshot(from status: Product.SubscriptionInfo.Status) -> SubscriptionStatusSnapshot {
+        let transaction: Transaction
+        let isTransactionVerified: Bool
+        switch status.transaction {
+        case .verified(let value):
+            transaction = value
+            isTransactionVerified = true
+        case .unverified(let value, _):
+            transaction = value
+            isTransactionVerified = false
+        }
+
+        let renewalInfo: Product.SubscriptionInfo.RenewalInfo
+        let isRenewalInfoVerified: Bool
+        switch status.renewalInfo {
+        case .verified(let value):
+            renewalInfo = value
+            isRenewalInfoVerified = true
+        case .unverified(let value, _):
+            renewalInfo = value
+            isRenewalInfoVerified = false
+        }
+
+        return SubscriptionStatusSnapshot(
+            productID: transaction.productID,
+            state: makeState(status.state),
+            isFamilyShared: transaction.ownershipType == .familyShared,
+            isTransactionVerified: isTransactionVerified,
+            isRenewalInfoVerified: isRenewalInfoVerified,
+            willAutoRenew: renewalInfo.willAutoRenew,
+            isInBillingRetry: renewalInfo.isInBillingRetry
+        )
+    }
+
+    private static func makeState(_ state: Product.SubscriptionInfo.RenewalState) -> SubscriptionRenewalStateSnapshot {
+        switch state {
+        case .subscribed: .subscribed
+        case .expired: .expired
+        case .inBillingRetryPeriod: .inBillingRetryPeriod
+        case .inGracePeriod: .inGracePeriod
+        case .revoked: .revoked
+        default: .unknown
         }
     }
 

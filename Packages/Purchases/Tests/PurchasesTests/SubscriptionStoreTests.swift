@@ -389,6 +389,13 @@ final class MockStoreKitClient: StoreKitClient, @unchecked Sendable {
     var entitlementError: Error?
     var entitlementRequests: ControlledRequest<[StoreKitEntitlement]>?
     let productRequests: ControlledRequest<[StorefrontProduct]>?
+    /// `nil` maps every requested product to `test.group`.
+    var subscriptionGroupIDs: [String: String]?
+    var subscriptionGroupError: Error?
+    var groupRequests: ControlledRequest<[String: String]>?
+    var subscriptionStatuses: [String: [SubscriptionStatusSnapshot]] = [:]
+    var failingStatusGroupIDs: Set<String> = []
+    var requestedSubscriptionProductIDs: Set<String>?
 
     init(
         products: [StorefrontProduct] = [],
@@ -428,6 +435,22 @@ final class MockStoreKitClient: StoreKitClient, @unchecked Sendable {
     }
 
     func transactionUpdates() -> AsyncStream<StoreKitTransactionUpdate> {
+        AsyncStream { $0.finish() }
+    }
+
+    func subscriptionGroupIDs(productIDs: Set<String>) async throws -> [String: String] {
+        requestedSubscriptionProductIDs = productIDs
+        if let subscriptionGroupError { throw subscriptionGroupError }
+        if let groupRequests { return await groupRequests.request() }
+        return subscriptionGroupIDs ?? Dictionary(uniqueKeysWithValues: productIDs.map { ($0, "test.group") })
+    }
+
+    func subscriptionStatuses(groupID: String) async throws -> [SubscriptionStatusSnapshot] {
+        if failingStatusGroupIDs.contains(groupID) { throw TestFailure.expected }
+        return subscriptionStatuses[groupID] ?? []
+    }
+
+    func subscriptionStatusUpdates() -> AsyncStream<Void> {
         AsyncStream { $0.finish() }
     }
 }
