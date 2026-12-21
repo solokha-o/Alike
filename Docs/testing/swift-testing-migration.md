@@ -47,13 +47,16 @@ Its message names the file; `run_step` writes it to the step log.
 
 The step ignores Swift comments and string literals, so a code example in either one does not fail it.
 The limit: it does not track a string inside an interpolation; the script header gives examples.
-The only exceptions need a matching path and matching code; a comment or a string does not count.
-There are no such tests today.
+The only exception needs a matching path and matching code; a comment or a string does not count.
+There is no such test today.
 
 | Kind | Path | Code |
 | --- | --- | --- |
-| UI test | a folder that ends in `UITests` | uses `XCUIApplication` |
 | Performance test | a file that ends in `PerformanceTests.swift` | calls `measure` |
+
+UI tests are not an exception since 2026-12-21. They use Swift Testing with
+`import XCUIAutomation`, which needs Xcode 27.3 or later. The rules are in
+[`ui-tests.md`](ui-tests.md).
 
 ## API replacement table
 

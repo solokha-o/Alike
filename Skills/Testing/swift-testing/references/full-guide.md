@@ -554,8 +554,10 @@ Handle expected failures without noise:
 
 ### Keep Using XCTest For
 
-- **UI tests** (XCUIApplication)
 - **Performance tests** (XCTMetric)
+
+UI tests do not need XCTest since Xcode 27.3: use Swift Testing with
+`import XCUIAutomation`. See `Docs/testing/ui-tests.md`.
 
 ---
 
@@ -659,11 +661,10 @@ Attaching the debugger costs ~1 second per run:
 Scheme → Edit Scheme → Test → Info → ☐ Debugger
 ```
 
-### Delete UI Test Templates
+### Keep UI Tests Out of the Fast Loop
 
-Xcode's default UI tests slow everything down. Remove them:
-1. Delete UI test target (Project Settings → select target → -)
-2. Delete UI test source folder
+UI tests launch the app for each test. Keep them in their own target
+(`AlikeUITests`), and run unit tests with `-only-testing:<UnitTestTarget>`.
 
 ### Disable dSYM for Debug Builds
 

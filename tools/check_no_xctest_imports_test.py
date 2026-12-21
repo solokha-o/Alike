@@ -75,17 +75,11 @@ class ExceptionTests(unittest.TestCase):
     UI_FILE = PurePosixPath("Alike/AlikeUITests/ATests.swift")
     PERFORMANCE_FILE = PurePosixPath("Alike/AlikeTests/APerformanceTests.swift")
 
-    def test_ui_test_needs_folder_and_use_in_code(self) -> None:
-        use = "import XCTest\nlet app = XCUIApplication()\n"
-        self.assertIsNone(check.violation_line(self.UI_FILE, use))
-        self.assertEqual(check.violation_line(TEST_FILE, use), 1)
-        for source in (
-            "import XCTest\n",
-            "import XCTest\n// XCUIApplication()\n",
-            'import XCTest\nlet s = "XCUIApplication()"\n',
-        ):
-            with self.subTest(source=source):
-                self.assertEqual(check.violation_line(self.UI_FILE, source), 1)
+    def test_ui_test_is_not_an_exception(self) -> None:
+        use = "let app = XCUIApplication()\n"
+        self.assertEqual(check.violation_line(self.UI_FILE, "import XCTest\n" + use), 1)
+        allowed = "import Testing\nimport XCUIAutomation\n" + use
+        self.assertIsNone(check.violation_line(self.UI_FILE, allowed))
 
     def test_performance_test_needs_file_name_and_call_in_code(self) -> None:
         use = "import XCTest\nfunc t() { measure { } }\n"
