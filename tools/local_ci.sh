@@ -71,11 +71,13 @@ usage() {
 Usage:
   tools/local_ci.sh quick
   tools/local_ci.sh full
+  tools/local_ci.sh ui
   tools/local_ci.sh release-check --version X.Y.Z --build N
 
 Modes:
   quick          Fast local checks for day-to-day agent or solo development.
   full           All package tests, App Store metadata bundle validation, the full app compile gate, and AlikeTests.
+  ui             AlikeUITests on an iPhone simulator. Needs Xcode 27.3 or later. Not part of full.
   release-check  Version/build check, strict metadata validation, Release archive/export validation,
                  and a scan of the Release app for DEBUG-only switches.
 
@@ -85,7 +87,8 @@ Environment:
                                   Default: $ALIKE_BUILD_ROOT/Xcode/ProjectBuilds/Alike/local-ci-derived-data
   ALIKE_LOCAL_CI_CACHE_ROOT      Override SwiftPM scratch/cache root.
                                   Default: $ALIKE_BUILD_ROOT/Xcode/ProjectBuilds/Alike/local-ci-swiftpm
-  ALIKE_BUILD_DESTINATION        Override the xcodebuild destination for the full-mode app compile and AlikeTests.
+  ALIKE_BUILD_DESTINATION        Override the xcodebuild destination for the app compile, AlikeTests, and ui mode.
+                                  ui mode needs an id=<simulator udid> in it.
                                   By default, the newest available iPhone simulator is used.
   ALIKE_CI_BASE_REF              Override committed diff base. Default: origin/develop
   CLANG_MODULE_CACHE_PATH        In a sandbox, set this at command launch to a writable path.
@@ -618,6 +621,60 @@ run_app_tests() {
       test
 }
 
+# The UI tests are Swift Testing tests that use XCUIAutomation. Xcode supports that
+# since 27.3; an older Xcode fails with errors that do not name the cause.
+UI_TESTS_MIN_XCODE="27.3"
+
+require_ui_test_xcode() {
+  local version
+  version="$(xcodebuild -version | awk '/^Xcode /{print $2}')"
+  if [[ -z "$version" || "$(printf '%s\n' "$UI_TESTS_MIN_XCODE" "$version" | sort -V | head -n 1)" != "$UI_TESTS_MIN_XCODE" ]]; then
+    printf 'AlikeUITests need Xcode %s or later, and the selected Xcode is %s.\n' "$UI_TESTS_MIN_XCODE" "${version:-unknown}" >&2
+    printf 'Install it, or set DEVELOPER_DIR=/Applications/<Xcode>.app/Contents/Developer.\n' >&2
+    return 1
+  fi
+}
+
+# Swift Testing has no addUIInterruptionMonitor, so nothing can answer the photo
+# access prompt during a test: access is granted before the run. simctl needs a booted
+# simulator. A simulator that this function boots is shut down when the script ends.
+UI_TESTS_BOOTED_SIMULATOR=""
+
+shutdown_ui_test_simulator() {
+  if [[ -n "$UI_TESTS_BOOTED_SIMULATOR" ]]; then
+    xcrun simctl shutdown "$UI_TESTS_BOOTED_SIMULATOR" || true
+  fi
+}
+
+run_ui_tests() {
+  local destination udid
+  destination="$(resolve_build_destination)"
+  udid="$(printf '%s' "$destination" | sed -nE 's/^(.*,)?id=([^,]+).*$/\2/p')"
+  if [[ -z "$udid" ]]; then
+    printf 'ui mode needs a simulator UDID. Set ALIKE_BUILD_DESTINATION=id=<udid>.\n' >&2
+    return 1
+  fi
+
+  if ! xcrun simctl list devices booted | grep -qF "($udid)"; then
+    UI_TESTS_BOOTED_SIMULATOR="$udid"
+    trap shutdown_ui_test_simulator EXIT
+  fi
+  run_step "boot UI test simulator" xcrun simctl bootstatus "$udid" -b
+  run_step "grant photo access" xcrun simctl privacy "$udid" grant photos com.alike.app
+
+  run_step "xcodebuild ${APP_SCHEME} test AlikeUITests" \
+    xcodebuild \
+      -project "$PROJECT_PATH" \
+      -scheme "$APP_SCHEME" \
+      -destination "$destination" \
+      -derivedDataPath "$DERIVED_DATA_ROOT/app" \
+      -jobs 6 \
+      -parallel-testing-enabled NO \
+      -only-testing:AlikeUITests \
+      ${WARNINGS_AS_ERRORS_XCODEBUILD_ARGS[@]+"${WARNINGS_AS_ERRORS_XCODEBUILD_ARGS[@]}"} \
+      test
+}
+
 run_release_archive() {
   if [[ "${ALIKE_SKIP_ARCHIVE:-0}" == "1" ]]; then
     skip_step "xcodebuild ${RELEASE_SCHEME} archive" "ALIKE_SKIP_ARCHIVE=1 is not valid for release-check"
@@ -888,6 +945,11 @@ main() {
       run_metadata_validation
       run_app_build
       run_app_tests
+      ;;
+    ui)
+      require_ui_test_xcode
+      configure_warnings_as_errors
+      run_ui_tests
       ;;
     release-check)
       parse_release_args "$@"

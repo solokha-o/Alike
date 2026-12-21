@@ -18,8 +18,9 @@ Use this skill when the user asks to add, fix, refactor, or review tests in Swif
 ## Framework Rule
 
 Write every new test in Swift Testing. `tools/local_ci.sh` fails on `import XCTest`
-in `tools/quick` and `tools/full`. The only exceptions are UI tests and performance
-tests; `Docs/testing/swift-testing-migration.md` has the exact conditions.
+in `tools/quick` and `tools/full`. The only exception is a performance test;
+`Docs/testing/swift-testing-migration.md` has the exact conditions. UI tests use
+Swift Testing too, with `import XCUIAutomation` and Xcode 27.3 or later.
 
 ## Workflow
 
@@ -40,7 +41,10 @@ Open `references/async-and-concurrency.md`.
 3. Converting an XCTest test?
 Open the API replacement table in `Docs/testing/swift-testing-migration.md`.
 
-4. Need full legacy examples and extended notes?
+4. Writing or running a UI test (`Alike/AlikeUITests`)?
+Open `Docs/testing/ui-tests.md`.
+
+5. Need full legacy examples and extended notes?
 Open `references/full-guide.md`.
 
 ## Running Tests

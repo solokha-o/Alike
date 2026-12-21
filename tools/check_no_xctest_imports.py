@@ -9,11 +9,10 @@ That keeps out `.build` checkouts of third-party packages, such as
 `Packages/Settings/.build/checkouts/lottie-spm/Tests/LottieTests.swift`.
 A `.build` folder is also dropped by name, for a package with no `.gitignore`.
 
-The only exceptions need a matching path and matching code:
-- a UI test: a path folder that ends in `UITests`, and a use of `XCUIApplication`;
-- a performance test: a file name that ends in `PerformanceTests.swift`, and a
-  call to `measure`.
-Swift Testing has no replacement for these 2 kinds of test.
+The only exception is a performance test. It needs a file name that ends in
+`PerformanceTests.swift`, and a call to `measure`: Swift Testing has no replacement
+for it. A UI test is not an exception: it uses Swift Testing with
+`import XCUIAutomation`, which Xcode supports since 27.3.
 
 The check ignores Swift comments and string literals. It has no Swift parser, and
 this is its known limit: it does not track a string inside an interpolation. For
@@ -36,7 +35,6 @@ XCTEST_IMPORT = re.compile(
     re.MULTILINE,
 )
 STRING_OPEN = re.compile(r'(#*)("""|")')
-UI_TEST_USE = re.compile(r"\bXCUIApplication\b")
 MEASURE_CALL = re.compile(r"\bmeasure(?:Metrics)?[ \t]*[({]")
 MIGRATION_DOC = "Docs/testing/swift-testing-migration.md"
 REPOSITORY_ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -117,8 +115,6 @@ def code_only(source):
 
 
 def is_allowed_exception(path, code):
-    if any(part.endswith("UITests") for part in path.parts[:-1]) and UI_TEST_USE.search(code):
-        return True
     return path.name.endswith("PerformanceTests.swift") and bool(MEASURE_CALL.search(code))
 
 
@@ -157,8 +153,8 @@ def main():
     print(
         "\nMove these tests to Swift Testing (@Suite, @Test, #expect, #require). "
         f"The API replacement table is in {MIGRATION_DOC}.\n"
-        "Exceptions: a UI test in a folder that ends in UITests and uses XCUIApplication, "
-        "or a performance test in a file that ends in PerformanceTests.swift and calls measure."
+        "In a UI test, import XCUIAutomation instead of XCTest.\n"
+        "Exception: a performance test in a file that ends in PerformanceTests.swift and calls measure."
     )
     return 1
 

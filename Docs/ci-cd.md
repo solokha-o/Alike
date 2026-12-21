@@ -194,6 +194,9 @@ The compile gate is the same one required by `AGENTS.md`. To run it by hand (no 
 xcodebuild -project Alike/Alike.xcodeproj -scheme Alike -destination 'generic/platform=iOS Simulator' build
 ```
 
+The UI tests (`AlikeUITests`) are not part of `tools/full`. Run them with
+`tools/local_ci.sh ui`; see [`testing/ui-tests.md`](testing/ui-tests.md).
+
 Tests need a concrete device; `tools/local_ci.sh` picks one, and `ALIKE_BUILD_DESTINATION='id=<udid>'` overrides it.
 
 ### Warnings as errors
@@ -259,7 +262,7 @@ SwiftLint findings, and only changed or staged files are linted.
 - `tools/lint-versions` pins the tool versions. On a mismatch, `tools/lint` prints the install command.
 - `--all --fix` is refused: a whole-project format is a format change ([ADR-0003](adr/0003-format-change-process.md)).
 - `--fix` writes nothing when the installed SwiftFormat is not the version in `tools/lint-versions`. Another version can format differently, and a version change is a format change.
-- Test files (`Packages/*/Tests/`, `Alike/AlikeTests/`) get `--config .swiftlint.yml --config .swiftlint-tests.yml`, which disables `force_unwrapping` and `force_try`. Other files get `--config .swiftlint.yml`.
+- Test files (`Packages/*/Tests/`, `Alike/AlikeTests/`, `Alike/AlikeUITests/`) get `--config .swiftlint.yml --config .swiftlint-tests.yml`, which disables `force_unwrapping` and `force_try`. Other files get `--config .swiftlint.yml`.
 - Run SwiftLint from the repository root. The baseline stores repository-relative paths.
 - SwiftLint 0.65.1 ignores the baseline when the checkout path starts with `/private`. Keep checkouts under `/Users`.
 - Tests: `python3 tools/lint_test.py` and `python3 tools/install_hooks_test.py`.

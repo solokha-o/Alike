@@ -28,6 +28,7 @@
 
 /* Begin PBXFileReference section */
 		4010CA7A1000000000000002 /* AlikeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AlikeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4010CA7A2000000000000002 /* AlikeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AlikeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		531BB61D2F29132C00DAB1E2 /* Alike.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Alike.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9F1D0A001000000000000002 /* AlikeWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AlikeWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -36,6 +37,11 @@
 		4010CA7A1000000000000001 /* AlikeTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = AlikeTests;
+			sourceTree = "<group>";
+		};
+		4010CA7A2000000000000001 /* AlikeUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AlikeUITests;
 			sourceTree = "<group>";
 		};
 		531BB61F2F29132C00DAB1E2 /* Alike */ = {
@@ -66,6 +72,13 @@
 
 /* Begin PBXFrameworksBuildPhase section */
 		4010CA7A1000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4010CA7A2000000000000004 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -111,6 +124,7 @@
 				531BB61F2F29132C00DAB1E2 /* Alike */,
 				9F1D0A001000000000000001 /* AlikeWidgets */,
 				4010CA7A1000000000000001 /* AlikeTests */,
+				4010CA7A2000000000000001 /* AlikeUITests */,
 				531BB61E2F29132C00DAB1E2 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -121,6 +135,7 @@
 				531BB61D2F29132C00DAB1E2 /* Alike.app */,
 				9F1D0A001000000000000002 /* AlikeWidgets.appex */,
 				4010CA7A1000000000000002 /* AlikeTests.xctest */,
+				4010CA7A2000000000000002 /* AlikeUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -150,6 +165,29 @@
 			productName = AlikeTests;
 			productReference = 4010CA7A1000000000000002 /* AlikeTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4010CA7A2000000000000006 /* AlikeUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4010CA7A2000000000000009 /* Build configuration list for PBXNativeTarget "AlikeUITests" */;
+			buildPhases = (
+				4010CA7A2000000000000003 /* Sources */,
+				4010CA7A2000000000000004 /* Frameworks */,
+				4010CA7A2000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4010CA7A200000000000000B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4010CA7A2000000000000001 /* AlikeUITests */,
+			);
+			name = AlikeUITests;
+			packageProductDependencies = (
+			);
+			productName = AlikeUITests;
+			productReference = 4010CA7A2000000000000002 /* AlikeUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 		531BB61C2F29132C00DAB1E2 /* Alike */ = {
 			isa = PBXNativeTarget;
@@ -226,6 +264,11 @@
 			target = 531BB61C2F29132C00DAB1E2 /* Alike */;
 			targetProxy = 4010CA7A100000000000000A /* PBXContainerItemProxy */;
 		};
+		4010CA7A200000000000000B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 531BB61C2F29132C00DAB1E2 /* Alike */;
+			targetProxy = 4010CA7A200000000000000A /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXContainerItemProxy section */
@@ -237,6 +280,13 @@
 			remoteInfo = AlikeWidgets;
 		};
 		4010CA7A100000000000000A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 531BB6152F29132C00DAB1E2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 531BB61C2F29132C00DAB1E2;
+			remoteInfo = Alike;
+		};
+		4010CA7A200000000000000A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 531BB6152F29132C00DAB1E2 /* Project object */;
 			proxyType = 1;
@@ -255,6 +305,10 @@
 				TargetAttributes = {
 					4010CA7A1000000000000006 = {
 						CreatedOnToolsVersion = 26.6;
+						TestTargetID = 531BB61C2F29132C00DAB1E2;
+					};
+					4010CA7A2000000000000006 = {
+						CreatedOnToolsVersion = 27.3;
 						TestTargetID = 531BB61C2F29132C00DAB1E2;
 					};
 					531BB61C2F29132C00DAB1E2 = {
@@ -316,12 +370,20 @@
 				531BB61C2F29132C00DAB1E2 /* Alike */,
 				9F1D0A001000000000000007 /* AlikeWidgets */,
 				4010CA7A1000000000000006 /* AlikeTests */,
+				4010CA7A2000000000000006 /* AlikeUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		4010CA7A1000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4010CA7A2000000000000005 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -346,6 +408,13 @@
 
 /* Begin PBXSourcesBuildPhase section */
 		4010CA7A1000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4010CA7A2000000000000003 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -392,6 +461,27 @@
 			};
 			name = Debug;
 		};
+		4010CA7A2000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				DEVELOPMENT_TEAM = X8NNCQ3HW6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.8.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.alike.AlikeUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Alike;
+			};
+			name = Debug;
+		};
 		4010CA7A1000000000000008 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -412,6 +502,27 @@
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Alike.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Alike";
+			};
+			name = Release;
+		};
+		4010CA7A2000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				DEVELOPMENT_TEAM = X8NNCQ3HW6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.8.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.alike.AlikeUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Alike;
 			};
 			name = Release;
 		};
@@ -692,6 +803,15 @@
 			buildConfigurations = (
 				4010CA7A1000000000000007 /* Debug */,
 				4010CA7A1000000000000008 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4010CA7A2000000000000009 /* Build configuration list for PBXNativeTarget "AlikeUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4010CA7A2000000000000007 /* Debug */,
+				4010CA7A2000000000000008 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
