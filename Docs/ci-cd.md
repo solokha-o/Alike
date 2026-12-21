@@ -194,6 +194,9 @@ The compile gate is the same one required by `AGENTS.md`. To run it by hand (no 
 xcodebuild -project Alike/Alike.xcodeproj -scheme Alike -destination 'generic/platform=iOS Simulator' build
 ```
 
+The UI tests (`AlikeUITests`) are not part of `tools/full`. Run them with
+`tools/local_ci.sh ui`; see [`testing/ui-tests.md`](testing/ui-tests.md).
+
 Tests need a concrete device; `tools/local_ci.sh` picks one, and `ALIKE_BUILD_DESTINATION='id=<udid>'` overrides it.
 
 ### Warnings as errors

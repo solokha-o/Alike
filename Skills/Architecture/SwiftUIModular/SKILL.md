@@ -119,7 +119,7 @@ Do not create a new package when:
 ## Testing
 
 - Unit tests live inside each package.
-- UI tests live in the app target.
+- UI tests live in the `AlikeUITests` target of the app project (`Docs/testing/ui-tests.md`).
 - Prefer testable view models and repositories with protocol-based dependencies.
 - Add integration tests for data flows that span multiple packages where practical.
 
