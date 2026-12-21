@@ -11,7 +11,7 @@ ALIKE_BUILD_DESTINATION='id=<iPhone simulator udid>' tools/local_ci.sh ui
 
 The command checks the Xcode version, boots the simulator, grants photo access, and runs only
 `AlikeUITests`. It shuts the simulator down again if it booted it. `tools/full` does not run
-the UI tests.
+the UI tests, but its `AlikeTests` step builds them: a compile error in a UI test fails `tools/full`.
 
 ### Photo access
 

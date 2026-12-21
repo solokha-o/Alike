@@ -136,6 +136,17 @@ class LintScriptTests(unittest.TestCase):
         self.assertNotIn("(force_unwrapping)", result.stdout)
         self.assertNotIn("(force_try)", result.stdout)
 
+    def test_app_test_folders_use_the_tests_config(self) -> None:
+        for folder in ("AlikeTests", "AlikeUITests"):
+            with self.subTest(folder=folder):
+                self.write(f"Alike/{folder}/ATests.swift", TEST_TARGET_SOURCE + "print(loaded)\n")
+                result = self.run_lint()
+                # Positive control: force_cast still applies, so the file was really linted.
+                self.assertIn(f"{folder}/ATests.swift:3", result.stdout)
+                self.assertNotIn("(force_unwrapping)", result.stdout)
+                self.assertNotIn("(force_try)", result.stdout)
+                self.assertNotIn("(no_print)", result.stdout)
+
     def test_missing_base_ref_fails_strict_mode_only(self) -> None:
         report = self.run_lint(ALIKE_LINT_BASE="nosuch")
         self.assertEqual(report.returncode, 0, report.stdout + report.stderr)

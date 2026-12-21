@@ -69,7 +69,8 @@ the gate.
 ### Test targets
 
 `.swiftlint-tests.yml` at the root disables `force_unwrapping` and `force_try`.
-`tools/lint` lints files in `Packages/*/Tests/` and `Alike/AlikeTests/` with
+`tools/lint` lints files in `Packages/*/Tests/`, `Alike/AlikeTests/`, and
+`Alike/AlikeUITests/` with
 `--config .swiftlint.yml --config .swiftlint-tests.yml`, and all other files with
 `--config .swiftlint.yml`. SwiftLint 0.65.1 has no per-rule path exclusion for
 built-in rules. A nested `.swiftlint.yml` in a test folder is not used: Xcode
