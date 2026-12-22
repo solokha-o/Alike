@@ -13,6 +13,7 @@ Daily commands are the short wrappers in `tools/`:
 |---|---|---|
 | Fast local validation | `tools/quick` | `tools/local_ci.sh quick` |
 | Broad local validation | `tools/full` | `tools/local_ci.sh full` |
+| Smoke test on a real iPhone | `tools/device-smoke` | `tools/local_ci.sh device-smoke` |
 | Release preflight | `tools/release-check` | `tools/local_ci.sh release-check --version X.Y.Z --build N` |
 | Prepare or validate App Store metadata locally | `tools/meta` | `fastlane ios metadata_validate` or placeholder bundle generation |
 | Upload text + screenshots | `tools/upload` | `tools/local_cd.sh upload-metadata` |
@@ -196,6 +197,8 @@ xcodebuild -project Alike/Alike.xcodeproj -scheme Alike -destination 'generic/pl
 
 The UI tests (`AlikeUITests`) are not part of `tools/full`. Run them with
 `tools/local_ci.sh ui`; see [`testing/ui-tests.md`](testing/ui-tests.md).
+`tools/device-smoke` runs one read-only suite on a real iPhone, and installs a Debug build over
+the Alike on it.
 
 Tests need a concrete device; `tools/local_ci.sh` picks one, and `ALIKE_BUILD_DESTINATION='id=<udid>'` overrides it.
 
