@@ -72,12 +72,15 @@ Usage:
   tools/local_ci.sh quick
   tools/local_ci.sh full
   tools/local_ci.sh ui
+  tools/local_ci.sh device-smoke
   tools/local_ci.sh release-check --version X.Y.Z --build N
 
 Modes:
   quick          Fast local checks for day-to-day agent or solo development.
   full           All package tests, App Store metadata bundle validation, the full app compile gate, and AlikeTests.
   ui             AlikeUITests on an iPhone simulator. Needs Xcode 27.3 or later. Not part of full.
+  device-smoke   Only the read-only DeviceSmoke suite of AlikeUITests, on a real iPhone. Needs Xcode 27.3 or
+                 later. It replaces the installed Alike with a Debug build. Not part of full.
   release-check  Version/build check, strict metadata validation, Release archive/export validation,
                  and a scan of the Release app for DEBUG-only switches.
 
@@ -90,6 +93,10 @@ Environment:
   ALIKE_BUILD_DESTINATION        Override the xcodebuild destination for the app compile, AlikeTests, and ui mode.
                                   ui mode needs an id=<simulator udid> in it.
                                   By default, the newest available iPhone simulator is used.
+  ALIKE_UI_TESTS_ONLY            ui mode runs only this suite or test, for example UITests/LaunchTests.
+  ALIKE_DEVICE_UDID              The iPhone for device-smoke. Default: the only paired iPhone.
+  ALIKE_DEVICE_UNLOCK_TIMEOUT    Seconds that device-smoke waits for an unlocked iPhone after the build.
+                                  Default: 60.
   ALIKE_CI_BASE_REF              Override committed diff base. Default: origin/develop
   CLANG_MODULE_CACHE_PATH        In a sandbox, set this at command launch to a writable path.
   DEVELOPER_DIR                  Xcode toolchain to use. When unset and `xcode-select` points at the
@@ -536,6 +543,7 @@ run_metadata_validation() {
     run_step "metadata bundle generate placeholders" python3 tools/prepare_app_store_upload_bundle.py --allow-placeholder-urls
   fi
   run_step "symbolicate script tests" python3 tools/symbolicate_crash_payload_test.py
+  run_step "device-smoke script tests" python3 tools/device_smoke_test.py
   run_step "metadata bundle script tests" python3 tools/prepare_app_store_upload_bundle_test.py
   run_step "iPad capture script tests" python3 tools/capture_ipad_store_screens_test.py
   run_step "altool false failure tests" ruby fastlane/lib/altool_upload_false_failure_test.rb
@@ -663,16 +671,159 @@ run_ui_tests() {
   run_step "grant photo access" xcrun simctl privacy "$udid" grant photos com.alike.app
 
   run_step "xcodebuild ${APP_SCHEME} test AlikeUITests" \
-    xcodebuild \
-      -project "$PROJECT_PATH" \
-      -scheme "$APP_SCHEME" \
-      -destination "$destination" \
-      -derivedDataPath "$DERIVED_DATA_ROOT/app" \
-      -jobs 6 \
-      -parallel-testing-enabled NO \
-      -only-testing:AlikeUITests \
-      ${WARNINGS_AS_ERRORS_XCODEBUILD_ARGS[@]+"${WARNINGS_AS_ERRORS_XCODEBUILD_ARGS[@]}"} \
-      test
+    ui_test_xcodebuild "$destination" "AlikeUITests${ALIKE_UI_TESTS_ONLY:+/$ALIKE_UI_TESTS_ONLY}" test
+  run_step "check that at least 1 UI test passed" require_passed_tests "$UI_TESTS_RESULT_BUNDLE"
+}
+
+UI_TESTS_RESULT_BUNDLE="$REPORT_DIR/AlikeUITests.xcresult"
+
+# xcodebuild stops when the result bundle exists, so a second attempt of run_step
+# needs a clean path. `build-for-testing` writes a bundle too, without tests in it.
+ui_test_xcodebuild() {
+  local destination="$1"
+  local only_testing="$2"
+  local action="$3"
+
+  rm -rf "$UI_TESTS_RESULT_BUNDLE"
+  xcodebuild \
+    -project "$PROJECT_PATH" \
+    -scheme "$APP_SCHEME" \
+    -destination "$destination" \
+    -derivedDataPath "$DERIVED_DATA_ROOT/app" \
+    -resultBundlePath "$UI_TESTS_RESULT_BUNDLE" \
+    -jobs 6 \
+    -parallel-testing-enabled NO \
+    "-only-testing:$only_testing" \
+    ${WARNINGS_AS_ERRORS_XCODEBUILD_ARGS[@]+"${WARNINGS_AS_ERRORS_XCODEBUILD_ARGS[@]}"} \
+    "$action"
+}
+
+# xcodebuild reports success and exit code 0 when -only-testing selects no test (Xcode 27.3).
+require_passed_tests() {
+  local summary
+  summary="$(xcrun xcresulttool get test-results summary --path "$1" --compact)" || return 1
+  printf '%s' "$summary" | python3 -c '
+import json, sys
+
+summary = json.load(sys.stdin)
+passed, skipped, failed = (summary.get(key, 0) for key in ("passedTests", "skippedTests", "failedTests"))
+print(f"Tests: {passed} passed, {failed} failed, {skipped} skipped.", flush=True)
+if passed == 0:
+    sys.exit("No test passed. Check that the suite in -only-testing exists.")
+'
+}
+
+# The parent suite is part of the path: AlikeUITests/DeviceSmoke selects nothing.
+DEVICE_SMOKE_TESTS="AlikeUITests/UITests/DeviceSmoke"
+
+require_no_running_tests() {
+  local running status=0
+  running="$(pgrep -fl 'xcodebuild( .*)? (test|test-without-building)( |$)')" || status=$?
+  if [[ "$status" -gt 1 ]]; then
+    printf 'pgrep could not list the processes, so running tests are unknown. In a sandbox, run this script outside it.\n' >&2
+    return 1
+  fi
+  if [[ -n "$running" ]]; then
+    printf 'Other tests are running. Wait until they end, then run this again:\n%s\n' "$running" >&2
+    return 1
+  fi
+}
+
+# Prints the UDID. The repository is public, so it holds no default UDID.
+resolve_smoke_device() {
+  if [[ -n "${ALIKE_DEVICE_UDID:-}" ]]; then
+    printf '%s\n' "$ALIKE_DEVICE_UDID"
+    return
+  fi
+
+  local devices="$REPORT_DIR/devices.json"
+  if ! xcrun devicectl list devices --json-output "$devices" > "$REPORT_DIR/devices.log" 2>&1; then
+    printf 'devicectl could not list the devices. Log: %s\n' "$REPORT_DIR/devices.log" >&2
+    return 1
+  fi
+  python3 - "$devices" <<'PYTHON'
+import json, sys
+
+with open(sys.argv[1]) as file:
+    devices = json.load(file)["result"]["devices"]
+phones = [
+    device for device in devices
+    if device["hardwareProperties"].get("reality") == "physical"
+    and device["hardwareProperties"].get("deviceType") == "iPhone"
+    and device["connectionProperties"].get("pairingState") == "paired"
+]
+if len(phones) != 1:
+    for phone in phones:
+        name = phone["deviceProperties"].get("name")
+        print(f"{phone['hardwareProperties']['udid']}  {name}", file=sys.stderr)
+    sys.exit(f"device-smoke needs one paired iPhone and found {len(phones)}. "
+             "Connect and pair one, or set ALIKE_DEVICE_UDID.")
+print(phones[0]["hardwareProperties"]["udid"])
+PYTHON
+}
+
+# Returns 0 when the iPhone is unlocked, 2 when it is locked, and 1 when it does not answer.
+smoke_device_state() {
+  local state="$REPORT_DIR/lock-state.json"
+  xcrun devicectl device info lockState --device "$1" --timeout 30 --json-output "$state" \
+    > "$REPORT_DIR/lock-state.log" 2>&1 || return 1
+  python3 - "$state" <<'PYTHON' 2>> "$REPORT_DIR/lock-state.log"
+import json, sys
+
+with open(sys.argv[1]) as file:
+    locked = json.load(file)["result"]["passcodeRequired"]
+sys.exit(2 if locked else 0)
+PYTHON
+}
+
+# Stops when the iPhone is not connected, or is still locked after $2 seconds.
+require_unlocked_device() {
+  local udid="$1"
+  local deadline=$((SECONDS + $2))
+  local state told=0
+
+  while true; do
+    state=0
+    smoke_device_state "$udid" || state=$?
+    case "$state" in
+      0) return 0 ;;
+      2) ;;
+      *)
+        printf 'The iPhone %s does not answer. Connect it with a cable, unlock it, and trust this Mac.\n' "$udid" >&2
+        printf 'Log: %s\n' "$REPORT_DIR/lock-state.log" >&2
+        return 1
+        ;;
+    esac
+    if (( SECONDS >= deadline )); then
+      printf 'The iPhone %s is locked. Unlock it, keep the screen on, and run this again.\n' "$udid" >&2
+      return 1
+    fi
+    if (( told == 0 )); then
+      printf 'The iPhone is locked. Unlock it now.\n'
+      told=1
+    fi
+    sleep 2
+  done
+}
+
+# The checks above are not steps, so without this latest.json keeps the previous result.
+stop_device_smoke() {
+  write_report "failed"
+  exit 1
+}
+
+# The build is a step of its own, because the iPhone can lock itself during it.
+run_device_smoke() {
+  local udid destination
+  require_no_running_tests || stop_device_smoke
+  udid="$(resolve_smoke_device)" || stop_device_smoke
+  destination="platform=iOS,id=$udid"
+  require_unlocked_device "$udid" 0 || stop_device_smoke
+
+  run_step "build DeviceSmoke" ui_test_xcodebuild "$destination" "$DEVICE_SMOKE_TESTS" build-for-testing
+  require_unlocked_device "$udid" "${ALIKE_DEVICE_UNLOCK_TIMEOUT:-60}" || stop_device_smoke
+  run_step "test DeviceSmoke" ui_test_xcodebuild "$destination" "$DEVICE_SMOKE_TESTS" test-without-building
+  run_step "check that at least 1 DeviceSmoke test passed" require_passed_tests "$UI_TESTS_RESULT_BUNDLE"
 }
 
 run_release_archive() {
@@ -950,6 +1101,11 @@ main() {
       require_ui_test_xcode
       configure_warnings_as_errors
       run_ui_tests
+      ;;
+    device-smoke)
+      require_ui_test_xcode
+      configure_warnings_as_errors
+      run_device_smoke
       ;;
     release-check)
       parse_release_args "$@"

@@ -13,6 +13,10 @@ The command checks the Xcode version, boots the simulator, grants photo access, 
 `AlikeUITests`. It shuts the simulator down again if it booted it. `tools/full` does not run
 the UI tests, but its `AlikeTests` step builds them: a compile error in a UI test fails `tools/full`.
 
+To run one suite or test, set `ALIKE_UI_TESTS_ONLY`, for example `UITests/LaunchTests`. The
+command fails when no test passed. The `.xcresult` is in the report folder of the run, under
+`build/reports/local-ci/`.
+
 ### Photo access
 
 Swift Testing has no `addUIInterruptionMonitor`, so a test cannot answer the photo access prompt.
@@ -25,6 +29,42 @@ xcrun simctl privacy <udid> grant photos com.alike.app
 
 `tools/local_ci.sh ui` does this. Run it by hand once before you run the tests in Xcode, and
 again after you erase the simulator. It works for simulators only.
+
+### Real iPhone
+
+```bash
+tools/device-smoke
+```
+
+The command runs only the suite `DeviceSmoke` on a paired iPhone. It finds the iPhone when only
+one is paired. If there are more, set `ALIKE_DEVICE_UDID`. The repository is public, so do not
+write a UDID in it.
+
+**The run changes the iPhone.** It installs a Debug build over the installed Alike, because both
+have the bundle ID `com.alike.app`, and it adds the test runner app. The Debug build stays after
+the run. To go back, install Alike from the App Store over it. Do not delete the app first: that
+deletes its data.
+
+Before the run, unlock the iPhone and give Alike access to photos on it. The command stops with a
+message when:
+
+- the selected Xcode is older than 27.3;
+- another `xcodebuild test` runs;
+- the iPhone is not paired, does not answer, or is locked. After the build, it waits 60 s for you to
+  unlock the iPhone (`ALIKE_DEVICE_UNLOCK_TIMEOUT`);
+- no test passed.
+
+A test in `DeviceSmoke` only reads. It uses the fake library, and it never moves or deletes a photo,
+resets Best Shot, or deletes data. The app itself still writes a little: its caches, its preferences,
+and the saved Premium status, which the next successful check with the App Store corrects. The suite
+also runs on the simulator with the other suites.
+
+The first run on an iPhone 13 mini (iOS 27.2.1, Debug build installed just before) took 54 s: 35 s
+of that was the launch. The 30 s limit below comes from the simulator, and a second test after such
+a launch was not checked on an iPhone.
+
+The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/quick` and
+`tools/full` run them.
 
 ## Write
 
@@ -46,6 +86,7 @@ again after you erase the simulator. It works for simulators only.
 - Find elements by `accessibilityIdentifier`, never by text: text changes with the language.
   Use `app.requireElement(_:)` and `app.tapElement(_:)` with a constant from `AccessibilityID`.
 - To select a nested suite, include the parent: `AlikeUITests/UITests/LaunchTests`.
+  With a wrong path, `xcodebuild` runs 0 tests and still ends with `TEST SUCCEEDED`.
 - The simulator forms no clusters from a real scan. Use a fake library scenario there.
 - If Dark Mode has no effect in any app on the simulator, restart the simulator.
 
