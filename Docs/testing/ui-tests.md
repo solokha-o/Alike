@@ -57,6 +57,10 @@ message when:
 A test in `DeviceSmoke` only reads. It uses the fake library, and it never moves or deletes a photo,
 resets Best Shot, or deletes data. The suite also runs on the simulator with the other suites.
 
+The first run on an iPhone 13 mini (iOS 27.2.1, Debug build installed just before) took 54 s: 35 s
+of that was the launch. The 30 s limit below comes from the simulator, and a second test after such
+a launch was not checked on an iPhone.
+
 The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/quick` and
 `tools/full` run them.
 
