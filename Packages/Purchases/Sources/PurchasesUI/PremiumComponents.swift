@@ -77,6 +77,7 @@ public struct PremiumStatusCard: View {
                 Button(PurchasesL10n.PremiumComponents.viewPlans, action: onViewPlans)
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
+                    .accessibilityIdentifier(AccessibilityID.Settings.viewPlansButton)
 
                 Button(action: onRestore) {
                     if isRestoring {
@@ -87,6 +88,7 @@ public struct PremiumStatusCard: View {
                 }
                 .buttonStyle(.borderless)
                 .disabled(isRestoring)
+                .accessibilityIdentifier(AccessibilityID.Settings.restoreButton)
             case .loading, .active:
                 EmptyView()
             }

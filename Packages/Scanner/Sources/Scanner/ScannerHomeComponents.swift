@@ -108,6 +108,7 @@ struct ScannerHomeHero: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
+            .accessibilityIdentifier(accessibilityIdentifier(for: action))
         }
 
         if let action = presentation.secondaryAction,
@@ -116,6 +117,14 @@ struct ScannerHomeHero: View {
             Button(title) { onAction(action) }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+                .accessibilityIdentifier(accessibilityIdentifier(for: action))
+        }
+    }
+
+    private func accessibilityIdentifier(for action: ScannerHomeAction) -> String {
+        switch action {
+        case .startScanning: AccessibilityID.Scanner.scanButton
+        case .openCleanup: AccessibilityID.Scanner.openCleanupButton
         }
     }
 }

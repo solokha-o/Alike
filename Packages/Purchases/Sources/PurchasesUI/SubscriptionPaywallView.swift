@@ -78,7 +78,7 @@ public struct SubscriptionPaywallView: View {
                         }
                     }
 
-                    disclosure
+                    PaywallDisclosure(showsLifetimeParagraph: showsLifetimeCard, legalLinks: legalLinks)
                 }
                 .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity)
@@ -113,6 +113,7 @@ public struct SubscriptionPaywallView: View {
                         Image(systemName: "xmark")
                     }
                     .accessibilityLabel(Text(PurchasesL10n.SubscriptionPaywall.close))
+                    .accessibilityIdentifier(AccessibilityID.Paywall.closeButton)
                     .disabled(isPurchasing)
                 }
             }
@@ -273,6 +274,7 @@ public struct SubscriptionPaywallView: View {
         ) {
             select(.plan(product.plan))
         }
+        .accessibilityIdentifier(product.plan == .yearly ? AccessibilityID.Paywall.yearlyPlan : AccessibilityID.Paywall.monthlyPlan)
     }
 
     private func lifetimeCard(_ product: LifetimeProduct, usesGlass: Bool) -> some View {
@@ -290,6 +292,7 @@ public struct SubscriptionPaywallView: View {
         ) {
             select(.lifetime)
         }
+        .accessibilityIdentifier(AccessibilityID.Paywall.lifetimePlan)
     }
 
     private func planValueDescription(for product: SubscriptionProduct) -> String {
@@ -358,6 +361,7 @@ public struct SubscriptionPaywallView: View {
             .alikeGlassButton(isProminent: true, usesGlass: usesGlass)
             .controlSize(.large)
             .disabled(!canPurchase || isPurchasing || isRestoring)
+            .accessibilityIdentifier(AccessibilityID.Paywall.purchaseButton)
 
             Button(action: restorePurchases) {
                 if isRestoring {
@@ -370,12 +374,9 @@ public struct SubscriptionPaywallView: View {
             }
             .alikeGlassButton(regularFallback: .borderless, usesGlass: usesGlass)
             .disabled(store == nil || isPurchasing || isRestoring)
+            .accessibilityIdentifier(AccessibilityID.Paywall.restoreButton)
             .animation(stateAnimation, value: isRestoring)
         }
-    }
-
-    private var disclosure: some View {
-        PaywallDisclosure(showsLifetimeParagraph: showsLifetimeCard, legalLinks: legalLinks)
     }
 
     private var activeStatus: some View {

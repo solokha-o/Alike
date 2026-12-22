@@ -24,6 +24,7 @@
 		9F1D0A001000000000000020 /* WidgetSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 9F1D0A001000000000000021 /* WidgetSupport */; };
 		9F1D0A001000000000000022 /* WidgetSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 9F1D0A001000000000000023 /* WidgetSupport */; };
 		9F1D0A001000000000000024 /* AlikeWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9F1D0A001000000000000002 /* AlikeWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4010CA7A2000000000000010 /* AccessibilityID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4010CA7A2000000000000011 /* AccessibilityID.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +32,7 @@
 		4010CA7A2000000000000002 /* AlikeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AlikeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		531BB61D2F29132C00DAB1E2 /* Alike.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Alike.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9F1D0A001000000000000002 /* AlikeWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AlikeWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4010CA7A2000000000000011 /* AccessibilityID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AccessibilityID.swift; path = ../Packages/Core/Sources/Core/Accessibility/AccessibilityID.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -125,6 +127,7 @@
 				9F1D0A001000000000000001 /* AlikeWidgets */,
 				4010CA7A1000000000000001 /* AlikeTests */,
 				4010CA7A2000000000000001 /* AlikeUITests */,
+				4010CA7A2000000000000011 /* AccessibilityID.swift */,
 				531BB61E2F29132C00DAB1E2 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -418,6 +421,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4010CA7A2000000000000010 /* AccessibilityID.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

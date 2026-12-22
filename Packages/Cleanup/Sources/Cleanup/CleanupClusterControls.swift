@@ -102,6 +102,7 @@ struct CleanupClusterControlsSheet: View {
                             Text($0.title).tag($0)
                         }
                     }
+                    .accessibilityIdentifier(AccessibilityID.Cleanup.sortPicker)
                 }
 
                 Section(CleanupL10n.Main.filterBy) {
@@ -109,6 +110,7 @@ struct CleanupClusterControlsSheet: View {
                         Button(action: onRequestAdvancedFilters) {
                             Label(CleanupL10n.Main.unlockAdvancedFilters, systemImage: "lock.fill")
                         }
+                        .accessibilityIdentifier(AccessibilityID.Cleanup.unlockFiltersButton)
                     } else {
                         Picker(CleanupL10n.Main.reviewStatus, selection: $controls.reviewFilter) {
                             ForEach(CleanupReviewFilter.allCases, id: \.self) {
@@ -129,12 +131,14 @@ struct CleanupClusterControlsSheet: View {
                         controls = CleanupClusterControls()
                     }
                     .disabled(controls.isDefault)
+                    .accessibilityIdentifier(AccessibilityID.Cleanup.resetButton)
                 }
             }
             .navigationTitle(Text(CleanupL10n.Main.filterAndSort))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(CleanupL10n.Main.done) { dismiss() }
+                        .accessibilityIdentifier(AccessibilityID.Cleanup.doneButton)
                 }
             }
         }

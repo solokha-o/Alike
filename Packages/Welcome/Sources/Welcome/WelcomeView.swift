@@ -1,3 +1,4 @@
+import Core
 import DesignSystem
 import Photos
 import SwiftUI
@@ -272,6 +273,7 @@ public struct WelcomeView: View {
                 SecondaryButton(WelcomeL10n.Main.back, icon: "chevron.backward") {
                     selectWelcomePage(previousPage)
                 }
+                .accessibilityIdentifier(AccessibilityID.Welcome.backButton)
             }
 
             if let nextPage = selectedWelcomePage.next {
@@ -280,6 +282,7 @@ public struct WelcomeView: View {
                 PrimaryButton(finalActionTitle) {
                     performFinalAction()
                 }
+                .accessibilityIdentifier(AccessibilityID.Welcome.finishButton)
             }
         }
     }
@@ -301,6 +304,7 @@ public struct WelcomeView: View {
         }
         .scaleOnPress()
         .accessibilityLabel(WelcomeL10n.Main.next)
+        .accessibilityIdentifier(AccessibilityID.Welcome.nextButton)
     }
 
     #if os(iOS)
@@ -317,6 +321,7 @@ public struct WelcomeView: View {
                 }
                 .buttonStyle(.glass)
                 .controlSize(.large)
+                .accessibilityIdentifier(AccessibilityID.Welcome.backButton)
             }
 
             if let nextPage = selectedWelcomePage.next {
@@ -333,6 +338,7 @@ public struct WelcomeView: View {
                 .buttonStyle(.glassProminent)
                 .controlSize(.large)
                 .accessibilityLabel(WelcomeL10n.Main.next)
+                .accessibilityIdentifier(AccessibilityID.Welcome.nextButton)
             } else {
                 Button {
                     glassFinalActionFeedbackTrigger += 1
@@ -344,6 +350,7 @@ public struct WelcomeView: View {
                 }
                 .buttonStyle(.glassProminent)
                 .controlSize(.large)
+                .accessibilityIdentifier(AccessibilityID.Welcome.finishButton)
                 .sensoryFeedback(
                     .impact(flexibility: .soft),
                     trigger: glassFinalActionFeedbackTrigger
@@ -413,6 +420,7 @@ public struct WelcomeView: View {
                 PrimaryButton(WelcomeL10n.Main.openSettings, icon: "gear") {
                     viewModel.openSettings()
                 }
+                .accessibilityIdentifier(AccessibilityID.Welcome.openSettingsButton)
             }
             // The same column as the onboarding pages. An iPhone is narrower
             // than 560 pt, so only iPad sees the limit.

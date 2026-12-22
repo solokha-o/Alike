@@ -180,6 +180,7 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
             }
         }
         .scrollPosition(id: $scrollAnchorID)
+        .accessibilityIdentifier(AccessibilityID.Cleanup.list)
         .overlay(alignment: .top) {
             reconciliationOverlay
                 .alikeAnimation(.appSmooth, value: workspace.reconciliationState)
@@ -424,11 +425,13 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
             Image(systemName: CleanupPresentation.controlsIconName(isDefault: controls.isDefault))
         }
         .accessibilityLabel(Text(CleanupL10n.Main.filterAndSortClusters))
+        .accessibilityIdentifier(AccessibilityID.Cleanup.filterAndSortButton)
     }
 
     private var rescanButton: some View {
         Button(action: onRequestScan) { Image(systemName: "arrow.clockwise") }
             .accessibilityLabel(Text(CleanupL10n.Main.rescanPhotos))
+            .accessibilityIdentifier(AccessibilityID.Cleanup.rescanButton)
     }
 
     /// Whether there is anything loaded to route a widget tap against.

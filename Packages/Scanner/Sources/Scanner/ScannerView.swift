@@ -125,7 +125,7 @@ public struct ScannerView: View {
             } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityIdentifier("scanner.home.guideButton")
+            .accessibilityIdentifier(AccessibilityID.Scanner.guideButton)
             .accessibilityLabel(Text(ScannerL10n.Main.howToUse))
             .accessibilityHint(
                 Text(ScannerL10n.Main.openUsageInstructionsCleanupWorkflow)
