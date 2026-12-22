@@ -156,11 +156,13 @@ public struct ClusterDetailsView: View {
             isPresented: Bindable(viewModel).isDeleteConfirmationPresented
         ) {
             Button(DetailsL10n.Common.cancel, role: .cancel) {}
+                .accessibilityIdentifier(AccessibilityID.Details.cancelMoveButton)
             Button(DetailsL10n.Common.move, role: .destructive) {
                 Task {
                     await viewModel.confirmDelete()
                 }
             }
+            .accessibilityIdentifier(AccessibilityID.Details.confirmMoveButton)
         } message: {
             Text(viewModel.deleteConfirmationMessage)
         }

@@ -37,6 +37,14 @@ final class TabManager {
             case .settings: "gear"
             }
         }
+
+        var accessibilityID: String {
+            switch self {
+            case .scanner: AccessibilityID.TabBar.scanner
+            case .cleanup: AccessibilityID.TabBar.cleanup
+            case .settings: AccessibilityID.TabBar.settings
+            }
+        }
     }
 
     // MARK: - State

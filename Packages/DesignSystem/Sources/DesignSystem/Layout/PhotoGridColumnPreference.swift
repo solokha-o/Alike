@@ -83,6 +83,7 @@ public struct PhotoGridColumnsMenu: View {
         }
         .accessibilityLabel(Text(DesignSystemL10n.PhotoGridColumnPreference.gridColumns))
         .accessibilityHint(Text(DesignSystemL10n.PhotoGridColumnPreference.chooseHowManyColumnsUsed))
+        .accessibilityIdentifier(AccessibilityID.PhotoGrid.columnsMenu)
     }
 }
 

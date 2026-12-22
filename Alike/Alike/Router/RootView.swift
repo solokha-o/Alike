@@ -245,6 +245,7 @@ struct MainTabView: View {
                 tabView(for: tab)
                     .tabItem {
                         Label(tab.title, systemImage: tab.icon)
+                            .accessibilityIdentifier(tab.accessibilityID)
                     }
                     .tag(tab)
             }

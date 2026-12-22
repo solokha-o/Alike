@@ -110,6 +110,7 @@ struct SelectablePhotoThumbnail: View {
             .accessibilityLabel(Text(accessibilityLabel))
             .accessibilityValue(Text(accessibilityValue))
             .accessibilityHint(Text(accessibilityHint))
+            .accessibilityIdentifier(AccessibilityID.Details.photoTile)
             .accessibilityAddTraits(isSelected ? [.isSelected] : [])
             .accessibilityActions {
                 // The rotor mirrors the swipe; Make Best Shot is already below.
