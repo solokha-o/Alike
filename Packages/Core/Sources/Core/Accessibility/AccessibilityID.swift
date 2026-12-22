@@ -42,6 +42,7 @@ public enum AccessibilityID {
 
     public enum Details {
         /// Every photo tile has this identifier.
+        /// The screenshot cleanup screen uses the same tile, so this does not prove which screen is open.
         public static let photoTile = "details.clusterReview.photoTile"
         public static let reviewedToggle = "details.clusterReview.reviewedToggle"
         public static let moreMenu = "details.clusterReview.moreMenu"

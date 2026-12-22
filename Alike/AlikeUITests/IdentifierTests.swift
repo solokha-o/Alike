@@ -77,7 +77,7 @@ extension UITests {
 
                 try app.requireElement(AccessibilityID.Details.moreMenu)
                 try app.requireElement(AccessibilityID.Details.reviewedToggle)
-                // The Best Shot cannot be selected, so the test selects all the photos it can.
+                // The Best Shot cannot be selected, so the test taps tiles until one is selected.
                 try app.requireElement(AccessibilityID.Details.photoTile)
                 let tiles = app.buttons.matching(identifier: AccessibilityID.Details.photoTile)
                 #expect(tiles.count > 1)
