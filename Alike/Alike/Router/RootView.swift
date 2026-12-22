@@ -211,9 +211,10 @@ struct MainTabView: View {
 
     /// `true` unless the calm scanner home owns the screen. The crash prompt never
     /// interrupts a scan, a paywall, the guide, an alert, a widget deep link or another
-    /// tab — it waits for the next quiet moment instead.
+    /// tab — it waits for the next quiet moment instead. A fake library never shows it,
+    /// because the prompt reads and writes the real crash reports.
     private var isCrashPromptBlocked: Bool {
-        tabManager.selectedTab != .scanner || tabManager.isScannerModalPresented
+        AppComposition.isFakeLibraryActive || tabManager.selectedTab != .scanner || tabManager.isScannerModalPresented
             || tabManager.needsRescan || tabManager.shouldStartScan
             || cleanupWorkspace.scanOperation != .idle || scenePhase != .active
             || pendingWidgetDestination.destination != nil
