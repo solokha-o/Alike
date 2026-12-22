@@ -55,7 +55,9 @@ message when:
 - no test passed.
 
 A test in `DeviceSmoke` only reads. It uses the fake library, and it never moves or deletes a photo,
-resets Best Shot, or deletes data. The suite also runs on the simulator with the other suites.
+resets Best Shot, or deletes data. The app itself still writes a little: its caches, its preferences,
+and the saved Premium status, which the next successful check with the App Store corrects. The suite
+also runs on the simulator with the other suites.
 
 The first run on an iPhone 13 mini (iOS 27.2.1, Debug build installed just before) took 54 s: 35 s
 of that was the launch. The 30 s limit below comes from the simulator, and a second test after such

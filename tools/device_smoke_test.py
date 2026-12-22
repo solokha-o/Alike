@@ -115,6 +115,9 @@ class DeviceSmokeTests(unittest.TestCase):
         self.assertIn(message, result.stderr)
         self.assertEqual(self.calls(), [])
 
+    def assert_failed_report(self) -> None:
+        self.assertEqual(json.loads((self.dir / "reports/latest.json").read_text())["status"], "failed")
+
     def test_builds_then_tests_only_the_smoke_suite_on_the_paired_iphone(self) -> None:
         result = self.run_smoke()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -152,6 +155,7 @@ class DeviceSmokeTests(unittest.TestCase):
         self.stub("running", "123 xcodebuild -scheme Alike test\n")
         self.stub("pgrep-exit", "0")
         self.assert_stops_before_build("123 xcodebuild -scheme Alike test")
+        self.assert_failed_report()
 
     def test_unknown_process_list_stops_the_script(self) -> None:
         self.stub("pgrep-exit", "3")
@@ -160,6 +164,7 @@ class DeviceSmokeTests(unittest.TestCase):
     def test_no_iphone_stops(self) -> None:
         self.stub_devices(device("sim", reality="simulated"))
         self.assert_stops_before_build("found 0")
+        self.assert_failed_report()
 
     def test_two_iphones_stop_and_are_listed(self) -> None:
         self.stub_devices(device(PHONE), device("second-phone"))
@@ -172,6 +177,7 @@ class DeviceSmokeTests(unittest.TestCase):
     def test_locked_iphone_stops(self) -> None:
         self.stub("lock", "locked")
         self.assert_stops_before_build("is locked")
+        self.assert_failed_report()
 
     def test_iphone_that_locks_during_the_build_stops_before_the_tests(self) -> None:
         self.stub("lock", "unlocked locked")
@@ -179,6 +185,7 @@ class DeviceSmokeTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("is locked", result.stderr)
         self.assertEqual([call.split()[-1] for call in self.calls()], ["build-for-testing"])
+        self.assert_failed_report()
 
     def test_waits_for_the_unlock_after_the_build(self) -> None:
         self.stub("lock", "unlocked locked unlocked")

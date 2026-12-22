@@ -806,16 +806,22 @@ require_unlocked_device() {
   done
 }
 
+# The checks above are not steps, so without this latest.json keeps the previous result.
+stop_device_smoke() {
+  write_report "failed"
+  exit 1
+}
+
 # The build is a step of its own, because the iPhone can lock itself during it.
 run_device_smoke() {
   local udid destination
-  require_no_running_tests
-  udid="$(resolve_smoke_device)"
+  require_no_running_tests || stop_device_smoke
+  udid="$(resolve_smoke_device)" || stop_device_smoke
   destination="platform=iOS,id=$udid"
-  require_unlocked_device "$udid" 0
+  require_unlocked_device "$udid" 0 || stop_device_smoke
 
   run_step "build DeviceSmoke" ui_test_xcodebuild "$destination" "$DEVICE_SMOKE_TESTS" build-for-testing
-  require_unlocked_device "$udid" "${ALIKE_DEVICE_UNLOCK_TIMEOUT:-60}"
+  require_unlocked_device "$udid" "${ALIKE_DEVICE_UNLOCK_TIMEOUT:-60}" || stop_device_smoke
   run_step "test DeviceSmoke" ui_test_xcodebuild "$destination" "$DEVICE_SMOKE_TESTS" test-without-building
   run_step "check that at least 1 DeviceSmoke test passed" require_passed_tests "$UI_TESTS_RESULT_BUNDLE"
 }
