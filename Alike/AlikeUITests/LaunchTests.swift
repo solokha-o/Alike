@@ -9,7 +9,7 @@ extension UITests {
         @Test func launchShowsRootScreen() async throws {
             try await withLaunchedApp { app in
                 #expect(
-                    app.buttons["scanner.home.guideButton"].waitForExistence(timeout: 30),
+                    app.buttons[AccessibilityID.Scanner.guideButton].waitForExistence(timeout: 30),
                     """
                     The main screen did not appear. If the simulator shows a photo access \
                     prompt, run: xcrun simctl privacy <udid> grant photos com.alike.app

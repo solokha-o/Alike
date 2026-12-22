@@ -32,6 +32,10 @@ again after you erase the simulator. It works for simulators only.
   `.serialized`, because all tests drive one app on one device.
 - Start the app only with `withLaunchedApp`. It terminates the app after the test, also when the
   test fails or throws. Without that, the next `launch()` leaves the app not running (FB25692723).
+- Keep each test under 30 s. When a 45 s launch was followed by a second long one, the second app
+  stopped after about 31 s in 8 of 8 runs, as 2 arguments of one test and as 2 tests. The simulator
+  log says `SIGTERM | sent by xcodebuild` (Xcode 27.3), and the test reports missing elements. The
+  cause is not known.
 - A failed action on a missing element, for example `tap()`, stops the test runner. Xcode starts
   it again and runs the next test, but the log and its last summary line then have 2 parts. Read
   the result from the `.xcresult`. To keep one run, check `waitForExistence(timeout:)` first.
@@ -40,7 +44,34 @@ again after you erase the simulator. It works for simulators only.
   `Skills/SwiftConcurrency/ios-debugger-agent/references/fake-library.md`.
 - To open a link, use `XCUIDevice.shared.system.open(_:)`. `app.open(_:)` breaks the next test.
 - Find elements by `accessibilityIdentifier`, never by text: text changes with the language.
-  The name has the form `package.screen.element`, for example `scanner.home.guideButton`.
+  Use `app.requireElement(_:)` and `app.tapElement(_:)` with a constant from `AccessibilityID`.
 - To select a nested suite, include the parent: `AlikeUITests/UITests/LaunchTests`.
 - The simulator forms no clusters from a real scan. Use a fake library scenario there.
 - If Dark Mode has no effect in any app on the simulator, restart the simulator.
+
+## Identifiers
+
+All identifiers are in one file: `Packages/Core/Sources/Core/Accessibility/AccessibilityID.swift`.
+The packages get it with `import Core`. `AlikeUITests` does not link `Core`: it compiles the same
+file through a file reference in `Alike.xcodeproj`. So the file must not use other code of `Core`,
+and all constants stay in this one file.
+
+To add an identifier:
+
+1. Add a constant. The name has the form `package.screen.element`, for example
+   `details.clusterReview.moveButton`. Do not put localized text or a random ID in it.
+2. Set it with `.accessibilityIdentifier(AccessibilityID.…)` on the control itself, not on a
+   container: a container can pass its identifier to its children. A scroll view is an exception.
+3. Do not change the label, hint, traits, grouping, or order for a test. VoiceOver reads those.
+4. Find the element in a UI test. SwiftUI drops some identifiers without a warning.
+
+Elements that repeat, for example cluster cards and photo tiles, share one identifier. Select one
+with `matching(identifier:)` and `element(boundBy:)`.
+
+Seen on Xcode 27.3, iOS 27.3:
+
+| Element | Identifier |
+|---|---|
+| Tab (on the `Label` in `tabItem`), toolbar button, `Menu` button, alert button | Works |
+| Item in a `Menu` or in `ToolbarOverflowMenu` | Lost. Find the cell by its symbol: `app.cells.containing(.image, identifier: "square.grid.3x2")` |
+| The button of `ToolbarOverflowMenu` | Set by the system: `TopOverflowBarButtonItem` |
