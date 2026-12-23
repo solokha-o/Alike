@@ -256,20 +256,6 @@ struct FakeLibraryScenarioTests {
         #expect(AppComposition.makeLocalAppDataDeleter(fake: environment) is FakeLibraryDataDeleter)
     }
 
-    /// Each category card counts the photos its screen shows: the mock returns 1
-    /// list for any category.
-    @Test func testCategoryCountsMatchTheirScreens() {
-        let shown = (0 ..< 6).map { FakeLibraryTestAsset("category-\($0)") }
-        let snapshots = FakeLibraryEnvironment.makeCategorySnapshots(from: shown)
-
-        #expect(Set(snapshots.keys) == Set(CleanupCategoryKind.allCases))
-        for snapshot in snapshots.values {
-            #expect(snapshot.assetCount == shown.count)
-            #expect(snapshot.localIdentifiers == shown.map(\.localIdentifier))
-        }
-        #expect(FakeLibraryEnvironment.makeCategorySnapshots(from: []).isEmpty)
-    }
-
     @Test func testDrawnPhotosAreJPEGs() {
         let data = FakeLibraryPhotoStore.photoData(index: 5)
         #expect(data.count > 10_000)
@@ -287,7 +273,7 @@ struct FakeLibraryScenarioTests {
     }
 }
 
-private final class FakeLibraryTestAsset: PHAsset, @unchecked Sendable {
+final class FakeLibraryTestAsset: PHAsset, @unchecked Sendable {
     private let identifier: String
 
     init(_ identifier: String) {

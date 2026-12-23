@@ -10,7 +10,8 @@ import Storage
 /// The dependencies of one fake library scenario, built from the public Core mocks.
 ///
 /// Every store is in memory: a fake session never writes Core Data, the JSON files
-/// in Application Support, or the widget snapshot, and it never deletes a photo.
+/// in Application Support, or the widget snapshot. A cleanup changes only the lists in
+/// `FakePhotoLibrary`: no photo is deleted.
 /// Scan counts and settings go to their own `UserDefaults` suites. Enhancement edits
 /// only the drawn album photos on the simulator and is off on a device.
 final class FakeLibraryEnvironment {
@@ -52,11 +53,12 @@ final class FakeLibraryEnvironment {
 
     let permissionManager: MockPhotoPermissionManager
     let repository = MockPhotoClusterRepository()
-    let analysisService = MockPhotoAnalysisService()
+    let photoLibrary: FakePhotoLibrary
     let reviewRepository = MockClusterReviewStateRepository()
     let categoryRepository = MockCleanupCategorySnapshotRepository()
     let sessionRepository = MockCleanupSessionRepository()
-    /// Never finishes in the `store` scenario; see `HoldingPhotoCleanupService`.
+    /// `photoLibrary`, but the `store` scenario never finishes a cleanup; see
+    /// `HoldingPhotoCleanupService`.
     let cleanupService: any PhotoCleanupService
     let historyRepository = MockCleanupHistoryRepository()
     let qualityAnalyzer = MockPhotoQualityAnalyzer()
@@ -72,7 +74,6 @@ final class FakeLibraryEnvironment {
     let settingsDefaults: UserDefaults
 
     private(set) var clusters: [PhotoCluster] = []
-    private(set) var categoryAssets: [PHAsset] = []
     private var preparation: Task<Void, Never>?
 
     /// - Parameters:
@@ -97,7 +98,9 @@ final class FakeLibraryEnvironment {
         if photoAccess == .notDetermined {
             permissionManager.requestAuthorizationResult = .authorized
         }
-        cleanupService = scenario == .store ? HoldingPhotoCleanupService() : MockPhotoCleanupService()
+        let photoLibrary = FakePhotoLibrary(clusterRepository: repository, categoryRepository: categoryRepository)
+        self.photoLibrary = photoLibrary
+        cleanupService = scenario == .store ? HoldingPhotoCleanupService() : photoLibrary
         scanUsageRepository = UserDefaultsScanUsageRepository(
             defaults: Self.makeEmptyDefaults(suiteName: scanUsageSuiteName)
         )
@@ -132,7 +135,7 @@ final class FakeLibraryEnvironment {
     /// A workspace that reads and writes only this environment's mocks.
     func makeWorkspace() -> CleanupWorkspaceModel {
         CleanupWorkspaceModel(
-            analysisService: analysisService,
+            analysisService: photoLibrary,
             repository: repository,
             reviewRepository: reviewRepository,
             cleanupCategoryRepository: categoryRepository,
@@ -173,30 +176,16 @@ final class FakeLibraryEnvironment {
             photoFolder: photoFolder
         )
         clusters = Self.makeClusters(for: scenario, from: assets)
-        categoryAssets = Array(assets.suffix(min(scenario.categoryPhotoCount, assets.count)))
+        await photoLibrary.fill(
+            clusters: clusters,
+            categoryAssets: Self.makeCategoryAssets(for: scenario, from: assets)
+        )
 
         if scenario.hasCompletedScan {
-            await repository.setLoadClustersResult(.success(clusters))
+            await photoLibrary.saveToRepositories()
             await repository.setGetLastScanDateResult(Self.referenceDate)
         }
         await repository.setLibraryFingerprint(token: Data([0xFA, 0x4E]), imageAssetCount: assets.count)
-        await analysisService.setAnalyzePhotoLibraryResult(.success(clusters))
-        await analysisService.setLoadAssetsResult(.success(categoryAssets))
-
-        let snapshots = makeCategorySnapshots()
-        await categoryRepository.setStoredSnapshots(snapshots)
-        await analysisService.setSummarizeCleanupCategoriesResult(.success(
-            CleanupCategoryKind.allCases.compactMap { kind in
-                snapshots[kind].map {
-                    CleanupCategorySummary(
-                        kind: kind,
-                        assetCount: $0.assetCount,
-                        estimatedSavingsBytes: $0.estimatedSavingsBytes
-                    )
-                }
-            }
-        ))
-
         if scenario == .afterCleanup {
             await seedFinishedReviews()
         }
@@ -267,29 +256,16 @@ final class FakeLibraryEnvironment {
         UUID(uuidString: String(format: "FA4E0000-0000-4000-8000-%012d", index)) ?? UUID()
     }
 
-    private func makeCategorySnapshots() -> [CleanupCategoryKind: CleanupCategorySnapshot] {
-        Self.makeCategorySnapshots(from: categoryAssets)
-    }
-
-    static func makeCategorySnapshots(
-        from categoryAssets: [PHAsset]
-    ) -> [CleanupCategoryKind: CleanupCategorySnapshot] {
-        guard !categoryAssets.isEmpty else { return [:] }
-        // `MockPhotoAnalysisService.loadAssets(for:)` returns 1 list for every
-        // category, so both categories hold the same photos: each card's count
-        // then matches what its screen shows.
-        var snapshots: [CleanupCategoryKind: CleanupCategorySnapshot] = [:]
-        for kind in CleanupCategoryKind.allCases {
-            let assets = categoryAssets
-            snapshots[kind] = CleanupCategorySnapshot(
-                kind: kind,
-                localIdentifiers: assets.map(\.localIdentifier),
-                assetCount: assets.count,
-                estimatedSavingsBytes: Int64(assets.count) * 2_400_000,
-                refreshedAt: referenceDate
-            )
-        }
-        return snapshots
+    /// The last photos of the library, apart from the groups. Each category gets its own.
+    static func makeCategoryAssets(
+        for scenario: FakeLibraryScenario,
+        from assets: [PHAsset]
+    ) -> [CleanupCategoryKind: [PHAsset]] {
+        let categoryAssets = assets.suffix(scenario.categoryPhotoCount)
+        return [
+            .screenshots: Array(categoryAssets.prefix(FakeLibraryScenario.screenshotCount)),
+            .blurredPhotos: Array(categoryAssets.dropFirst(FakeLibraryScenario.screenshotCount)),
+        ]
     }
 
     /// Half of the groups reviewed and cleaned, with matching history and session.

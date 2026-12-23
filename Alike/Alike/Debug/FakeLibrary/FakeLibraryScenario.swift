@@ -99,7 +99,7 @@ enum FakeLibraryScenario: String, CaseIterable, Sendable {
         }
     }
 
-    /// Photos shown in the screenshot and blurred-photo categories.
+    /// Photos of the screenshot and blurred-photo categories together.
     var categoryPhotoCount: Int {
         switch self {
         case .empty, .noPhotosAccess, .oneCluster, .firstLaunch, .freeScanLimitReached:
@@ -108,6 +108,9 @@ enum FakeLibraryScenario: String, CaseIterable, Sendable {
             6
         }
     }
+
+    /// The first category photos are screenshots, and the rest are blurred.
+    static let screenshotCount = 4
 
     var hasCompletedScan: Bool {
         self != .noPhotosAccess && self != .firstLaunch

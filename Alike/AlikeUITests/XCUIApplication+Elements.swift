@@ -17,8 +17,9 @@ extension XCUIApplication {
         sourceLocation: SourceLocation = #_sourceLocation
     ) throws -> XCUIElement {
         let element = element(identifier)
+        // `waitForExistence` takes at least 1 s, also when the element is already there.
         try #require(
-            element.waitForExistence(timeout: timeout),
+            element.exists || element.waitForExistence(timeout: timeout),
             "\(identifier) did not appear",
             sourceLocation: sourceLocation
         )
