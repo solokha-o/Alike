@@ -83,6 +83,13 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
   `Skills/SwiftConcurrency/ios-debugger-agent/references/fake-library.md`.
 - A fake library starts each launch with the default settings, so a test can change a setting and
   does not have to put it back.
+- To test a purchase, create a `SKTestSession` from `Alike/Configuration/Alike.storekit` before the
+  app starts, as `PaywallPlanTests` does. It also controls StoreKit in the app, so no scheme needs a
+  StoreKit configuration (checked on Xcode 27.3, iOS 27.3). Clear its transactions after the test:
+  they stay on the simulator, and with Pro active the next test finds no paywall.
+  If a run stops before that, run `UITests/PaywallPlanTests` once: it also clears them at the start.
+- A pinned bar can cover an element that `exists`, and `tap()` then hits the bar without a warning.
+  Scroll the element clear of the bar, and check the result of the tap, for example `isSelected`.
 - To open a link, use `XCUIDevice.shared.system.open(_:)`. `app.open(_:)` breaks the next test.
 - Find elements by `accessibilityIdentifier`, never by text: text changes with the language.
   Use `app.requireElement(_:)` and `app.tapElement(_:)` with a constant from `AccessibilityID`.
