@@ -371,6 +371,14 @@ extension SubscriptionStore {
 }
 
 #if DEBUG
+extension SubscriptionStore {
+    /// The App Store answer with the saved Premium status in `defaults`, so a fake
+    /// library session does not read or change the status of the real app.
+    public convenience init(catalog: SubscriptionCatalog, defaults: UserDefaults) {
+        self.init(catalog: catalog, client: AppStoreKitClient(), defaults: defaults)
+    }
+}
+
 @MainActor
 public final class DebugPremiumAccessController: PremiumAccessControlling {
     private let base: any PremiumAccessControlling

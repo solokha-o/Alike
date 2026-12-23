@@ -73,7 +73,7 @@ struct MainTabView: View {
     @Environment(\.scenePhase) private var scenePhase
     private let tabs = TabManager.Tab.allCases
     @State private var tabManager = TabManager()
-    @State private var subscriptionStore = SubscriptionStore(catalog: .production)
+    @State private var subscriptionStore = AppComposition.makeSubscriptionStore()
     @State private var cleanupWorkspace = AppComposition.makeCleanupWorkspace()
     private let localAppDataDeleter: any LocalAppDataDeleting = AppComposition.makeLocalAppDataDeleter()
     private let widgetSnapshotPublisher = WidgetSnapshotPublisher()

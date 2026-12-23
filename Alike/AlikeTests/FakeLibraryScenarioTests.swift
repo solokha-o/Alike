@@ -141,6 +141,41 @@ struct FakeLibraryScenarioTests {
         #expect(await next.scanUsageRepository.loadMonthlyUsage(at: date) == nil)
     }
 
+    /// A fake session must not read or change the real settings, and the next one
+    /// starts with the defaults again.
+    @Test func testSettingsStayOutOfTheRealDefaults() {
+        let suiteName = "FakeLibraryScenarioTests.settings.\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suiteName) }
+        let key = "FakeLibraryScenarioTests.\(UUID().uuidString)"
+        let environment = FakeLibraryEnvironment(scenario: .oneCluster, isPremium: false, settingsSuiteName: suiteName)
+        let defaults = AppComposition.appStorageDefaults(fake: environment)
+        defaults.set("high", forKey: key)
+
+        #expect(defaults === environment.settingsDefaults)
+        #expect(UserDefaults.standard.object(forKey: key) == nil)
+
+        let next = FakeLibraryEnvironment(scenario: .oneCluster, isPremium: false, settingsSuiteName: suiteName)
+        #expect(next.settingsDefaults.object(forKey: key) == nil)
+    }
+
+    @Test func testNoFakeLibraryKeepsTheRealSettings() {
+        #expect(AppComposition.appStorageDefaults(fake: nil) === UserDefaults.standard)
+        #expect(AppComposition.appStorageDefaults() === UserDefaults.standard)
+    }
+
+    /// The paywall store of a fake session saves the Premium status in its own settings.
+    @Test func testPremiumStatusIsSavedInTheFakeSettings() async {
+        let suiteName = "FakeLibraryScenarioTests.settings.\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suiteName) }
+        let key = AppPreferenceKey.Premium.subscriptionEntitlement
+        let environment = FakeLibraryEnvironment(scenario: .oneCluster, isPremium: false, settingsSuiteName: suiteName)
+        #expect(environment.settingsDefaults.data(forKey: key) == nil)
+
+        await AppComposition.makeSubscriptionStore(fake: environment).refreshEntitlements()
+
+        #expect(environment.settingsDefaults.data(forKey: key) != nil)
+    }
+
     /// What `RootView` gets from `AppComposition`: the fake stores in fake mode, the
     /// shipped ones otherwise.
     @Test func testCompositionHandsTheFakeStoresToTheScreens() {

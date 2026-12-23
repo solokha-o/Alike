@@ -11,8 +11,8 @@ import Storage
 ///
 /// Every store is in memory: a fake session never writes Core Data, the JSON files
 /// in Application Support, or the widget snapshot, and it never deletes a photo.
-/// Scan counts go to their own `UserDefaults` suite. Enhancement edits only the
-/// drawn album photos on the simulator and is off on a device.
+/// Scan counts and settings go to their own `UserDefaults` suites. Enhancement edits
+/// only the drawn album photos on the simulator and is off on a device.
 final class FakeLibraryEnvironment {
     /// The scenario named by the launch arguments, or `nil` for the real library.
     static let current: FakeLibraryEnvironment? = {
@@ -55,18 +55,24 @@ final class FakeLibraryEnvironment {
     /// Scan counts of the fake session only, so a fake rescan does not use the
     /// real free scans. Emptied when the environment is made.
     let scanUsageRepository: UserDefaultsScanUsageRepository
+    /// The `@AppStorage` settings and the saved Premium status of the fake session.
+    /// Emptied when the environment is made, so a session starts with the defaults.
+    let settingsDefaults: UserDefaults
 
     private(set) var clusters: [PhotoCluster] = []
     private(set) var categoryAssets: [PHAsset] = []
     private var preparation: Task<Void, Never>?
 
-    /// - Parameter scanUsageSuiteName: Tests pass their own, so parallel tests do not
-    ///   empty each other's counts.
+    /// - Parameters:
+    ///   - scanUsageSuiteName: Tests pass their own, so parallel tests do not empty
+    ///     each other's counts.
+    ///   - settingsSuiteName: Tests that read the settings pass their own too.
     init(
         scenario: FakeLibraryScenario,
         isPremium: Bool,
         requestsPhotoAccess: Bool = true,
-        scanUsageSuiteName: String = FakeLibraryEnvironment.scanUsageSuiteName
+        scanUsageSuiteName: String = FakeLibraryEnvironment.scanUsageSuiteName,
+        settingsSuiteName: String = FakeLibraryEnvironment.settingsSuiteName
     ) {
         self.scenario = scenario
         self.isPremium = isPremium
@@ -75,17 +81,19 @@ final class FakeLibraryEnvironment {
             authorizationStatus: scenario.hasPhotoAccess ? .authorized : .denied
         )
         cleanupService = scenario == .store ? HoldingPhotoCleanupService() : MockPhotoCleanupService()
-        scanUsageRepository = Self.makeEmptyScanUsageRepository(suiteName: scanUsageSuiteName)
+        scanUsageRepository = UserDefaultsScanUsageRepository(
+            defaults: Self.makeEmptyDefaults(suiteName: scanUsageSuiteName)
+        )
+        settingsDefaults = Self.makeEmptyDefaults(suiteName: settingsSuiteName)
     }
 
     nonisolated static let scanUsageSuiteName = "com.alike.fake-library.scan-usage"
+    nonisolated static let settingsSuiteName = "com.alike.fake-library.settings"
 
-    private nonisolated static func makeEmptyScanUsageRepository(
-        suiteName: String
-    ) -> UserDefaultsScanUsageRepository {
+    private nonisolated static func makeEmptyDefaults(suiteName: String) -> UserDefaults {
         let defaults = UserDefaults(suiteName: suiteName) ?? .standard
         defaults.removePersistentDomain(forName: suiteName)
-        return UserDefaultsScanUsageRepository(defaults: defaults)
+        return defaults
     }
 
     /// Premium access for every fake screen. It replaces the StoreKit answer for

@@ -24,6 +24,10 @@ xcrun simctl launch <udid> com.alike.app -AlikeFakeLibrary manyClusters -AlikeFa
   Application Support, and no widget snapshot. Delete all data only restarts
   onboarding. Scan counts go to the suite `com.alike.fake-library.scan-usage`,
   emptied at each launch.
+- The settings (`@AppStorage`: sensitivity, columns, the `DebugPremium` toggles) and
+  the saved Premium status go to the suite `com.alike.fake-library.settings`, also
+  emptied at each launch. So each launch starts with the defaults, and the real
+  values are not read or changed.
 - Premium comes from `MockPremiumAccessController`, not StoreKit, so `NO` stays
   free with a sandbox subscription. The paywall and the Settings plan row still
   read the real `SubscriptionStore`. The `DebugPremium` toggles have no effect.
@@ -34,7 +38,7 @@ xcrun simctl launch <udid> com.alike.app -AlikeFakeLibrary manyClusters -AlikeFa
   library photos are used.
 - An unknown scenario name logs an error and keeps the real library.
 - Do not use the DEBUG section of Settings in a fake session. Best Shot
-  Calibration and the Premium toggles there read and write the real stores.
+  Calibration and Crash Reports there read and write the real stores.
 - Both categories show the same photos: the mock returns 1 list for any category.
 - If photo access is denied, the groups stay empty and only a log line says why.
   Grant access, then launch again.

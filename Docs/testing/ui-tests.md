@@ -55,9 +55,8 @@ message when:
 - no test passed.
 
 A test in `DeviceSmoke` only reads. It uses the fake library, and it never moves or deletes a photo,
-resets Best Shot, or deletes data. The app itself still writes a little: its caches, its preferences,
-and the saved Premium status, which the next successful check with the App Store corrects. The suite
-also runs on the simulator with the other suites.
+resets Best Shot, or deletes data. The app itself still writes a little: its caches and the settings of
+the fake library, which are apart from the real ones. The suite also runs on the simulator with the other suites.
 
 The first run on an iPhone 13 mini (iOS 27.2.1, Debug build installed just before) took 54 s: 35 s
 of that was the launch. The 30 s limit below comes from the simulator, and a second test after such
@@ -82,6 +81,8 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
 - `AppLaunch` holds the options: the fake library scenario, Dynamic Type xxxLarge, right to left
   (Arabic), Dark Mode, and more launch arguments. The scenarios are in
   `Skills/SwiftConcurrency/ios-debugger-agent/references/fake-library.md`.
+- A fake library starts each launch with the default settings, so a test can change a setting and
+  does not have to put it back.
 - To open a link, use `XCUIDevice.shared.system.open(_:)`. `app.open(_:)` breaks the next test.
 - Find elements by `accessibilityIdentifier`, never by text: text changes with the language.
   Use `app.requireElement(_:)` and `app.tapElement(_:)` with a constant from `AccessibilityID`.
