@@ -4,6 +4,10 @@ Use it to see a screen with data on a simulator, where a real scan forms no
 groups. The code is in `Alike/Alike/Debug/FakeLibrary/`, under `#if DEBUG`. It
 reuses the public mocks from `Packages/Core/Sources/Core/Mocks`.
 
+`tools/full` and `release-check` fail when `AlikeFake` is in a Release app. So start
+the name of a new launch argument with it, and use at least 16 characters: Swift puts
+a shorter literal into the code, where the scan does not find it.
+
 ## Launch arguments
 
 | Argument | Values |
