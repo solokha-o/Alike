@@ -43,31 +43,55 @@ struct LifetimeBillingRetryStoreKitTests {
         )
     }
 
-    /// Buys the monthly plan, lets its renewal fail into billing retry, and waits
-    /// until the paid period ends, so Premium is off while Apple keeps retrying.
+    /// Buys the monthly plan, fails its renewal into billing retry, and ends the
+    /// paid period, so Premium is off while Apple keeps retrying.
+    ///
+    /// The clock stays at real time, where the retry window is 60 days long. An
+    /// accelerated `timeRate` shortens the window too (four seconds at two seconds a
+    /// month), and StoreKit can take longer than that to answer one status request.
     private func enterBillingRetry(_ session: SKTestSession, store: SubscriptionStore) async throws -> UInt {
-        session.timeRate = .oneRenewalEveryTwoSeconds
         session.shouldEnterBillingRetryOnRenewal = true
-        try await session.buyProduct(identifier: Self.monthlyID)
-        let state = try await waitForMonthlyState(.inBillingRetryPeriod)
-        try #require(state == .inBillingRetryPeriod)
-        for _ in 0 ..< 40 {
-            await store.refreshEntitlements()
-            if !store.entitlementState.isPremium { break }
-            try await Task.sleep(for: .milliseconds(250))
+        var failedRenewalID: UInt?
+        for _ in 0 ..< 5 where failedRenewalID == nil {
+            failedRenewalID = try await failRenewal(session)
         }
-        // Freeze the clock: at two seconds a month, the 60-day retry window
-        // would end within the test.
-        session.timeRate = .realTime
-        let transaction = try #require(
-            session.allTransactions().last { $0.productIdentifier == Self.monthlyID }
+        let transactionID = try #require(failedRenewalID, "The paid period did not end in five attempts.")
+
+        try await poll {
+            await store.refreshEntitlements()
+            return !store.entitlementState.isPremium
+        }
+        try await poll {
+            guard let renewalInfo = try await monthlyRenewalInfo() else { return false }
+            return renewalInfo.isInBillingRetry && renewalInfo.willAutoRenew
+        }
+        return transactionID
+    }
+
+    /// Returns the failed renewal, or nil if a paid period is still open. The host app
+    /// also finishes purchases, and a finish that overlaps the forced renewal can put
+    /// back the paid month that the renewal ended.
+    private func failRenewal(_ session: SKTestSession) async throws -> UInt? {
+        session.clearTransactions()
+        try await session.buyProduct(identifier: Self.monthlyID)
+        try session.forceRenewalOfSubscription(productIdentifier: Self.monthlyID)
+        try await poll { try await monthlyStatus()?.state == .inBillingRetryPeriod }
+        let renewalInfo = try #require(try await monthlyRenewalInfo())
+        try #require(renewalInfo.willAutoRenew)
+        let failedRenewal = try #require(
+            session.allTransactions().first { $0.productIdentifier == Self.monthlyID && $0.hasPurchaseIssue }
         )
-        return transaction.identifier
+
+        // The test session gives the failed renewal a new paid month. End it, and turn
+        // auto-renew back on: only `expireSubscription` turned it off.
+        try session.expireSubscription(productIdentifier: Self.monthlyID)
+        try session.enableAutoRenewForTransaction(identifier: failedRenewal.identifier)
+        let hasOpenPeriod = session.allTransactions().contains { ($0.expirationDate ?? .distantFuture) > .now }
+        return hasOpenPeriod ? nil : failedRenewal.identifier
     }
 
     private func finish(_ session: SKTestSession) {
         session.shouldEnterBillingRetryOnRenewal = false
-        session.timeRate = .realTime
         session.clearTransactions()
     }
 
@@ -80,16 +104,21 @@ struct LifetimeBillingRetryStoreKitTests {
         }
     }
 
-    private func waitForMonthlyState(
-        _ expected: Product.SubscriptionInfo.RenewalState
-    ) async throws -> Product.SubscriptionInfo.RenewalState? {
-        var state: Product.SubscriptionInfo.RenewalState?
+    private func monthlyRenewalInfo() async throws -> Product.SubscriptionInfo.RenewalInfo? {
+        guard case .verified(let renewalInfo) = try await monthlyStatus()?.renewalInfo else { return nil }
+        return renewalInfo
+    }
+
+    /// Repeats `condition` until it is true, and fails the test after 15 seconds of pauses.
+    private func poll(
+        sourceLocation: SourceLocation = #_sourceLocation,
+        until condition: () async throws -> Bool
+    ) async throws {
         for _ in 0 ..< 60 {
-            state = try await monthlyStatus()?.state
-            if state == expected { return state }
+            if try await condition() { return }
             try await Task.sleep(for: .milliseconds(250))
         }
-        return state
+        try #require(try await condition(), sourceLocation: sourceLocation)
     }
 
     /// Before the fix: Premium is off in billing retry, which was the only gate,
@@ -138,15 +167,15 @@ struct LifetimeBillingRetryStoreKitTests {
         #expect(outcome == .lifetimeNotEligible)
         #expect(!session.allTransactions().contains { $0.productIdentifier == Self.lifetimeID })
 
-        // Recovery: Apple charges the renewal and Premium comes back.
+        // Recovery: Apple charges the renewal and Premium comes back. Without the
+        // reset, the recovered subscription fails its next renewal at once.
+        session.shouldEnterBillingRetryOnRenewal = false
         try session.resolveIssueForTransaction(identifier: transactionID)
-        _ = try await waitForMonthlyState(.subscribed)
-        for _ in 0 ..< 40 {
+        try await poll { try await monthlyStatus()?.state == .subscribed }
+        try await poll {
             await store.refreshEntitlements()
-            if store.entitlementState.isPremium { break }
-            try await Task.sleep(for: .milliseconds(250))
+            return store.entitlementState.isPremium
         }
-        #expect(store.entitlementState.isPremium)
         await store.refreshLifetimeEligibility()
         #expect(store.lifetimeEligibility == .blockedByActivePremium)
     }
