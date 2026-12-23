@@ -94,7 +94,7 @@ extension UITests {
             }
         }
 
-        /// The plan cards are not checked: they need an answer from the App Store.
+        /// `PaywallPlanTests` checks the plan cards.
         @Test func paywall() async throws {
             try await withLaunchedApp { app in
                 try app.requireElement(AccessibilityID.Scanner.guideButton, timeout: 30)
