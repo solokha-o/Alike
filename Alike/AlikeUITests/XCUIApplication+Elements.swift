@@ -29,6 +29,19 @@ extension XCUIApplication {
         try requireElement(identifier, sourceLocation: sourceLocation).tap()
     }
 
+    /// Taps the system "More" button of the toolbar. iOS names it by its place: iPhone Duo
+    /// shows the toolbar at the side, and the button is a "bottom" one there.
+    func tapToolbarOverflowButton(sourceLocation: SourceLocation = #_sourceLocation) throws {
+        let identifiers = ["TopOverflowBarButtonItem", "BottomOverflowBarButtonItem"]
+        let button = buttons.matching(NSPredicate(format: "identifier IN %@", identifiers)).firstMatch
+        try #require(
+            button.waitForExistence(timeout: 10),
+            "The toolbar overflow button did not appear",
+            sourceLocation: sourceLocation
+        )
+        button.tap()
+    }
+
     /// Scrolls down until the element exists. A `Form` creates its rows only near the
     /// visible area.
     func scrollsDown(to identifier: String, maximumSwipes: Int = 6) -> Bool {

@@ -53,7 +53,7 @@ extension UITests {
                 try app.requireElement(AccessibilityID.Cleanup.rescanButton)
 
                 // iOS 27: a menu item loses its identifier, so the symbol finds it.
-                try app.tapElement("TopOverflowBarButtonItem")
+                try app.tapToolbarOverflowButton()
                 let columns = app.cells.containing(.image, identifier: "square.grid.3x2").firstMatch
                 #expect(columns.waitForExistence(timeout: 10))
                 let filterAndSort = app.cells
