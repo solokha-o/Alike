@@ -10,8 +10,11 @@ ALIKE_BUILD_DESTINATION='id=<iPhone simulator udid>' tools/local_ci.sh ui
 ```
 
 The command checks the Xcode version, boots the simulator, grants photo access, and runs only
-`AlikeUITests`. It shuts the simulator down again if it booted it. `tools/full` does not run
-the UI tests, but its `AlikeTests` step builds them: a compile error in a UI test fails `tools/full`.
+`AlikeUITests`. It shuts the simulator down again if it booted it.
+
+`tools/full` runs only 3 of the tests, as a smoke test of about 1 minute: `UI_SMOKE_TESTS` in
+`tools/local_ci.sh`. It fails when fewer than all of them pass, so change the list when you rename
+one. Its `AlikeTests` step builds all UI tests, so a compile error in any of them fails `tools/full`.
 
 To run one suite or test, set `ALIKE_UI_TESTS_ONLY`, for example `UITests/LaunchTests`. The
 command fails when no test passed. The `.xcresult` is in the report folder of the run, under

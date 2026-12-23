@@ -176,8 +176,13 @@ Runs:
   `SWIFTPM_UNSUPPORTED_PACKAGES`, `swift test` for the other packages
 - `xcodebuild build` or `swift build` for a package without tests
 - App Store upload bundle validation
-- the full app compile gate with `xcodebuild -scheme Alike`
+- the full app compile gate with `xcodebuild -scheme Alike`, in Release
+- `tools/check_release_binary_flags.py` on that app: it fails when a DEBUG-only
+  launch argument, also one of the fake library, is in it
 - the `AlikeTests` target of the app, with parallel testing off
+- a UI smoke test of about 1 minute with the fake library: Welcome with the first
+  scan, every tab with groups, and a cleanup. The list is `UI_SMOKE_TESTS` in
+  `tools/local_ci.sh`
 
 `Packages/Storage` is in `SWIFTPM_UNSUPPORTED_PACKAGES`: SwiftPM does not compile
 its `.xcdatamodeld`, so its tests run through `xcodebuild test` on an iOS
@@ -195,8 +200,8 @@ The compile gate is the same one required by `AGENTS.md`. To run it by hand (no 
 xcodebuild -project Alike/Alike.xcodeproj -scheme Alike -destination 'generic/platform=iOS Simulator' build
 ```
 
-The UI tests (`AlikeUITests`) are not part of `tools/full`. Run them with
-`tools/local_ci.sh ui`; see [`testing/ui-tests.md`](testing/ui-tests.md).
+`tools/full` needs Xcode 27.3 or later for the UI smoke test. Run all UI tests (`AlikeUITests`)
+with `tools/local_ci.sh ui`; see [`testing/ui-tests.md`](testing/ui-tests.md).
 `tools/device-smoke` runs one read-only suite on a real iPhone, and installs a Debug build over
 the Alike on it.
 

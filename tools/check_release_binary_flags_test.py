@@ -10,6 +10,7 @@ import contextlib
 import importlib
 import io
 import pathlib
+import re
 import sys
 import tempfile
 import unittest
@@ -20,10 +21,12 @@ check = importlib.import_module("check_release_binary_flags")
 
 MARKER = b"-ShowLifetimeOption"
 TAB1_MARKER = b"-ShowTab1NextStep"
+FAKE_MARKER = b"AlikeFake"
 CLEAN_BINARY = b"\xcf\xfa\xed\xfe" + b"\0" * 64 + b"PaywallFeatureFlags" + b"\0" * 64
 FLAGGED_BINARY = CLEAN_BINARY + MARKER + b"\0"
 TAB1_BINARY = CLEAN_BINARY + TAB1_MARKER + b"\0"
 BOTH_BINARY = CLEAN_BINARY + MARKER + b"\0" + TAB1_MARKER + b"\0"
+FAKE_BINARY = CLEAN_BINARY + b"AlikeFakeLibrary\0"
 
 
 def make_archive(root: pathlib.Path, files: dict[str, bytes]) -> pathlib.Path:
@@ -76,13 +79,25 @@ class StreamTests(unittest.TestCase):
         for marker, source in sources.items():
             with self.subTest(marker=marker):
                 self.assertIn(f'"{marker.decode()}"', source.read_text())
-        self.assertEqual(check.FORBIDDEN_MARKERS, (MARKER, TAB1_MARKER))
+        self.assertEqual(check.FORBIDDEN_MARKERS, (MARKER, TAB1_MARKER, FAKE_MARKER))
+
+    def test_every_fake_library_argument_is_covered(self) -> None:
+        root = pathlib.Path(__file__).resolve().parents[1]
+        source = (root / "Alike/Alike/Debug/FakeLibrary/FakeLibraryScenario.swift").read_text()
+        keys = re.findall(r'static let \w*[lL]aunchArgumentKey = "(\w+)"', source)
+        self.assertEqual(len(keys), 4)
+        for key in keys:
+            with self.subTest(key=key):
+                self.assertTrue(key.startswith(FAKE_MARKER.decode()))
+                # Swift puts a literal of up to 15 bytes into the code, where no scan finds it.
+                self.assertGreater(len(key.encode()), 15)
 
     def test_each_switch_has_its_own_override(self) -> None:
         overrides = {flag.name: flag.override for flag in check.RELEASE_FLAGS}
         self.assertEqual(overrides, {
             "lifetime": "ALIKE_ALLOW_LIFETIME_OPTION",
             "tab1-next-step": "ALIKE_ALLOW_TAB1_NEXT_STEP",
+            "fake-library": None,
         })
 
 
@@ -136,17 +151,32 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(code, 0, output)
         self.assertIn("Allowed in this release: -ShowTab1NextStep", output)
 
-    def test_allowing_every_switch_scans_nothing(self) -> None:
-        code, output = run(
-            "--ipa", str(make_ipa(self.root, {"Alike": BOTH_BINARY})),
-            "--allow", "lifetime", "--allow", "tab1-next-step",
-        )
+    def test_every_allowed_switch_still_leaves_the_fake_library_forbidden(self) -> None:
+        for binary, expected in ((BOTH_BINARY, 0), (BOTH_BINARY + FAKE_BINARY, 1)):
+            with self.subTest(expected=expected):
+                code, output = run(
+                    "--ipa", str(make_ipa(self.root, {"Alike": binary})),
+                    "--allow", "lifetime", "--allow", "tab1-next-step",
+                )
+                self.assertEqual(code, expected, output)
+
+    def test_fake_library_in_a_built_app_fails_without_an_override_hint(self) -> None:
+        app = make_archive(self.root, {"Info.plist": b"", "Alike": FAKE_BINARY}) / "Products/Applications/Alike.app"
+        code, output = run("--app", str(app))
+        self.assertEqual(code, 1)
+        self.assertIn("Alike.app/Alike: AlikeFake", output)
+        self.assertNotIn("If it is meant to ship", output)
+
+    def test_clean_built_app_passes(self) -> None:
+        app = make_archive(self.root, {"Info.plist": b"", "Alike": CLEAN_BINARY}) / "Products/Applications/Alike.app"
+        code, output = run("--app", str(app))
         self.assertEqual(code, 0, output)
 
-    def test_unknown_switch_name_is_a_usage_error(self) -> None:
-        with self.assertRaises(SystemExit) as raised:
-            run("--ipa", "x.ipa", "--allow", "nope")
-        self.assertEqual(raised.exception.code, 2)
+    def test_unknown_or_forbidden_switch_name_is_a_usage_error(self) -> None:
+        for name in ("nope", "fake-library"):
+            with self.subTest(name=name), self.assertRaises(SystemExit) as raised:
+                run("--ipa", "x.ipa", "--allow", name)
+            self.assertEqual(raised.exception.code, 2)
 
     def test_missing_or_empty_inputs_fail_instead_of_passing(self) -> None:
         empty_archive = self.root / "Empty.xcarchive"
@@ -157,6 +187,8 @@ class CommandTests(unittest.TestCase):
         not_a_zip = self.root / "NotAZip.ipa"
         not_a_zip.write_bytes(b"plain")
         for argv in (
+            ("--app", str(self.root / "Missing.app")),
+            ("--app", str(self.root)),
             ("--archive", str(self.root / "Missing.xcarchive")),
             ("--ipa", str(self.root / "Missing.ipa")),
             ("--archive", str(empty_archive)),

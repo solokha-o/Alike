@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for tools/device-smoke that need no iPhone.
+"""Tests for tools/device-smoke and `tools/local_ci.sh ui` that need no device.
 
 Each test runs the real script with stub `xcrun`, `xcodebuild`, and `pgrep` first
 in PATH. The stubs read their answers from files and record the xcodebuild calls.
@@ -27,6 +27,10 @@ stub = Path(os.environ["STUB_DIR"])
 args = sys.argv[1:]
 if args[0] == "xcresulttool":
     print((stub / "summary.json").read_text())
+    sys.exit(0)
+if args[0] == "simctl":
+    if args == ["simctl", "list", "-j"]:
+        print((stub / "simulators.json").read_text())
     sys.exit(0)
 output = Path(args[args.index("--json-output") + 1])
 if args[:3] == ["devicectl", "list", "devices"]:
@@ -66,7 +70,7 @@ def device(udid: str, reality: str = "physical", kind: str = "iPhone") -> dict:
     }
 
 
-class DeviceSmokeTests(unittest.TestCase):
+class StubbedScriptTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -94,6 +98,9 @@ class DeviceSmokeTests(unittest.TestCase):
         self.stub("summary.json", json.dumps({"passedTests": passed, "skippedTests": skipped, "failedTests": 0}))
 
     def run_smoke(self, **extra: str) -> subprocess.CompletedProcess[str]:
+        return self.run_script("tools/device-smoke", **extra)
+
+    def run_script(self, *command: str, **extra: str) -> subprocess.CompletedProcess[str]:
         env = {key: value for key, value in os.environ.items() if not key.startswith("ALIKE_")}
         env.update(
             PATH=f"{self.bin}:{env['PATH']}",
@@ -103,7 +110,7 @@ class DeviceSmokeTests(unittest.TestCase):
             ALIKE_DEVICE_UNLOCK_TIMEOUT="0",
         )
         env.update(extra)
-        return subprocess.run([str(ROOT / "tools/device-smoke")], env=env, capture_output=True, text=True, timeout=60)
+        return subprocess.run([str(ROOT / command[0]), *command[1:]], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
 
     def calls(self) -> list[str]:
         path = self.dir / "calls"
@@ -118,6 +125,8 @@ class DeviceSmokeTests(unittest.TestCase):
     def assert_failed_report(self) -> None:
         self.assertEqual(json.loads((self.dir / "reports/latest.json").read_text())["status"], "failed")
 
+
+class DeviceSmokeTests(StubbedScriptTests):
     def test_builds_then_tests_only_the_smoke_suite_on_the_paired_iphone(self) -> None:
         result = self.run_smoke()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -192,6 +201,47 @@ class DeviceSmokeTests(unittest.TestCase):
         result = self.run_smoke(ALIKE_DEVICE_UNLOCK_TIMEOUT="20")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Unlock it now", result.stdout)
+
+
+class SimulatorUITests(StubbedScriptTests):
+    def stub_simulators(self, **builds: str) -> None:
+        """One iPhone for each runtime, for example iOS_27_3="24C64"."""
+        self.stub("simulators.json", json.dumps({
+            "runtimes": [{"identifier": name, "buildversion": build} for name, build in builds.items()],
+            "devices": {
+                name: [{"isAvailable": True, "name": "iPhone 17", "udid": f"udid-{name}"}] for name in builds
+            },
+        }))
+
+    def test_a_beta_runtime_is_used_only_without_another(self) -> None:
+        for builds, expected in (
+            ({"iOS_27_3": "24C64", "iOS_27_4": "24D5034e"}, "iOS_27_3"),
+            ({"iOS_27_3": "24C64", "iOS_27_4": "24D60"}, "iOS_27_4"),
+            ({"iOS_27_4": "24D5034e"}, "iOS_27_4"),
+        ):
+            with self.subTest(builds=builds):
+                self.stub_simulators(**builds)
+                result = self.run_script("tools/local_ci.sh", "ui")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"-destination id=udid-{expected} ", self.calls()[-1])
+
+    def test_full_stops_at_the_start_without_a_simulator_udid(self) -> None:
+        destination = "platform=iOS Simulator,name=iPhone 17"
+        result = self.run_script("tools/local_ci.sh", "full", ALIKE_BUILD_DESTINATION=destination)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("need a simulator UDID", result.stderr)
+        self.assertNotIn("==>", result.stdout)
+        self.assert_failed_report()
+
+    def test_the_smoke_step_of_full_needs_every_test_to_pass(self) -> None:
+        # The whole full mode would run these tests again, so only its last step runs here.
+        script = 'source tools/local_ci.sh full; mkdir -p "$REPORT_DIR"; run_ui_smoke'
+        for passed, expected in ((3, 0), (2, 1)):
+            with self.subTest(passed=passed):
+                self.stub_summary(passed=passed)
+                result = self.run_script("/bin/bash", "-c", script, ALIKE_BUILD_DESTINATION="id=sim")
+                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+                self.assertEqual(self.calls()[-1].count("-only-testing:AlikeUITests/UITests/"), 3)
 
 
 if __name__ == "__main__":

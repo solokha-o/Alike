@@ -77,8 +77,10 @@ Usage:
 
 Modes:
   quick          Fast local checks for day-to-day agent or solo development.
-  full           All package tests, App Store metadata bundle validation, the full app compile gate, and AlikeTests.
-  ui             AlikeUITests on an iPhone simulator. Needs Xcode 27.3 or later. Not part of full.
+  full           All package tests, App Store metadata bundle validation, the full app compile gate, a scan of
+                 that Release app for DEBUG-only switches, AlikeTests, and a short UI smoke test.
+                 Needs Xcode 27.3 or later.
+  ui             All of AlikeUITests on an iPhone simulator. Needs Xcode 27.3 or later.
   device-smoke   Only the read-only DeviceSmoke suite of AlikeUITests, on a real iPhone. Needs Xcode 27.3 or
                  later. It replaces the installed Alike with a Debug build. Not part of full.
   release-check  Version/build check, strict metadata validation, Release archive/export validation,
@@ -90,9 +92,10 @@ Environment:
                                   Default: $ALIKE_BUILD_ROOT/Xcode/ProjectBuilds/Alike/local-ci-derived-data
   ALIKE_LOCAL_CI_CACHE_ROOT      Override SwiftPM scratch/cache root.
                                   Default: $ALIKE_BUILD_ROOT/Xcode/ProjectBuilds/Alike/local-ci-swiftpm
-  ALIKE_BUILD_DESTINATION        Override the xcodebuild destination for the app compile, AlikeTests, and ui mode.
-                                  ui mode needs an id=<simulator udid> in it.
-                                  By default, the newest available iPhone simulator is used.
+  ALIKE_BUILD_DESTINATION        Override the xcodebuild destination for the app compile, AlikeTests, and the UI tests.
+                                  full and ui need an id=<simulator udid> in it.
+                                  By default, the newest available iPhone simulator is used. A beta runtime
+                                  is used only when there is no other.
   ALIKE_UI_TESTS_ONLY            ui mode runs only this suite or test, for example UITests/LaunchTests.
   ALIKE_DEVICE_UDID              The iPhone for device-smoke. Default: the only paired iPhone.
   ALIKE_DEVICE_UNLOCK_TIMEOUT    Seconds that device-smoke waits for an unlocked iPhone after the build.
@@ -105,7 +108,7 @@ Environment:
   ALIKE_SKIP_LINT=1              Emergency hotfix only: record the lint steps as skipped in quick and full.
   ALIKE_ALLOW_WARNINGS=1         Emergency hotfix only: build without warnings-as-errors in quick and full,
                                   and record the gate as skipped in the report.
-  ALIKE_SKIP_APP_BUILD=1         Skip the full app compile and AlikeTests in full mode.
+  ALIKE_SKIP_APP_BUILD=1         Skip the full app compile, its scan, AlikeTests, and the UI smoke test in full mode.
   ALIKE_SKIP_ARCHIVE=1           Records archive as skipped; release-check fails because archive validation is required.
   ALIKE_XCODE_ALLOW_PROVISIONING_UPDATES=1
                                   Pass -allowProvisioningUpdates to release archive/export.
@@ -113,10 +116,10 @@ Environment:
                                   Optional override for xcodebuild App Store Connect auth key path.
   ALIKE_UPLOAD_SYMBOLS=0         Omit App Store symbols during Release export. Default: 1,
                                  so Xcode Organizer can symbolicate released crashes.
-  ALIKE_ALLOW_LIFETIME_OPTION=1  Let the scan of release-check accept the DEBUG-only lifetime switch. Only for
+  ALIKE_ALLOW_LIFETIME_OPTION=1  Let the scan of release-check and full accept the DEBUG-only lifetime switch. Only for
                                   the release that is meant to ship the lifetime paywall option
                                   (Experiment B, from 16.01.2027). See Docs/release-checklist.md.
-  ALIKE_ALLOW_TAB1_NEXT_STEP=1   Let the scan of release-check accept the DEBUG-only tab 1 "Next step" switch.
+  ALIKE_ALLOW_TAB1_NEXT_STEP=1   Let the scan of release-check and full accept the DEBUG-only tab 1 "Next step" switch.
                                   Only for the release that is meant to ship the card (after 16.01.2027).
   ALIKE_PRESERVE_ARCHIVE=0       Skip copying the release archive and IPA into Xcode's Archives folder. Default: 1.
   ALIKE_XCODE_ARCHIVES_ROOT      Override the Xcode Archives folder. Default: ~/Library/Developer/Xcode/Archives.
@@ -559,21 +562,26 @@ resolve_build_destination() {
   fi
 
   local device_id
-  device_id="$(xcrun simctl list devices available -j | python3 -c '
+  # The build of a beta runtime ends in a lowercase letter, for example 24A5264n.
+  device_id="$(xcrun simctl list -j | python3 -c '
 import json
 import re
 import sys
 
 payload = json.load(sys.stdin)
+finals = {
+    runtime["identifier"] for runtime in payload.get("runtimes", [])
+    if not runtime.get("buildversion", "")[-1:].islower()
+}
 candidates = []
 for runtime, devices in payload.get("devices", {}).items():
     version = tuple(int(part) for part in re.findall(r"\d+", runtime))
     for device in devices:
         if device.get("isAvailable") and device.get("name", "").startswith("iPhone"):
-            candidates.append((version, device.get("name", ""), device.get("udid", "")))
+            candidates.append((runtime in finals, version, device.get("name", ""), device.get("udid", "")))
 
 if candidates:
-    print(max(candidates)[2])
+    print(max(candidates)[3])
 ')"
 
   if [[ -z "$device_id" ]]; then
@@ -597,14 +605,23 @@ run_app_build() {
     xcodebuild \
       -project "$PROJECT_PATH" \
       -scheme "$APP_SCHEME" \
+      -configuration Release \
       -destination "$build_destination" \
       -derivedDataPath "$DERIVED_DATA_ROOT/app" \
       ${WARNINGS_AS_ERRORS_XCODEBUILD_ARGS[@]+"${WARNINGS_AS_ERRORS_XCODEBUILD_ARGS[@]}"} \
       build
 }
 
+run_app_flag_validation() {
+  if [[ "${ALIKE_SKIP_APP_BUILD:-0}" == "1" ]]; then
+    skip_step "$RELEASE_FLAG_STEP" "ALIKE_SKIP_APP_BUILD=1"
+    return
+  fi
+  run_release_flag_validation --app "$DERIVED_DATA_ROOT/app/Build/Products/Release-iphonesimulator/Alike.app"
+}
+
 # Tests in the app target: no package suite reaches them, and a compile gate does
-# not run them. The build above uses the scheme's Release run configuration and the
+# not run them. The build above uses the Release configuration and the
 # test action uses Debug, so this step compiles the app again. Parallel testing is
 # off, because it clones the simulator.
 run_app_tests() {
@@ -654,25 +671,67 @@ shutdown_ui_test_simulator() {
   fi
 }
 
-run_ui_tests() {
+ui_test_udid() {
   local destination udid
-  destination="$(resolve_build_destination)"
+  destination="$(resolve_build_destination)" || return 1
   udid="$(printf '%s' "$destination" | sed -nE 's/^(.*,)?id=([^,]+).*$/\2/p')"
   if [[ -z "$udid" ]]; then
-    printf 'ui mode needs a simulator UDID. Set ALIKE_BUILD_DESTINATION=id=<udid>.\n' >&2
+    printf 'The UI tests need a simulator UDID. Set ALIKE_BUILD_DESTINATION=id=<udid>.\n' >&2
     return 1
   fi
+  printf '%s\n' "$udid"
+}
 
+prepare_ui_test_simulator() {
+  local udid="$1"
   if ! xcrun simctl list devices booted | grep -qF "($udid)"; then
     UI_TESTS_BOOTED_SIMULATOR="$udid"
     trap shutdown_ui_test_simulator EXIT
   fi
   run_step "boot UI test simulator" xcrun simctl bootstatus "$udid" -b
   run_step "grant photo access" xcrun simctl privacy "$udid" grant photos com.alike.app
+}
 
+run_ui_tests() {
+  local udid
+  udid="$(ui_test_udid)"
+  prepare_ui_test_simulator "$udid"
   run_step "xcodebuild ${APP_SCHEME} test AlikeUITests" \
-    ui_test_xcodebuild "$destination" "AlikeUITests${ALIKE_UI_TESTS_ONLY:+/$ALIKE_UI_TESTS_ONLY}" test
+    ui_test_xcodebuild "id=$udid" test "AlikeUITests${ALIKE_UI_TESTS_ONLY:+/$ALIKE_UI_TESTS_ONLY}"
   run_step "check that at least 1 UI test passed" require_passed_tests "$UI_TESTS_RESULT_BUNDLE"
+}
+
+# The UI smoke test of full mode: Welcome with the first scan, every tab with groups,
+# and a cleanup. All use the fake library. Keep it near 1 minute; ui mode runs the rest.
+UI_SMOKE_TESTS=(
+  "AlikeUITests/UITests/FirstLaunchTests/welcomePagesLeadToTheFirstScan()"
+  "AlikeUITests/UITests/DeviceSmoke/opensEveryTab()"
+  "AlikeUITests/UITests/CleanupTests/movedPhotosLeaveTheScreen()"
+)
+
+# Stops full mode at the start, not after the package tests. The checks are not steps,
+# so without write_report latest.json keeps the previous result.
+require_ui_smoke_setup() {
+  [[ "${ALIKE_SKIP_APP_BUILD:-0}" == "1" ]] && return
+  if ! require_ui_test_xcode || ! ui_test_udid > /dev/null; then
+    write_report "failed"
+    exit 1
+  fi
+}
+
+run_ui_smoke() {
+  if [[ "${ALIKE_SKIP_APP_BUILD:-0}" == "1" ]]; then
+    skip_step "xcodebuild ${APP_SCHEME} test UI smoke" "ALIKE_SKIP_APP_BUILD=1"
+    return
+  fi
+
+  local udid
+  udid="$(ui_test_udid)"
+  prepare_ui_test_simulator "$udid"
+  run_step "xcodebuild ${APP_SCHEME} test UI smoke" ui_test_xcodebuild "id=$udid" test "${UI_SMOKE_TESTS[@]}"
+  # A renamed test is not selected, and xcodebuild still succeeds.
+  run_step "check that every UI smoke test passed" \
+    require_passed_tests "$UI_TESTS_RESULT_BUNDLE" "${#UI_SMOKE_TESTS[@]}"
 }
 
 UI_TESTS_RESULT_BUNDLE="$REPORT_DIR/AlikeUITests.xcresult"
@@ -681,8 +740,8 @@ UI_TESTS_RESULT_BUNDLE="$REPORT_DIR/AlikeUITests.xcresult"
 # needs a clean path. `build-for-testing` writes a bundle too, without tests in it.
 ui_test_xcodebuild() {
   local destination="$1"
-  local only_testing="$2"
-  local action="$3"
+  local action="$2"
+  shift 2
 
   rm -rf "$UI_TESTS_RESULT_BUNDLE"
   xcodebuild \
@@ -693,24 +752,28 @@ ui_test_xcodebuild() {
     -resultBundlePath "$UI_TESTS_RESULT_BUNDLE" \
     -jobs 6 \
     -parallel-testing-enabled NO \
-    "-only-testing:$only_testing" \
+    "${@/#/-only-testing:}" \
     ${WARNINGS_AS_ERRORS_XCODEBUILD_ARGS[@]+"${WARNINGS_AS_ERRORS_XCODEBUILD_ARGS[@]}"} \
     "$action"
 }
 
 # xcodebuild reports success and exit code 0 when -only-testing selects no test (Xcode 27.3).
 require_passed_tests() {
+  local minimum="${2:-1}"
   local summary
   summary="$(xcrun xcresulttool get test-results summary --path "$1" --compact)" || return 1
   printf '%s' "$summary" | python3 -c '
 import json, sys
 
+minimum = int(sys.argv[1])
 summary = json.load(sys.stdin)
 passed, skipped, failed = (summary.get(key, 0) for key in ("passedTests", "skippedTests", "failedTests"))
 print(f"Tests: {passed} passed, {failed} failed, {skipped} skipped.", flush=True)
 if passed == 0:
     sys.exit("No test passed. Check that the suite in -only-testing exists.")
-'
+if passed < minimum:
+    sys.exit(f"Expected {minimum} passed tests. Check the names in -only-testing.")
+' "$minimum"
 }
 
 # The parent suite is part of the path: AlikeUITests/DeviceSmoke selects nothing.
@@ -820,9 +883,9 @@ run_device_smoke() {
   destination="platform=iOS,id=$udid"
   require_unlocked_device "$udid" 0 || stop_device_smoke
 
-  run_step "build DeviceSmoke" ui_test_xcodebuild "$destination" "$DEVICE_SMOKE_TESTS" build-for-testing
+  run_step "build DeviceSmoke" ui_test_xcodebuild "$destination" build-for-testing "$DEVICE_SMOKE_TESTS"
   require_unlocked_device "$udid" "${ALIKE_DEVICE_UNLOCK_TIMEOUT:-60}" || stop_device_smoke
-  run_step "test DeviceSmoke" ui_test_xcodebuild "$destination" "$DEVICE_SMOKE_TESTS" test-without-building
+  run_step "test DeviceSmoke" ui_test_xcodebuild "$destination" test-without-building "$DEVICE_SMOKE_TESTS"
   run_step "check that at least 1 DeviceSmoke test passed" require_passed_tests "$UI_TESTS_RESULT_BUNDLE"
 }
 
@@ -1001,31 +1064,24 @@ run_release_export() {
 # reach users before its date: `-ShowLifetimeOption`
 # (PaywallFeatureFlags.showsLifetimeOption, Experiment B, 16.01.2027) and
 # `-ShowTab1NextStep` (ScannerFeatureFlags.showsNextStepCard, the release after
-# 16.01.2027). Both the archive and the IPA that tools/upload-build sends are
-# scanned. An override variable set to 1 lets that one switch ship; the others
-# are still scanned.
+# 16.01.2027). An override variable set to 1 lets that one switch ship; the others
+# are still scanned. The launch arguments of the fake library have no override.
+# release-check scans the archive and the IPA that tools/upload-build sends, and full
+# scans the app of its compile gate. The arguments name what to scan.
+RELEASE_FLAG_STEP="no DEBUG-only switches in the Release app"
+
 run_release_flag_validation() {
   run_step "release flag check script tests" python3 tools/check_release_binary_flags_test.py
 
   local allowed=()
-  local reasons=()
   if [[ "${ALIKE_ALLOW_LIFETIME_OPTION:-0}" == "1" ]]; then
     allowed+=(--allow lifetime)
-    reasons+=("ALIKE_ALLOW_LIFETIME_OPTION=1 (the lifetime paywall option is meant to ship)")
   fi
   if [[ "${ALIKE_ALLOW_TAB1_NEXT_STEP:-0}" == "1" ]]; then
     allowed+=(--allow tab1-next-step)
-    reasons+=("ALIKE_ALLOW_TAB1_NEXT_STEP=1 (the tab 1 Next step card is meant to ship)")
   fi
-  if [[ "${#allowed[@]}" -eq 4 ]]; then
-    skip_step "no DEBUG-only switches in the Release app" "${reasons[*]}"
-    return
-  fi
-  run_step "no DEBUG-only switches in the Release app" \
-    python3 tools/check_release_binary_flags.py \
-      --archive "$RELEASE_ARCHIVE_PATH" \
-      --ipa "$RELEASE_EXPORT_PATH/Alike.ipa" \
-      ${allowed[@]+"${allowed[@]}"}
+  run_step "$RELEASE_FLAG_STEP" \
+    python3 tools/check_release_binary_flags.py "$@" ${allowed[@]+"${allowed[@]}"}
 }
 
 parse_release_args() {
@@ -1081,6 +1137,7 @@ main() {
       run_metadata_validation
       ;;
     full)
+      require_ui_smoke_setup
       run_whitespace_validation
       run_no_xctest_validation
       run_package_graph_validation
@@ -1095,7 +1152,9 @@ main() {
       run_package_validation "${packages[@]}"
       run_metadata_validation
       run_app_build
+      run_app_flag_validation
       run_app_tests
+      run_ui_smoke
       ;;
     ui)
       require_ui_test_xcode
@@ -1118,7 +1177,7 @@ main() {
       run_metadata_validation
       run_release_archive
       run_release_export
-      run_release_flag_validation
+      run_release_flag_validation --archive "$RELEASE_ARCHIVE_PATH" --ipa "$RELEASE_EXPORT_PATH/Alike.ipa"
       preserve_release_artifacts
       ;;
     *)
@@ -1131,4 +1190,7 @@ main() {
   printf "\nLocal CI passed. Report: %s\n" "$REPORT_DIR/report.json"
 }
 
-main "$@"
+# The script tests source this file to run one function.
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi
