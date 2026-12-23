@@ -49,7 +49,14 @@ xcrun simctl launch <udid> com.alike.app -AlikeFakeLibrary manyClusters -AlikeFa
   access logs an error and keeps the scenario's own.
 - Do not use the DEBUG section of Settings in a fake session. Best Shot
   Calibration and Crash Reports there read and write the real stores.
-- Both categories show the same photos: the mock returns 1 list for any category.
+- Moving photos to Recently Deleted works on the lists in `FakePhotoLibrary` only.
+  PhotoKit is not called, and the photos stay in the library. They leave the groups and
+  the categories, also after a rescan, until the app quits. A group with 1 photo left
+  disappears. The cleanup record has the real group ID and photo count.
+- A rescan, also the one after a cleanup, clears all review states: the mock store has no
+  group snapshots to carry them over. The real app keeps them.
+- Screenshots (4) and Blurred (2) show different photos. None of them is in a group, if
+  the library has enough photos: the simulator album always does.
 - If photo access is denied, the groups stay empty and only a log line says why.
   Grant access, then launch again.
 
