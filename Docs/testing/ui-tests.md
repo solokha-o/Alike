@@ -90,6 +90,8 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
   If a run stops before that, run `UITests/PaywallPlanTests` once: it also clears them at the start.
 - A pinned bar can cover an element that `exists`, and `tap()` then hits the bar without a warning.
   Scroll the element clear of the bar, and check the result of the tap, for example `isSelected`.
+  Do not use `swipeUp()` for that: its distance changes, and it can put the element under the top bar.
+  XCUITest then scrolls again before the tap. Drag by the missing distance, as `PaywallPlanTests` does.
 - To open a link, use `XCUIDevice.shared.system.open(_:)`. `app.open(_:)` breaks the next test.
 - Find elements by `accessibilityIdentifier`, never by text: text changes with the language.
   Use `app.requireElement(_:)` and `app.tapElement(_:)` with a constant from `AccessibilityID`.
