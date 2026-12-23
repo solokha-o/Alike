@@ -1,6 +1,7 @@
 import Cleanup
 import CleanupWorkspace
 import Core
+import Foundation
 import PhotoAnalysis
 import Purchases
 import Scanner
@@ -57,6 +58,16 @@ enum AppComposition {
         return RatingPromptCoordinator(repository: UserDefaultsRatingPromptHistoryRepository())
     }
 
+    /// The store behind the paywall and the Settings plan row. A fake library asks the
+    /// App Store too, but keeps the saved Premium status in its own settings.
+    static func makeSubscriptionStore() -> SubscriptionStore {
+#if DEBUG
+        makeSubscriptionStore(fake: FakeLibraryEnvironment.current)
+#else
+        SubscriptionStore(catalog: .production)
+#endif
+    }
+
     /// DEBUG keeps the Premium debug toggles on top of StoreKit; a fake library
     /// answers from its scenario instead. Release uses StoreKit alone.
     static func makePremiumAccess(base: SubscriptionStore) -> any PremiumAccessControlling {
@@ -99,6 +110,19 @@ enum AppComposition {
 #if DEBUG
     // The forms below take the environment as a parameter, so tests can pass one;
     // the app passes `FakeLibraryEnvironment.current`.
+
+    static func makeSubscriptionStore(fake: FakeLibraryEnvironment?) -> SubscriptionStore {
+        guard let fake else { return SubscriptionStore(catalog: .production) }
+        return SubscriptionStore(catalog: .production, defaults: fake.settingsDefaults)
+    }
+
+    /// Where `@AppStorage` reads and writes: the settings of the fake library, or the
+    /// real ones.
+    static func appStorageDefaults(
+        fake: FakeLibraryEnvironment? = FakeLibraryEnvironment.current
+    ) -> UserDefaults {
+        fake?.settingsDefaults ?? .standard
+    }
 
     static func makePremiumAccess(
         base: SubscriptionStore,

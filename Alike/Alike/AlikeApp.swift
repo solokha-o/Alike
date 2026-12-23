@@ -36,6 +36,10 @@ struct AlikeApp: App {
             RootView()
                 .environment(pendingWidgetDestination)
                 .onOpenURL { url in pendingWidgetDestination.handle(url) }
+#if DEBUG
+                // A fake library run must not read or change the real settings.
+                .defaultAppStorage(AppComposition.appStorageDefaults())
+#endif
         }
     }
 }
