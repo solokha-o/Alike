@@ -8,8 +8,9 @@ reuses the public mocks from `Packages/Core/Sources/Core/Mocks`.
 
 | Argument | Values |
 |---|---|
-| `-AlikeFakeLibrary` | `empty`, `oneCluster`, `manyClusters` (55 groups), `largeCluster` (32 photos), `afterCleanup`, `noPhotosAccess`, `store` (App Store screenshots) |
+| `-AlikeFakeLibrary` | `empty`, `oneCluster`, `manyClusters` (55 groups), `largeCluster` (32 photos), `afterCleanup`, `noPhotosAccess`, `store` (App Store screenshots), `firstLaunch` (Welcome, no scan yet), `freeScanLimitReached` (all free scans of the month used) |
 | `-AlikeFakePremium` | `YES` or `NO` (default `NO`) |
+| `-AlikeFakePhotoAccess` | `authorized`, `limited`, `notDetermined`, `denied`. Replaces the photo access of any scenario |
 | `-AlikeFakeOpenURL` | An `alike://` link to follow at launch, as a widget tap does: `alike://cleanup`, `alike://resume`. No "Open in Alike?" prompt, unlike `simctl openurl` |
 
 Example, in the scheme's Arguments tab or with `simctl launch`:
@@ -36,7 +37,16 @@ xcrun simctl launch <udid> com.alike.app -AlikeFakeLibrary manyClusters -AlikeFa
 - On the simulator, the first launch asks for photo access and draws 64 photos
   into the album `Alike Fake Library`. On a device nothing is written: the newest
   library photos are used.
-- An unknown scenario name logs an error and keeps the real library.
+- `-AlikeFakePhotoAccess` changes only what the app sees. The process still needs the
+  real photo access to load the photos, also in `firstLaunch`. Without the argument,
+  `noPhotosAccess` reports `denied`, `firstLaunch` reports `notDetermined`, and the
+  other scenarios report `authorized`.
+- With `notDetermined` the app starts at Welcome. "Continue" on the last page gives
+  full access, and no system prompt appears. In `firstLaunch` a scan then finds 3 groups.
+- `freeScanLimitReached` counts 3 scans in the current month. The scan button then opens
+  the paywall, unless `-AlikeFakePremium YES` is set.
+- An unknown scenario name logs an error and keeps the real library. An unknown photo
+  access logs an error and keeps the scenario's own.
 - Do not use the DEBUG section of Settings in a fake session. Best Shot
   Calibration and Crash Reports there read and write the real stores.
 - Both categories show the same photos: the mock returns 1 list for any category.

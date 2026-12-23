@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+import Photos
 
 /// A fixed photo library state that a DEBUG build can show without a scan.
 ///
@@ -29,9 +30,16 @@ enum FakeLibraryScenario: String, CaseIterable, Sendable {
     /// reviewed, the rest are in review with 2 photos selected, and a cleanup never
     /// finishes, so its progress screen stays up for a capture.
     case store
+    /// No scan yet, and photo access not asked: the app starts at Welcome. "Continue" on
+    /// the last page gives access without a prompt, and a scan finds 3 groups.
+    case firstLaunch
+    /// 1 group of 4 photos, and all free scans of this month used.
+    case freeScanLimitReached
 
     static let launchArgumentKey = "AlikeFakeLibrary"
     static let premiumLaunchArgumentKey = "AlikeFakePremium"
+    /// Replaces the photo access of the scenario, see `FakePhotoAccess`.
+    static let photoAccessLaunchArgumentKey = "AlikeFakePhotoAccess"
     /// An `alike://` link to follow at launch, as a widget tap would, for example
     /// `-AlikeFakeOpenURL alike://resume`. Read only while a scenario runs.
     static let openURLLaunchArgumentKey = "AlikeFakeOpenURL"
@@ -50,8 +58,13 @@ enum FakeLibraryScenario: String, CaseIterable, Sendable {
         defaults.bool(forKey: premiumLaunchArgumentKey)
     }
 
-    var hasPhotoAccess: Bool {
-        self != .noPhotosAccess
+    /// The photo access the app sees when no launch argument names another one.
+    var defaultPhotoAccess: FakePhotoAccess {
+        switch self {
+        case .noPhotosAccess: .denied
+        case .firstLaunch: .notDetermined
+        default: .authorized
+        }
     }
 
     /// Photo count of each group, largest first.
@@ -59,8 +72,10 @@ enum FakeLibraryScenario: String, CaseIterable, Sendable {
         switch self {
         case .empty, .noPhotosAccess:
             []
-        case .oneCluster:
+        case .oneCluster, .freeScanLimitReached:
             [4]
+        case .firstLaunch:
+            [4, 3, 2]
         case .manyClusters:
             Array(repeating: 3, count: 55)
         case .largeCluster:
@@ -87,7 +102,7 @@ enum FakeLibraryScenario: String, CaseIterable, Sendable {
     /// Photos shown in the screenshot and blurred-photo categories.
     var categoryPhotoCount: Int {
         switch self {
-        case .empty, .noPhotosAccess, .oneCluster:
+        case .empty, .noPhotosAccess, .oneCluster, .firstLaunch, .freeScanLimitReached:
             0
         case .manyClusters, .largeCluster, .afterCleanup, .store:
             6
@@ -95,7 +110,34 @@ enum FakeLibraryScenario: String, CaseIterable, Sendable {
     }
 
     var hasCompletedScan: Bool {
-        hasPhotoAccess
+        self != .noPhotosAccess && self != .firstLaunch
+    }
+}
+
+/// The photo access a fake session reports to the app. The real access of the process
+/// does not change, and the fake library still needs it to load its photos.
+enum FakePhotoAccess: String, CaseIterable, Sendable {
+    case authorized
+    case limited
+    /// Welcome shows its pages, and its last button gives full access without a prompt.
+    case notDetermined
+    case denied
+
+    /// The access named by the launch arguments, or `nil` for the scenario's own.
+    static func fromLaunchArguments(_ defaults: UserDefaults = .standard) -> FakePhotoAccess? {
+        guard let rawValue = defaults.string(forKey: FakeLibraryScenario.photoAccessLaunchArgumentKey) else {
+            return nil
+        }
+        return FakePhotoAccess(rawValue: rawValue)
+    }
+
+    var authorizationStatus: PHAuthorizationStatus {
+        switch self {
+        case .authorized: .authorized
+        case .limited: .limited
+        case .notDetermined: .notDetermined
+        case .denied: .denied
+        }
     }
 }
 #endif

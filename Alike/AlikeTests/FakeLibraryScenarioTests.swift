@@ -41,6 +41,8 @@ struct FakeLibraryScenarioTests {
         (.afterCleanup, 6, 5),
         (.noPhotosAccess, 0, 0),
         (.store, 12, 4),
+        (.firstLaunch, 3, 4),
+        (.freeScanLimitReached, 1, 4),
     ])
     func testScenarioShape(scenario: FakeLibraryScenario, clusterCount: Int, largestCluster: Int) {
         let assets = (0 ..< 80).map { FakeLibraryTestAsset("asset-\($0)") }
@@ -111,6 +113,60 @@ struct FakeLibraryScenarioTests {
         let environment = FakeLibraryEnvironment(scenario: .noPhotosAccess, isPremium: false)
         #expect(environment.permissionManager.authorizationStatus == .denied)
         #expect(!environment.permissionManager.isAuthorized)
+    }
+
+    @Test func testPhotoAccessArgument() throws {
+        let defaults = try makeDefaults()
+        #expect(FakePhotoAccess.fromLaunchArguments(defaults) == nil)
+        defaults.set("some", forKey: FakeLibraryScenario.photoAccessLaunchArgumentKey)
+        #expect(FakePhotoAccess.fromLaunchArguments(defaults) == nil)
+        defaults.set("limited", forKey: FakeLibraryScenario.photoAccessLaunchArgumentKey)
+        #expect(FakePhotoAccess.fromLaunchArguments(defaults) == .limited)
+    }
+
+    /// The argument wins over the scenario's own access, for any scenario.
+    @Test(arguments: FakePhotoAccess.allCases)
+    func testPhotoAccessArgumentReplacesTheScenarioAccess(photoAccess: FakePhotoAccess) {
+        for scenario in [FakeLibraryScenario.oneCluster, .noPhotosAccess, .firstLaunch] {
+            let environment = FakeLibraryEnvironment(scenario: scenario, isPremium: false, photoAccess: photoAccess)
+            #expect(environment.permissionManager.authorizationStatus == photoAccess.authorizationStatus, "\(scenario)")
+        }
+        let environment = FakeLibraryEnvironment(scenario: .oneCluster, isPremium: false)
+        #expect(environment.permissionManager.authorizationStatus == .authorized)
+    }
+
+    /// Welcome asks once, and the answer opens the app.
+    @Test func testFirstLaunchStartsAtWelcomeWithoutAScan() async {
+        let environment = FakeLibraryEnvironment(scenario: .firstLaunch, isPremium: false, requestsPhotoAccess: false)
+        let router = AppRouter(permissionManager: environment.permissionManager)
+        await environment.prepare()
+        await router.completeLaunch()
+
+        #expect(router.currentRoute == .welcome(.permissionRequest))
+        #expect(await environment.repository.getLastScanDate() == nil)
+        #expect(await environment.permissionManager.requestAuthorization() == .authorized)
+        #expect(environment.permissionManager.isAuthorized)
+    }
+
+    @Test(arguments: [true, false])
+    func testFreeScanLimitStopsOnlyAFreeUser(isPremium: Bool) async throws {
+        let suiteName = "FakeLibraryScenarioTests.scanUsage.\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suiteName) }
+        let environment = FakeLibraryEnvironment(
+            scenario: .freeScanLimitReached,
+            isPremium: isPremium,
+            requestsPhotoAccess: false,
+            scanUsageSuiteName: suiteName
+        )
+        await environment.prepare()
+
+        let usage = try #require(await environment.scanUsageRepository.loadMonthlyUsage(at: Date()))
+        #expect(usage.remainingFreeScans == 0)
+        let decision = environment.premiumAccess.access(
+            to: .unlimitedScans,
+            context: .scan(completedThisMonth: usage.completedScanCount)
+        )
+        #expect(decision.isAllowed == isPremium)
     }
 
     /// The fake answer replaces StoreKit's, so `NO` is free even with a sandbox

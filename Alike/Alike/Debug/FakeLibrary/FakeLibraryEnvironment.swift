@@ -22,11 +22,21 @@ final class FakeLibraryEnvironment {
             }
             return nil
         }
+        let photoAccess = FakePhotoAccess.fromLaunchArguments()
+        if photoAccess == nil,
+           let rawValue = UserDefaults.standard.string(forKey: FakeLibraryScenario.photoAccessLaunchArgumentKey)
+        {
+            AppLog.ui.error("Fake library: unknown photo access \(rawValue), the scenario's own is used")
+        }
         let environment = FakeLibraryEnvironment(
             scenario: scenario,
-            isPremium: FakeLibraryScenario.isPremiumFromLaunchArguments()
+            isPremium: FakeLibraryScenario.isPremiumFromLaunchArguments(),
+            photoAccess: photoAccess
         )
-        AppLog.ui.info("Fake library: \(scenario.rawValue), premium \(environment.isPremium)")
+        AppLog.ui.info("""
+        Fake library: \(scenario.rawValue), premium \(environment.isPremium), \
+        photo access \(environment.photoAccess.rawValue)
+        """)
         return environment
     }()
 
@@ -35,6 +45,8 @@ final class FakeLibraryEnvironment {
 
     let scenario: FakeLibraryScenario
     let isPremium: Bool
+    /// The photo access at launch.
+    let photoAccess: FakePhotoAccess
     /// `false` in tests: an access prompt there has no one to answer it.
     let requestsPhotoAccess: Bool
 
@@ -64,12 +76,14 @@ final class FakeLibraryEnvironment {
     private var preparation: Task<Void, Never>?
 
     /// - Parameters:
+    ///   - photoAccess: `nil` keeps the scenario's own.
     ///   - scanUsageSuiteName: Tests pass their own, so parallel tests do not empty
     ///     each other's counts.
     ///   - settingsSuiteName: Tests that read the settings pass their own too.
     init(
         scenario: FakeLibraryScenario,
         isPremium: Bool,
+        photoAccess: FakePhotoAccess? = nil,
         requestsPhotoAccess: Bool = true,
         scanUsageSuiteName: String = FakeLibraryEnvironment.scanUsageSuiteName,
         settingsSuiteName: String = FakeLibraryEnvironment.settingsSuiteName
@@ -77,9 +91,12 @@ final class FakeLibraryEnvironment {
         self.scenario = scenario
         self.isPremium = isPremium
         self.requestsPhotoAccess = requestsPhotoAccess
-        permissionManager = MockPhotoPermissionManager(
-            authorizationStatus: scenario.hasPhotoAccess ? .authorized : .denied
-        )
+        let photoAccess = photoAccess ?? scenario.defaultPhotoAccess
+        self.photoAccess = photoAccess
+        permissionManager = MockPhotoPermissionManager(authorizationStatus: photoAccess.authorizationStatus)
+        if photoAccess == .notDetermined {
+            permissionManager.requestAuthorizationResult = .authorized
+        }
         cleanupService = scenario == .store ? HoldingPhotoCleanupService() : MockPhotoCleanupService()
         scanUsageRepository = UserDefaultsScanUsageRepository(
             defaults: Self.makeEmptyDefaults(suiteName: scanUsageSuiteName)
@@ -142,7 +159,10 @@ final class FakeLibraryEnvironment {
     }
 
     private func load() async {
-        guard scenario.hasPhotoAccess else { return }
+        if scenario == .freeScanLimitReached {
+            await useAllFreeScans()
+        }
+        guard photoAccess != .denied else { return }
         let photoFolder = scenario == .store ? FakeLibraryPhotoStore.photoFolderFromEnvironment() : nil
         if scenario == .store, photoFolder == nil {
             AppLog.ui.error("Fake library: store needs \(FakeLibraryPhotoStore.photoFolderEnvironmentKey)")
@@ -155,8 +175,10 @@ final class FakeLibraryEnvironment {
         clusters = Self.makeClusters(for: scenario, from: assets)
         categoryAssets = Array(assets.suffix(min(scenario.categoryPhotoCount, assets.count)))
 
-        await repository.setLoadClustersResult(.success(clusters))
-        await repository.setGetLastScanDateResult(Self.referenceDate)
+        if scenario.hasCompletedScan {
+            await repository.setLoadClustersResult(.success(clusters))
+            await repository.setGetLastScanDateResult(Self.referenceDate)
+        }
         await repository.setLibraryFingerprint(token: Data([0xFA, 0x4E]), imageAssetCount: assets.count)
         await analysisService.setAnalyzePhotoLibraryResult(.success(clusters))
         await analysisService.setLoadAssetsResult(.success(categoryAssets))
@@ -188,6 +210,13 @@ final class FakeLibraryEnvironment {
                 reviewedClusters: states.values.count { $0.status == .reviewed },
                 estimatedSavingsBytes: states.values.reduce(0) { $0 + $1.estimatedSavingsBytes }
             ))
+        }
+    }
+
+    /// Counts the scans in the current month, because the Scanner reads the real date.
+    private func useAllFreeScans() async {
+        for _ in 0 ..< PremiumAccessPolicy.monthlyFreeScanLimit {
+            _ = await scanUsageRepository.recordCompletedScan(at: Date())
         }
     }
 
