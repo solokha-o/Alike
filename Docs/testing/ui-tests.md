@@ -117,3 +117,4 @@ Seen on Xcode 27.3, iOS 27.3:
 | Tab (on the `Label` in `tabItem`), toolbar button, `Menu` button, alert button | Works |
 | Item in a `Menu` or in `ToolbarOverflowMenu` | Lost. Find the cell by its symbol: `app.cells.containing(.image, identifier: "square.grid.3x2")` |
 | The button of `ToolbarOverflowMenu` | Set by the system: `TopOverflowBarButtonItem`, or `BottomOverflowBarButtonItem` on iPhone Duo. Use `app.tapToolbarOverflowButton()` |
+| Cancel button of a `confirmationDialog` | Not there: iOS shows the dialog as a popover. Use `app.dismissConfirmationDialog()` |

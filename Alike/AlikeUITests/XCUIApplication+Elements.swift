@@ -42,6 +42,19 @@ extension XCUIApplication {
         button.tap()
     }
 
+    /// Cancels a `confirmationDialog` with a tap outside it. iOS 27 shows the dialog as a
+    /// popover, and that has no Cancel button.
+    func dismissConfirmationDialog(sourceLocation: SourceLocation = #_sourceLocation) throws {
+        let outside = element("PopoverDismissRegion")
+        try #require(
+            outside.waitForExistence(timeout: 10),
+            "The confirmation dialog is not a popover",
+            sourceLocation: sourceLocation
+        )
+        // The left edge, because the popover can cover the center.
+        outside.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+    }
+
     /// Scrolls down until the element exists. A `Form` creates its rows only near the
     /// visible area.
     func scrollsDown(to identifier: String, maximumSwipes: Int = 6) -> Bool {
