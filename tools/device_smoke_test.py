@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -127,14 +128,21 @@ class StubbedScriptTests(unittest.TestCase):
 
 
 class DeviceSmokeTests(StubbedScriptTests):
-    def test_builds_then_tests_only_the_smoke_suite_on_the_paired_iphone(self) -> None:
+    def test_builds_once_then_runs_each_smoke_test_alone_on_the_paired_iphone(self) -> None:
+        """The names come from the suite, so a test that the script does not list fails this."""
+        source = (ROOT / "Alike/AlikeUITests/DeviceSmoke.swift").read_text()
+        suite = "AlikeUITests/UITests/DeviceSmoke"
+        tests = [f"{suite}/{name}()" for name in re.findall(r"@Test func (\w+)\(\)", source)]
+        self.assertEqual(len(tests), source.count("@Test"))
         result = self.run_smoke()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         calls = self.calls()
-        self.assertEqual([call.split()[-1] for call in calls], ["build-for-testing", "test-without-building"])
+        self.assertEqual(
+            [call.split()[-1] for call in calls], ["build-for-testing"] + ["test-without-building"] * len(tests)
+        )
+        self.assertEqual([re.findall(r"-only-testing:(\S+)", call) for call in calls], [[name] for name in [suite, *tests]])
         for call in calls:
             self.assertIn(f"-destination platform=iOS,id={PHONE} ", call)
-            self.assertIn("-only-testing:AlikeUITests/UITests/DeviceSmoke ", call)
             self.assertIn(f"-derivedDataPath {self.dir}/builds/", call)
             self.assertIn(f"-resultBundlePath {self.dir}/reports/", call)
         report = json.loads((self.dir / "reports/latest.json").read_text())
@@ -152,8 +160,8 @@ class DeviceSmokeTests(StubbedScriptTests):
                 self.stub_summary(passed=0, skipped=skipped)
                 result = self.run_smoke()
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("[fail] check that at least 1 DeviceSmoke test passed", result.stdout)
-                log = next((self.dir / "reports").glob("*/check-that-at-least-1-devicesmoke-test-passed.log"))
+                self.assertIn("[fail] check that opensEveryTab() passed", result.stdout)
+                log = next((self.dir / "reports").glob("*/check-that-openseverytab-passed.log"))
                 self.assertIn("No test passed", log.read_text())
 
     def test_old_xcode_stops(self) -> None:
@@ -194,6 +202,13 @@ class DeviceSmokeTests(StubbedScriptTests):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("is locked", result.stderr)
         self.assertEqual([call.split()[-1] for call in self.calls()], ["build-for-testing"])
+        self.assert_failed_report()
+
+    def test_iphone_that_locks_after_the_first_test_stops(self) -> None:
+        self.stub("lock", "unlocked unlocked locked")
+        result = self.run_smoke()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual([call.split()[-1] for call in self.calls()], ["build-for-testing", "test-without-building"])
         self.assert_failed_report()
 
     def test_waits_for_the_unlock_after_the_build(self) -> None:

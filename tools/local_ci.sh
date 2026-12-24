@@ -98,7 +98,7 @@ Environment:
                                   is used only when there is no other.
   ALIKE_UI_TESTS_ONLY            ui mode runs only this suite or test, for example UITests/LaunchTests.
   ALIKE_DEVICE_UDID              The iPhone for device-smoke. Default: the only paired iPhone.
-  ALIKE_DEVICE_UNLOCK_TIMEOUT    Seconds that device-smoke waits for an unlocked iPhone after the build.
+  ALIKE_DEVICE_UNLOCK_TIMEOUT    Seconds that device-smoke waits for an unlocked iPhone before each test.
                                   Default: 60.
   ALIKE_CI_BASE_REF              Override committed diff base. Default: origin/develop
   CLANG_MODULE_CACHE_PATH        In a sandbox, set this at command launch to a writable path.
@@ -777,7 +777,11 @@ if passed < minimum:
 }
 
 # The parent suite is part of the path: AlikeUITests/DeviceSmoke selects nothing.
-DEVICE_SMOKE_TESTS="AlikeUITests/UITests/DeviceSmoke"
+DEVICE_SMOKE_SUITE="AlikeUITests/UITests/DeviceSmoke"
+DEVICE_SMOKE_TESTS=(
+  "opensEveryTab()"
+  "swipeSelectsAPhotoAndKeepsIt()"
+)
 
 require_no_running_tests() {
   local running status=0
@@ -876,17 +880,22 @@ stop_device_smoke() {
 }
 
 # The build is a step of its own, because the iPhone can lock itself during it.
+# Each test has its own xcodebuild run. After a slow first launch, which an iPhone has, Xcode
+# stops the second app of the same run after about 30 s (Docs/testing/ui-tests.md).
 run_device_smoke() {
-  local udid destination
+  local udid destination name
   require_no_running_tests || stop_device_smoke
   udid="$(resolve_smoke_device)" || stop_device_smoke
   destination="platform=iOS,id=$udid"
   require_unlocked_device "$udid" 0 || stop_device_smoke
 
-  run_step "build DeviceSmoke" ui_test_xcodebuild "$destination" build-for-testing "$DEVICE_SMOKE_TESTS"
-  require_unlocked_device "$udid" "${ALIKE_DEVICE_UNLOCK_TIMEOUT:-60}" || stop_device_smoke
-  run_step "test DeviceSmoke" ui_test_xcodebuild "$destination" test-without-building "$DEVICE_SMOKE_TESTS"
-  run_step "check that at least 1 DeviceSmoke test passed" require_passed_tests "$UI_TESTS_RESULT_BUNDLE"
+  run_step "build DeviceSmoke" ui_test_xcodebuild "$destination" build-for-testing "$DEVICE_SMOKE_SUITE"
+  for name in "${DEVICE_SMOKE_TESTS[@]}"; do
+    require_unlocked_device "$udid" "${ALIKE_DEVICE_UNLOCK_TIMEOUT:-60}" || stop_device_smoke
+    run_step "test DeviceSmoke $name" \
+      ui_test_xcodebuild "$destination" test-without-building "$DEVICE_SMOKE_SUITE/$name"
+    run_step "check that $name passed" require_passed_tests "$UI_TESTS_RESULT_BUNDLE"
+  done
 }
 
 run_release_archive() {
