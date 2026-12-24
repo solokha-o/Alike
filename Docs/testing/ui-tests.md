@@ -52,18 +52,21 @@ Before the run, unlock the iPhone and give Alike access to photos on it. The com
 message when:
 
 - the selected Xcode is older than 27.3;
+- the iPhone has iOS 26 or earlier: the swipe buttons of a photo need iOS 27, so
+  `swipeSelectsAPhotoAndKeepsIt` fails;
 - another `xcodebuild test` runs;
-- the iPhone is not paired, does not answer, or is locked. After the build, it waits 60 s for you to
+- the iPhone is not paired, does not answer, or is locked. Before each test, it waits 60 s for you to
   unlock the iPhone (`ALIKE_DEVICE_UNLOCK_TIMEOUT`);
-- no test passed.
+- a test did not pass.
 
 A test in `DeviceSmoke` only reads. It uses the fake library, and it never moves or deletes a photo,
 resets Best Shot, or deletes data. The app itself still writes a little: its caches and the settings of
 the fake library, which are apart from the real ones. The suite also runs on the simulator with the other suites.
 
 The first run on an iPhone 13 mini (iOS 27.2.1, Debug build installed just before) took 54 s: 35 s
-of that was the launch. The 30 s limit below comes from the simulator, and a second test after such
-a launch was not checked on an iPhone.
+of that was the launch, and the suite had only `opensEveryTab`. On a simulator, the second app after
+such a launch stops after about 30 s (see "Write"). So the command runs each test in its own
+`xcodebuild` run. `swipeSelectsAPhotoAndKeepsIt` was not run on an iPhone yet.
 
 The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/quick` and
 `tools/full` run them.
