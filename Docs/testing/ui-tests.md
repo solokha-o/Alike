@@ -95,6 +95,12 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
   Scroll the element clear of the bar, and check the result of the tap, for example `isSelected`.
   Do not use `swipeUp()` for that: its distance changes, and it can put the element under the top bar.
   XCUITest then scrolls again before the tap. Drag by the missing distance, as `PaywallPlanTests` does.
+- After a move that leaves a group with 2 or more photos, its card in Cleanup still opens the old
+  group. The fake library keeps the ID of the group, and Cleanup updates its cards only for new IDs
+  (a real scan makes them) or when the tab opens. Open another tab and come back, as
+  `ClusterReviewTests` does.
+- To open the swipe buttons of a photo tile, drag and hold, as `ClusterReviewTests` does. After a fast
+  `swipeRight()`, a tile on iPhone Duo once stayed half open with no buttons.
 - To open a link, use `XCUIDevice.shared.system.open(_:)`. `app.open(_:)` breaks the next test.
 - Find elements by `accessibilityIdentifier`, never by text: text changes with the language.
   Use `app.requireElement(_:)` and `app.tapElement(_:)` with a constant from `AccessibilityID`.
@@ -130,3 +136,6 @@ Seen on Xcode 27.3, iOS 27.3:
 | Item in a `Menu` or in `ToolbarOverflowMenu` | Lost. Find the cell by its symbol: `app.cells.containing(.image, identifier: "square.grid.3x2")` |
 | The button of `ToolbarOverflowMenu` | Set by the system: `TopOverflowBarButtonItem`, or `BottomOverflowBarButtonItem` on iPhone Duo. Use `app.tapToolbarOverflowButton()` |
 | Cancel button of a `confirmationDialog` | Not there: iOS shows the dialog as a popover. Use `app.dismissConfirmationDialog()` |
+| Swipe button and context menu item of a photo tile | Has no identifier of ours. Find the button by its symbol: `app.buttons.containing(.image, identifier: "star")`, and wait until it is hittable. The buttons of the other swipe edge exist too, with no size |
+| Back button of a pushed screen | `BackButton`, set by the system. Use `app.buttons["BackButton"]`: on iPhone Duo it is not in the navigation bar |
+| Best Shot badge | Find its symbol in the tile: `tile.images["star.fill"]` |
