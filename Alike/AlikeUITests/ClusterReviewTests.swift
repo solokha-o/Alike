@@ -12,14 +12,22 @@ extension UITests {
             case swipe
         }
 
+        /// With Premium, because a free user with 2 selected photos gets a card above the
+        /// grid, and it moves the tiles.
         @Test func tapSelectsAPhotoAndASecondTapClearsIt() async throws {
-            try await withOpenGroup { app in
-                let photo = try #require(otherPhotos(in: app).first)
-                let tile = tiles(in: app).element(boundBy: photo)
+            try await withOpenGroup(extraArguments: ["-AlikeFakePremium", "YES"]) { app in
+                let photos = try otherPhotos(in: app)
+                try #require(photos.count == 3)
+                let first = tiles(in: app).element(boundBy: photos[0])
+                let second = tiles(in: app).element(boundBy: photos[1])
 
-                tile.tap()
-                try expectSelection([photo], in: app)
-                tile.tap()
+                first.tap()
+                try expectSelection([photos[0]], in: app)
+                second.tap()
+                try expectSelection([photos[0], photos[1]], in: app)
+                first.tap()
+                try expectSelection([photos[1]], in: app)
+                second.tap()
                 try expectSelection([], in: app)
             }
         }
@@ -118,8 +126,12 @@ extension UITests {
 
         // MARK: - Helpers
 
-        private func withOpenGroup(_ body: @MainActor (XCUIApplication) async throws -> Void) async throws {
-            try await withLaunchedApp(AppLaunch(fakeLibrary: "oneCluster")) { app in
+        private func withOpenGroup(
+            extraArguments: [String] = [],
+            _ body: @MainActor (XCUIApplication) async throws -> Void
+        ) async throws {
+            let launch = AppLaunch(fakeLibrary: "oneCluster", extraArguments: extraArguments)
+            try await withLaunchedApp(launch) { app in
                 try app.requireElement(AccessibilityID.Scanner.openCleanupButton, timeout: 30)
                 try app.tapElement(AccessibilityID.Scanner.openCleanupButton)
                 try openGroup(in: app)
@@ -134,7 +146,8 @@ extension UITests {
         }
 
         /// Opens the group after a move. The fake library keeps the ID of the group, and Cleanup
-        /// updates its cards only for a new ID, as a real scan gives, or when the tab opens.
+        /// does not update its cards when only the photos of a group change. It does when the
+        /// tab opens.
         private func openUpdatedGroup(photoCount: Int, in app: XCUIApplication) throws {
             // The group screen first shows the progress, and then closes itself.
             try app.requireElement(AccessibilityID.Cleanup.clusterCard)
@@ -178,13 +191,16 @@ extension UITests {
             return (0 ..< tiles(in: app).count).filter { $0 != bestShot }
         }
 
+        /// Also waits until the badge has left the old Best Shot: it fades out.
         private func makeBestShot(_ photo: Int, with action: BestShotAction, in app: XCUIApplication) throws {
+            let oldBadge = try tiles(in: app).element(boundBy: bestShot(in: app)).images["star.fill"]
             let tile = tiles(in: app).element(boundBy: photo)
             switch action {
             case .contextMenu: tile.press(forDuration: 1)
             case .swipe: openSwipeButtons(of: tile, toward: .right)
             }
             try requireButton(symbol: "star", in: app).tap()
+            #expect(oldBadge.waitForNonExistence(timeout: 5), "The old Best Shot still has the badge")
         }
 
         private enum SwipeDirection { case left, right }

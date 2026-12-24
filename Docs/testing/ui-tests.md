@@ -96,9 +96,9 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
   Do not use `swipeUp()` for that: its distance changes, and it can put the element under the top bar.
   XCUITest then scrolls again before the tap. Drag by the missing distance, as `PaywallPlanTests` does.
 - After a move that leaves a group with 2 or more photos, its card in Cleanup still opens the old
-  group. The fake library keeps the ID of the group, and Cleanup updates its cards only for new IDs
-  (a real scan makes them) or when the tab opens. Open another tab and come back, as
-  `ClusterReviewTests` does.
+  group. Cleanup updates its cards when the group IDs or the filters change, or when the tab opens,
+  but not when only the photos of a group change. A real scan makes new IDs, and the fake library
+  keeps the ID. Open another tab and come back, as `ClusterReviewTests` does.
 - To open the swipe buttons of a photo tile, drag and hold, as `ClusterReviewTests` does. After a fast
   `swipeRight()`, a tile on iPhone Duo once stayed half open with no buttons.
 - To open a link, use `XCUIDevice.shared.system.open(_:)`. `app.open(_:)` breaks the next test.
