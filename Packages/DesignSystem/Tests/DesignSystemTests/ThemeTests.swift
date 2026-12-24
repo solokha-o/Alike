@@ -48,12 +48,25 @@ struct ThemeTests {
 
     // MARK: - Typography Tests
 
-    @Test func testAppLargeTitleFontValue() {
-        #expect(Font.appLargeTitle == .system(size: 34, weight: .bold, design: .rounded))
-    }
-
-    @Test func testAppTitleFontValue() {
-        #expect(Font.appTitle == .system(size: 28, weight: .bold, design: .rounded))
+    /// Every app font is a text style, so it grows with Dynamic Type. A fixed
+    /// `.system(size:)` font here would stop a screen from scaling.
+    @Test func testAppFontsAreTextStyles() {
+        let expected: [(Font, Font)] = [
+            (.appLargeTitle, .system(.largeTitle, design: .rounded, weight: .bold)),
+            (.appTitle, .system(.title, design: .rounded, weight: .bold)),
+            (.appTitle2, .system(.title2, design: .rounded, weight: .semibold)),
+            (.appTitle3, .system(.title3, design: .rounded, weight: .semibold)),
+            (.appHeadline, .system(.headline, design: .rounded, weight: .semibold)),
+            (.appBody, .system(.body, design: .default, weight: .regular)),
+            (.appCallout, .system(.callout, design: .default, weight: .regular)),
+            (.appSubheadline, .system(.subheadline, design: .default, weight: .regular)),
+            (.appFootnote, .system(.footnote, design: .default, weight: .regular)),
+            (.appCaption, .system(.caption, design: .default, weight: .regular)),
+        ]
+        for (font, textStyle) in expected {
+            #expect(font == textStyle)
+        }
+        #expect(Font.appLargeTitle != .system(size: 34, weight: .bold, design: .rounded))
     }
 
     @Test func testAllTypographyStylesAreDistinct() {

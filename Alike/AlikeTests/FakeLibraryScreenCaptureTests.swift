@@ -48,6 +48,19 @@ struct FakeLibraryScreenCaptureTests {
         }
     }
 
+    /// The first onboarding page with its Back/Next row. The replay mode shows the
+    /// pages whatever the photo access is.
+    @Test func testWelcomeOnboarding() async throws {
+        let environment = FakeLibraryEnvironment(scenario: .noPhotosAccess, isPremium: false)
+        try await capture("welcome-onboarding") {
+            WelcomeView(
+                isCompleted: .constant(false),
+                mode: .dataDeletionReplay,
+                viewModel: WelcomeViewModel(permissionManager: environment.permissionManager)
+            )
+        }
+    }
+
     // MARK: - Scanner
 
     @Test(arguments: [FakeLibraryScenario.empty, .manyClusters])

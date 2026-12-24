@@ -351,9 +351,7 @@ public struct SubscriptionPaywallView: View {
                             .tint(.white)
                             .transition(.opacity)
                     }
-                    Text(purchaseButtonTitle)
-                        .font(.appHeadline)
-                        .contentTransition(.opacity)
+                    PaywallPurchaseTitle(text: purchaseButtonTitle)
                 }
                 .frame(maxWidth: .infinity)
                 .animation(stateAnimation, value: isPurchasing)

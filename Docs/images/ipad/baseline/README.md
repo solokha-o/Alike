@@ -61,3 +61,11 @@ simulator.
 
 Without `TEST_RUNNER_ALIKE_SCREENSHOT_DIR` the suite is skipped, so a normal test
 run does not draw screens.
+
+## Text size
+
+To draw the screens at another Dynamic Type size, export
+`TEST_RUNNER_ALIKE_SCREENSHOT_TEXT_SIZE` in the shell with step 4. The values are
+`large` (the iOS default), `xxxl`, and `ax1` to `ax5`. The output folder then gets
+a suffix, for example `iphone-xxxl`, so the run does not overwrite the
+default-size captures. Without the variable the simulator's own setting applies.
