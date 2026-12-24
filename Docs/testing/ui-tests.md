@@ -66,7 +66,8 @@ the fake library, which are apart from the real ones. The suite also runs on the
 The first run on an iPhone 13 mini (iOS 27.2.1, Debug build installed just before) took 54 s: 35 s
 of that was the launch, and the suite had only `opensEveryTab`. On a simulator, the second app after
 such a launch stops after about 30 s (see "Write"). So the command runs each test in its own
-`xcodebuild` run. `swipeSelectsAPhotoAndKeepsIt` was not run on an iPhone yet.
+`xcodebuild` run. On the same iPhone, `opensEveryTab` then took 60 s, 48 s of that for the launch,
+and `swipeSelectsAPhotoAndKeepsIt` took 22 s.
 
 The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/quick` and
 `tools/full` run them.
