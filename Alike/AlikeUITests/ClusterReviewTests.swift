@@ -123,13 +123,146 @@ extension UITests {
             }
         }
 
+        @Test func pagerOpensPagesAndCloses() async throws {
+            try await withOpenGroup { app in
+                let photo = try #require(otherPhotos(in: app).first)
+                tiles(in: app).element(boundBy: photo).press(forDuration: 1)
+                try requireButton(symbol: "arrow.up.forward.square", in: app).tap()
+
+                try app.requireElement(AccessibilityID.Details.pagerCloseButton)
+                let indicator = app.pageIndicators.firstMatch
+                #expect(indicator.wait(for: \.pageNumber, toEqual: photo + 1, timeout: 5))
+                app.swipeLeft()
+                #expect(indicator.wait(for: \.pageNumber, toEqual: photo + 2, timeout: 5))
+
+                try app.tapElement(AccessibilityID.Details.pagerCloseButton)
+                #expect(app.element(AccessibilityID.Details.pagerCloseButton).waitForNonExistence(timeout: 10))
+                #expect(tiles(in: app).count == 4)
+                try expectSelection([], in: app)
+            }
+        }
+
+        /// From right to left, the drag that opens Select goes to the right. In
+        /// English, that drag opens Make Best Shot.
+        ///
+        /// The Move title has a fixed font size today, so it is not larger here: the audit test
+        /// has that as a known issue. This check covers xxxLarge when the app scales the title.
+        @Test func arabicWithLargeTextMirrorsTheSwipeAndFitsTheMoveButton() async throws {
+            try await withOpenGroup(usesXXXLargeText: true, isRightToLeft: true) { app in
+                // The badge text does scale: it is about 14 pt high at the default size, and 25 pt here.
+                let badge = try tiles(in: app).element(boundBy: bestShot(in: app)).staticTexts.firstMatch
+                try #require(badge.frame.height > 20, "The large text is not active")
+
+                let photo = try #require(otherPhotos(in: app).first)
+                openSwipeButtons(of: tiles(in: app).element(boundBy: photo), toward: .right)
+                try requireButton(symbol: "checkmark.circle", in: app).tap()
+                try expectSelection([photo], in: app)
+
+                // The title keeps its full width, so a title that is too long leaves the button.
+                let button = app.buttons[AccessibilityID.Details.moveButton]
+                let title = button.staticTexts.firstMatch
+                try #require(title.exists)
+                #expect(button.frame.contains(title.frame), "The title \(title.frame) leaves \(button.frame)")
+                #expect(app.frame.contains(button.frame), "The button \(button.frame) leaves the screen")
+            }
+        }
+
+        /// The audit of the group with 1 selected photo. A new type of finding in an area fails
+        /// the test. A known finding that is fixed also fails it: then remove it from the list.
+        ///
+        /// The test does not see a second finding of a known type in the same area, or a contrast
+        /// finding without an element: the audit does not say where that is. The audit does not
+        /// report the intermittent ones in each run, so a fix of those does not fail the test.
+        @Test(arguments: [false, true])
+        func accessibilityAuditFindsNothingNew(isDark: Bool) async throws {
+            try await withOpenGroup(isDark: isDark) { app in
+                let photo = try #require(otherPhotos(in: app).first)
+                tiles(in: app).element(boundBy: photo).tap()
+                try expectSelection([photo], in: app)
+                let photoFrame = tiles(in: app).firstMatch.frame
+                try #require(app.backgroundIsDark(besidePhoto: photoFrame) == isDark, "The appearance is wrong")
+
+                let known = [
+                    AuditFinding(.contrast, in: .moveButton),
+                    AuditFinding(.dynamicType, in: .moveButton),
+                    AuditFinding(.textClipped, in: .photoTile),
+                ]
+                let intermittent = [
+                    AuditFinding(.contrast, in: .summary),
+                    AuditFinding(.dynamicType, in: .summary),
+                    AuditFinding(.contrast, in: .unknown),
+                ]
+                let findings = try auditFindings(in: app)
+                for finding in known + intermittent {
+                    withKnownIssue("\(finding)", isIntermittent: intermittent.contains(finding)) {
+                        #expect(!findings.contains(finding))
+                    }
+                }
+                #expect(findings.subtracting(known + intermittent).isEmpty)
+            }
+        }
+
+        // MARK: - Audit
+
+        /// The texts that the audit reports have no identifier, so their place names them.
+        private struct AuditFinding: Hashable, CustomStringConvertible {
+            /// `unknown` is a finding without an element.
+            enum Area { case summary, photoTile, moveButton, other, unknown }
+
+            private let type: UInt64
+            private let area: Area
+
+            init(_ type: XCUIAccessibilityAuditType, in area: Area) {
+                self.type = UInt64(type.rawValue)
+                self.area = area
+            }
+
+            /// The numbers of the types are in `XCUIAccessibilityAuditType`.
+            var description: String {
+                "audit type \(type) in \(area)"
+            }
+        }
+
+        private func auditFindings(in app: XCUIApplication) throws -> Set<AuditFinding> {
+            let moveButton = app.element(AccessibilityID.Details.moveButton).frame
+            let photos = tiles(in: app).allElementsBoundByIndex.map(\.frame)
+            let gridTop = photos.map(\.minY).min() ?? 0
+            let barBottom = app.navigationBars.firstMatch.frame.maxY
+
+            func area(of element: XCUIElement?) -> AuditFinding.Area {
+                guard let element, element.exists else { return .unknown }
+                let frame = element.frame
+                if moveButton.contains(frame) { return .moveButton }
+                if photos.contains(where: { $0.contains(frame) }) { return .photoTile }
+                return frame.minY >= barBottom && frame.maxY <= gridTop ? .summary : .other
+            }
+
+            var findings: Set<AuditFinding> = []
+            try app.performAccessibilityAudit { issue in
+                let finding = AuditFinding(issue.auditType, in: area(of: issue.element))
+                findings.insert(finding)
+                print("\(finding): \(issue.compactDescription), \(issue.element?.label ?? "no element")")
+                return true
+            }
+            return findings
+        }
+
         // MARK: - Helpers
 
         private func withOpenGroup(
+            usesXXXLargeText: Bool = false,
+            isRightToLeft: Bool = false,
+            isDark: Bool = false,
             extraArguments: [String] = [],
             _ body: @MainActor (XCUIApplication) async throws -> Void
         ) async throws {
-            let launch = AppLaunch(fakeLibrary: "oneCluster", extraArguments: extraArguments)
+            let launch = AppLaunch(
+                fakeLibrary: "oneCluster",
+                usesXXXLargeText: usesXXXLargeText,
+                isRightToLeft: isRightToLeft,
+                isDark: isDark,
+                extraArguments: extraArguments
+            )
             try await withLaunchedApp(launch) { app in
                 try app.requireElement(AccessibilityID.Scanner.openCleanupButton, timeout: 30)
                 try app.tapElement(AccessibilityID.Scanner.openCleanupButton)
@@ -251,5 +384,12 @@ extension UITests {
             let selected = (0 ..< tiles(in: app).count).filter { tiles(in: app).element(boundBy: $0).isSelected }
             #expect(selected == photos, sourceLocation: sourceLocation)
         }
+    }
+}
+
+extension XCUIElement {
+    /// The page of a page indicator: 2 for the value "page 2 of 4".
+    fileprivate var pageNumber: Int? {
+        (value as? String)?.split { !$0.isNumber }.first.flatMap { Int($0) }
     }
 }

@@ -108,6 +108,15 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
   With a wrong path, `xcodebuild` runs 0 tests and still ends with `TEST SUCCEEDED`.
 - The simulator forms no clusters from a real scan. Use a fake library scenario there.
 - If Dark Mode has no effect in any app on the simulator, restart the simulator.
+  `app.backgroundIsDark(besidePhoto:)` checks that a test really runs in Dark Mode. A test without
+  `isDark` does not change the setting, so put the simulator back to light after a stopped run.
+- `performAccessibilityAudit()` works under Swift Testing. Its result changes from run to run for the
+  same screen, and some findings have no element. `ClusterReviewTests` marks each known finding with
+  `withKnownIssue`, and the ones that come and go with `isIntermittent`. After a fix of the app,
+  remove the finding from the list. The test does not see a second finding of a known type in the same
+  area, or a new contrast finding without an element.
+  Run this test together with its suite: Xcode counts a test with a known issue as an expected
+  failure, so a run of this test alone ends in `tools/local_ci.sh ui` with "No test passed".
 
 ## Identifiers
 
@@ -138,4 +147,5 @@ Seen on Xcode 27.3, iOS 27.3:
 | Cancel button of a `confirmationDialog` | Not there: iOS shows the dialog as a popover. Use `app.dismissConfirmationDialog()` |
 | Swipe button and context menu item of a photo tile | Has no identifier of ours. Find the button by its symbol: `app.buttons.containing(.image, identifier: "star")`, and wait until it is hittable. The buttons of the other swipe edge exist too, with no size |
 | Back button of a pushed screen | `BackButton`, set by the system. Use `app.buttons["BackButton"]`: on iPhone Duo it is not in the navigation bar |
+| Page of the fullscreen photo | `app.pageIndicators.firstMatch`, value "page 2 of 4" in the language of the app |
 | Best Shot badge | Find its symbol in the tile: `tile.images["star.fill"]` |
