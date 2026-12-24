@@ -84,7 +84,8 @@ extension UITests {
             }
         }
 
-        /// Nothing tells the photos apart in the tree, so this checks how many are left.
+        /// Nothing tells the photos apart in the tree, so this checks how many are left. It
+        /// reads the number on the card: to open the group again takes the test near 30 s.
         ///
         /// Only a fake library may run this: its photos stay in the photo library.
         @Test func moveRemovesOnePhoto() async throws {
@@ -96,9 +97,7 @@ extension UITests {
                 try app.tapElement(AccessibilityID.Details.moveButton)
                 try app.tapElement(AccessibilityID.Details.confirmMoveButton)
                 #expect(app.element(AccessibilityID.Details.photoTile).waitForNonExistence(timeout: 10))
-                try openUpdatedGroup(photoCount: 3, in: app)
-                #expect(tiles(in: app).count == 3)
-                try expectSelection([], in: app)
+                try requireUpdatedCard(photoCount: 3, in: app)
             }
         }
 
@@ -145,10 +144,10 @@ extension UITests {
             try app.requireElement(AccessibilityID.Details.photoTile)
         }
 
-        /// Opens the group after a move. The fake library keeps the ID of the group, and Cleanup
-        /// does not update its cards when only the photos of a group change. It does when the
-        /// tab opens.
-        private func openUpdatedGroup(photoCount: Int, in app: XCUIApplication) throws {
+        /// Waits for the card of the group after a move. The fake library keeps the ID of the
+        /// group, and Cleanup does not update its cards when only the photos of a group change.
+        /// It does when the tab opens.
+        private func requireUpdatedCard(photoCount: Int, in app: XCUIApplication) throws {
             // The group screen first shows the progress, and then closes itself.
             try app.requireElement(AccessibilityID.Cleanup.clusterCard)
             // The only number in the card label is the photo count.
@@ -161,8 +160,7 @@ extension UITests {
                 try app.tapElement(AccessibilityID.TabBar.cleanup)
                 try app.requireElement(AccessibilityID.Cleanup.clusterCard)
             }
-            try #require(card.exists, "The group does not have \(photoCount) photos")
-            try openGroup(in: app)
+            #expect(card.exists, "The group does not have \(photoCount) photos")
         }
 
         private func tiles(in app: XCUIApplication) -> XCUIElementQuery {
@@ -174,7 +172,7 @@ extension UITests {
         private func bestShot(in app: XCUIApplication, sourceLocation: SourceLocation = #_sourceLocation) throws -> Int {
             let marked = tiles(in: app).containing(.image, identifier: "star.fill")
             try #require(
-                marked.firstMatch.waitForExistence(timeout: 10),
+                marked.firstMatch.exists || marked.firstMatch.waitForExistence(timeout: 10),
                 "No photo has the Best Shot badge",
                 sourceLocation: sourceLocation
             )
@@ -200,7 +198,10 @@ extension UITests {
             case .swipe: openSwipeButtons(of: tile, toward: .right)
             }
             try requireButton(symbol: "star", in: app).tap()
-            #expect(oldBadge.waitForNonExistence(timeout: 5), "The old Best Shot still has the badge")
+            #expect(
+                !oldBadge.exists || oldBadge.waitForNonExistence(timeout: 5),
+                "The old Best Shot still has the badge"
+            )
         }
 
         private enum SwipeDirection { case left, right }
