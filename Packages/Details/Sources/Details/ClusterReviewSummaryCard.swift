@@ -157,7 +157,7 @@ struct ClusterReviewSummaryCard: View {
                         .controlSize(.small)
                 }
                 .font(.appCallout.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(colors.secondary)
                 .transition(.opacity)
             } else if bestShotConfidence == .unresolved {
                 Label {
@@ -165,10 +165,10 @@ struct ClusterReviewSummaryCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: bestShotConfidence.badgeSymbolName)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(colors.secondary)
                 }
                 .font(.appCallout.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(colors.secondary)
                 .transition(.opacity)
             } else {
                 VStack(alignment: .leading, spacing: Spacing.xxSmall) {
@@ -185,7 +185,7 @@ struct ClusterReviewSummaryCard: View {
                     if let reasons = BestShotReasonSummary.text(for: bestShotReasonCodes) {
                         Text(reasons)
                             .font(.appCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(colors.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .transition(.opacity)
                     }
@@ -199,7 +199,7 @@ struct ClusterReviewSummaryCard: View {
                             Image(systemName: "square.and.pencil")
                         }
                         .font(.appCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(colors.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .transition(.opacity)
                     }
@@ -279,7 +279,7 @@ struct ClusterReviewSummaryCard: View {
             }
 
             selectionSummaryText(selectionSummary)
-                .foregroundStyle(selectedCount > 0 ? Color.accent : Color.secondary)
+                .foregroundStyle(selectedCount > 0 ? colors.selection : colors.secondary)
         }
     }
 
@@ -441,7 +441,7 @@ struct ClusterReviewSummaryCard: View {
 
             ClusterReviewStatusContent(title: statusTitle, iconName: statusIconName)
         }
-        .foregroundStyle(statusColor)
+        .foregroundStyle(colors.status(reviewStatus))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(statusTitle))
         .accessibilityHint(Text(DetailsL10n.ClusterReviewSummaryCard.currentCleanupReviewStatus))
@@ -497,16 +497,7 @@ struct ClusterReviewSummaryCard: View {
         }
     }
 
-    private var statusColor: Color {
-        switch reviewStatus {
-        case .notReviewed:
-            colorScheme == .dark ? .primary.opacity(0.85) : .secondary
-        case .needsReReview:
-            .statusNeedsReview
-        case .inReview:
-            .statusInReview
-        case .reviewed:
-            .statusReviewed
-        }
+    private var colors: ClusterReviewCardColors {
+        ClusterReviewCardColors(colorScheme: colorScheme)
     }
 }

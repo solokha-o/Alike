@@ -167,9 +167,8 @@ extension UITests {
         /// The audit of the group with 1 selected photo. A new type of finding in an area fails
         /// the test. A known finding that is fixed also fails it: then remove it from the list.
         ///
-        /// The test does not see a second finding of a known type in the same area, or a contrast
-        /// finding without an element: the audit does not say where that is. The audit does not
-        /// report the intermittent ones in each run, so a fix of those does not fail the test.
+        /// The audit does not report the intermittent ones in each run, so a fix of those does not
+        /// fail the test.
         @Test(arguments: [false, true])
         func accessibilityAuditFindsNothingNew(isDark: Bool) async throws {
             try await withOpenGroup(isDark: isDark) { app in
@@ -179,15 +178,12 @@ extension UITests {
                 let photoFrame = tiles(in: app).firstMatch.frame
                 try #require(app.backgroundIsDark(besidePhoto: photoFrame) == isDark, "The appearance is wrong")
 
+                // The Best Shot badge must fit in the tile, so its text stops growing at xxxLarge.
                 let known = [
-                    AuditFinding(.contrast, in: .moveButton),
-                    AuditFinding(.dynamicType, in: .photoTile),
+                    AuditFinding(.dynamicType, in: .badge),
                 ]
                 // In light mode, iPhone 17 reports the badge, but its text is black on a light background.
-                let intermittent = [
-                    AuditFinding(.contrast, in: .summary),
-                    AuditFinding(.contrast, in: .unknown),
-                ] + (isDark ? [] : [AuditFinding(.contrast, in: .photoTile)])
+                let intermittent = isDark ? [] : [AuditFinding(.contrast, in: .badge)]
                 let findings = try auditFindings(in: app)
                 for finding in known + intermittent {
                     withKnownIssue("\(finding)", isIntermittent: intermittent.contains(finding)) {
@@ -202,8 +198,8 @@ extension UITests {
 
         /// The texts that the audit reports have no identifier, so their place names them.
         private struct AuditFinding: Hashable, CustomStringConvertible {
-            /// `unknown` is a finding without an element.
-            enum Area { case summary, photoTile, moveButton, other, unknown }
+            /// `badge` is the text of the Best Shot badge, and `unknown` is a finding without an element.
+            enum Area { case summary, photoTile, badge, moveButton, other, unknown }
 
             private let type: UInt64
             private let area: Area
@@ -229,7 +225,9 @@ extension UITests {
                 guard let element, element.exists else { return .unknown }
                 let frame = element.frame
                 if moveButton.contains(frame) { return .moveButton }
-                if photos.contains(where: { $0.contains(frame) }) { return .photoTile }
+                if photos.contains(where: { $0.contains(frame) }) {
+                    return element.elementType == .staticText ? .badge : .photoTile
+                }
                 return frame.minY >= barBottom && frame.maxY <= gridTop ? .summary : .other
             }
 

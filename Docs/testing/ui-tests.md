@@ -118,7 +118,7 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
   same screen, and some findings have no element. `ClusterReviewTests` marks each known finding with
   `withKnownIssue`, and the ones that come and go with `isIntermittent`. After a fix of the app,
   remove the finding from the list. The test does not see a second finding of a known type in the same
-  area, or a new contrast finding without an element.
+  area.
   Run this test together with its suite: Xcode counts a test with a known issue as an expected
   failure, so a run of this test alone ends in `tools/local_ci.sh ui` with "No test passed".
 

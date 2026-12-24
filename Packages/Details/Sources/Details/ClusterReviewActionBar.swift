@@ -46,6 +46,8 @@ struct ClusterReviewActionBar: View {
             .frame(maxWidth: .infinity)
         }
         .alikeGlassButton(isProminent: true, usesGlass: usesGlass)
+        // White text on the app accent is too pale in both appearances.
+        .tint(.accentHighContrast)
         .disabled(isDeleting)
         .accessibilityHint(Text(DetailsL10n.Common.moveCurrentlySelectedPhotosRecently))
         .accessibilityIdentifier(AccessibilityID.Details.moveButton)

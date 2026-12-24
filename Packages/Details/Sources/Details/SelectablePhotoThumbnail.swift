@@ -54,24 +54,7 @@ struct SelectablePhotoThumbnail: View {
                 }
                 .overlay(alignment: .topLeading) {
                     if isBestShot {
-                        Label {
-                            Text(bestShotConfidence.badgeTitle)
-                                .foregroundStyle(.primary)
-                                .lineLimit(2)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        } icon: {
-                            Image(systemName: bestShotConfidence.badgeSymbolName)
-                                .foregroundStyle(Color.heroGold)
-                        }
-                            .font(.caption.bold())
-                            .padding(.horizontal, Spacing.xSmall)
-                            .padding(.vertical, Spacing.xxSmall)
-                            .background(.regularMaterial, in: Capsule())
-                            .overlay {
-                                Capsule()
-                                    .stroke(Color.heroGold.opacity(0.7), lineWidth: 1)
-                            }
+                        BestShotBadge(confidence: bestShotConfidence)
                             .padding(Spacing.xSmall)
                             .transition(bestShotBadgeTransition)
                     }
