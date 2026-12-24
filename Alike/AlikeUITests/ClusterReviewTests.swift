@@ -144,9 +144,6 @@ extension UITests {
 
         /// From right to left, the drag that opens Select goes to the right. In
         /// English, that drag opens Make Best Shot.
-        ///
-        /// The Move title has a fixed font size today, so it is not larger here: the audit test
-        /// has that as a known issue. This check covers xxxLarge when the app scales the title.
         @Test func arabicWithLargeTextMirrorsTheSwipeAndFitsTheMoveButton() async throws {
             try await withOpenGroup(usesXXXLargeText: true, isRightToLeft: true) { app in
                 // The badge text does scale: it is about 14 pt high at the default size, and 25 pt here.
@@ -184,12 +181,12 @@ extension UITests {
 
                 let known = [
                     AuditFinding(.contrast, in: .moveButton),
-                    AuditFinding(.dynamicType, in: .moveButton),
-                    AuditFinding(.textClipped, in: .photoTile),
+                    AuditFinding(.dynamicType, in: .photoTile),
                 ]
                 let intermittent = [
                     AuditFinding(.contrast, in: .summary),
-                    AuditFinding(.dynamicType, in: .summary),
+                    // Only on iPhone 17: the badge is black on a light background.
+                    AuditFinding(.contrast, in: .photoTile),
                     AuditFinding(.contrast, in: .unknown),
                 ]
                 let findings = try auditFindings(in: app)
