@@ -183,12 +183,11 @@ extension UITests {
                     AuditFinding(.contrast, in: .moveButton),
                     AuditFinding(.dynamicType, in: .photoTile),
                 ]
+                // In light mode, iPhone 17 reports the badge, but its text is black on a light background.
                 let intermittent = [
                     AuditFinding(.contrast, in: .summary),
-                    // Only on iPhone 17: the badge is black on a light background.
-                    AuditFinding(.contrast, in: .photoTile),
                     AuditFinding(.contrast, in: .unknown),
-                ]
+                ] + (isDark ? [] : [AuditFinding(.contrast, in: .photoTile)])
                 let findings = try auditFindings(in: app)
                 for finding in known + intermittent {
                     withKnownIssue("\(finding)", isIntermittent: intermittent.contains(finding)) {
