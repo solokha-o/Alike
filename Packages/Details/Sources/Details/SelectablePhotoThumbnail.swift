@@ -54,7 +54,7 @@ struct SelectablePhotoThumbnail: View {
                 }
                 .overlay(alignment: .topLeading) {
                     if isBestShot {
-                        BestShotBadge(confidence: bestShotConfidence)
+                        BestShotBadge(title: bestShotConfidence.badgeTitle, symbolName: bestShotConfidence.badgeSymbolName)
                             .padding(Spacing.xSmall)
                             .transition(bestShotBadgeTransition)
                     }

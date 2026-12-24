@@ -7,18 +7,19 @@ import SwiftUI
 /// the text grows up to xxxLarge, and a long title gets a smaller font instead of
 /// an ellipsis. VoiceOver reads the title from the tile.
 struct BestShotBadge: View {
-    let confidence: BestShotConfidence
+    let title: String
+    let symbolName: String
 
     var body: some View {
         Label {
-            Text(confidence.badgeTitle)
+            Text(title)
                 .foregroundStyle(.primary)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: confidence.badgeSymbolName)
+            Image(systemName: symbolName)
                 .foregroundStyle(Color.heroGold)
         }
         .font(.caption.bold())
