@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 import XCUIAutomation
@@ -64,5 +65,31 @@ extension XCUIApplication {
             swipeUp(velocity: .slow)
         }
         return element(identifier).exists
+    }
+
+    /// Reads the color of the left screen edge next to a photo, where nothing covers the
+    /// background. A Dark Mode test needs this: sometimes the setting has no effect in the app.
+    func backgroundIsDark(besidePhoto photo: CGRect) throws -> Bool {
+        let screenshot = try #require(screenshot().image.cgImage)
+        let scale = CGFloat(screenshot.width) / frame.width
+        let edge = CGRect(x: 2, y: photo.minY, width: 4, height: photo.height)
+            .applying(CGAffineTransform(scaleX: scale, y: scale))
+        let background = try #require(screenshot.cropping(to: edge))
+
+        // One gray pixel holds the average color.
+        var gray: UInt8 = 0
+        try withUnsafeMutableBytes(of: &gray) { pixel in
+            let context = try #require(CGContext(
+                data: pixel.baseAddress,
+                width: 1,
+                height: 1,
+                bitsPerComponent: 8,
+                bytesPerRow: 1,
+                space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGImageAlphaInfo.none.rawValue
+            ))
+            context.draw(background, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        return gray < 128
     }
 }

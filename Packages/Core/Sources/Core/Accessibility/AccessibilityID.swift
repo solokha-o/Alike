@@ -49,6 +49,8 @@ public enum AccessibilityID {
         public static let moveButton = "details.clusterReview.moveButton"
         public static let confirmMoveButton = "details.moveConfirmation.moveButton"
         public static let cancelMoveButton = "details.moveConfirmation.cancelButton"
+        /// The fullscreen photo of the group review. The screenshot cleanup screen opens the same view.
+        public static let pagerCloseButton = "details.photoPager.closeButton"
     }
 
     public enum Paywall {
