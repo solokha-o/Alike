@@ -10,9 +10,10 @@ import Storage
 /// The dependencies of one fake library scenario, built from the public Core mocks.
 ///
 /// Every store is in memory: a fake session never writes Core Data, the JSON files
-/// in Application Support, or the widget snapshot, and it never deletes a photo.
-/// Scan counts go to their own `UserDefaults` suite. Enhancement edits only the
-/// drawn album photos on the simulator and is off on a device.
+/// in Application Support, or the widget snapshot. A cleanup changes only the lists in
+/// `FakePhotoLibrary`: no photo is deleted.
+/// Scan counts and settings go to their own `UserDefaults` suites. Enhancement edits
+/// only the drawn album photos on the simulator and is off on a device.
 final class FakeLibraryEnvironment {
     /// The scenario named by the launch arguments, or `nil` for the real library.
     static let current: FakeLibraryEnvironment? = {
@@ -22,11 +23,21 @@ final class FakeLibraryEnvironment {
             }
             return nil
         }
+        let photoAccess = FakePhotoAccess.fromLaunchArguments()
+        if photoAccess == nil,
+           let rawValue = UserDefaults.standard.string(forKey: FakeLibraryScenario.photoAccessLaunchArgumentKey)
+        {
+            AppLog.ui.error("Fake library: unknown photo access \(rawValue), the scenario's own is used")
+        }
         let environment = FakeLibraryEnvironment(
             scenario: scenario,
-            isPremium: FakeLibraryScenario.isPremiumFromLaunchArguments()
+            isPremium: FakeLibraryScenario.isPremiumFromLaunchArguments(),
+            photoAccess: photoAccess
         )
-        AppLog.ui.info("Fake library: \(scenario.rawValue), premium \(environment.isPremium)")
+        AppLog.ui.info("""
+        Fake library: \(scenario.rawValue), premium \(environment.isPremium), \
+        photo access \(environment.photoAccess.rawValue)
+        """)
         return environment
     }()
 
@@ -35,16 +46,19 @@ final class FakeLibraryEnvironment {
 
     let scenario: FakeLibraryScenario
     let isPremium: Bool
+    /// The photo access at launch.
+    let photoAccess: FakePhotoAccess
     /// `false` in tests: an access prompt there has no one to answer it.
     let requestsPhotoAccess: Bool
 
     let permissionManager: MockPhotoPermissionManager
     let repository = MockPhotoClusterRepository()
-    let analysisService = MockPhotoAnalysisService()
+    let photoLibrary: FakePhotoLibrary
     let reviewRepository = MockClusterReviewStateRepository()
     let categoryRepository = MockCleanupCategorySnapshotRepository()
     let sessionRepository = MockCleanupSessionRepository()
-    /// Never finishes in the `store` scenario; see `HoldingPhotoCleanupService`.
+    /// `photoLibrary`, but the `store` scenario never finishes a cleanup; see
+    /// `HoldingPhotoCleanupService`.
     let cleanupService: any PhotoCleanupService
     let historyRepository = MockCleanupHistoryRepository()
     let qualityAnalyzer = MockPhotoQualityAnalyzer()
@@ -55,37 +69,51 @@ final class FakeLibraryEnvironment {
     /// Scan counts of the fake session only, so a fake rescan does not use the
     /// real free scans. Emptied when the environment is made.
     let scanUsageRepository: UserDefaultsScanUsageRepository
+    /// The `@AppStorage` settings and the saved Premium status of the fake session.
+    /// Emptied when the environment is made, so a session starts with the defaults.
+    let settingsDefaults: UserDefaults
 
     private(set) var clusters: [PhotoCluster] = []
-    private(set) var categoryAssets: [PHAsset] = []
     private var preparation: Task<Void, Never>?
 
-    /// - Parameter scanUsageSuiteName: Tests pass their own, so parallel tests do not
-    ///   empty each other's counts.
+    /// - Parameters:
+    ///   - photoAccess: `nil` keeps the scenario's own.
+    ///   - scanUsageSuiteName: Tests pass their own, so parallel tests do not empty
+    ///     each other's counts.
+    ///   - settingsSuiteName: Tests that read the settings pass their own too.
     init(
         scenario: FakeLibraryScenario,
         isPremium: Bool,
+        photoAccess: FakePhotoAccess? = nil,
         requestsPhotoAccess: Bool = true,
-        scanUsageSuiteName: String = FakeLibraryEnvironment.scanUsageSuiteName
+        scanUsageSuiteName: String = FakeLibraryEnvironment.scanUsageSuiteName,
+        settingsSuiteName: String = FakeLibraryEnvironment.settingsSuiteName
     ) {
         self.scenario = scenario
         self.isPremium = isPremium
         self.requestsPhotoAccess = requestsPhotoAccess
-        permissionManager = MockPhotoPermissionManager(
-            authorizationStatus: scenario.hasPhotoAccess ? .authorized : .denied
+        let photoAccess = photoAccess ?? scenario.defaultPhotoAccess
+        self.photoAccess = photoAccess
+        permissionManager = MockPhotoPermissionManager(authorizationStatus: photoAccess.authorizationStatus)
+        if photoAccess == .notDetermined {
+            permissionManager.requestAuthorizationResult = .authorized
+        }
+        let photoLibrary = FakePhotoLibrary(clusterRepository: repository, categoryRepository: categoryRepository)
+        self.photoLibrary = photoLibrary
+        cleanupService = scenario == .store ? HoldingPhotoCleanupService() : photoLibrary
+        scanUsageRepository = UserDefaultsScanUsageRepository(
+            defaults: Self.makeEmptyDefaults(suiteName: scanUsageSuiteName)
         )
-        cleanupService = scenario == .store ? HoldingPhotoCleanupService() : MockPhotoCleanupService()
-        scanUsageRepository = Self.makeEmptyScanUsageRepository(suiteName: scanUsageSuiteName)
+        settingsDefaults = Self.makeEmptyDefaults(suiteName: settingsSuiteName)
     }
 
     nonisolated static let scanUsageSuiteName = "com.alike.fake-library.scan-usage"
+    nonisolated static let settingsSuiteName = "com.alike.fake-library.settings"
 
-    private nonisolated static func makeEmptyScanUsageRepository(
-        suiteName: String
-    ) -> UserDefaultsScanUsageRepository {
+    private nonisolated static func makeEmptyDefaults(suiteName: String) -> UserDefaults {
         let defaults = UserDefaults(suiteName: suiteName) ?? .standard
         defaults.removePersistentDomain(forName: suiteName)
-        return UserDefaultsScanUsageRepository(defaults: defaults)
+        return defaults
     }
 
     /// Premium access for every fake screen. It replaces the StoreKit answer for
@@ -107,7 +135,7 @@ final class FakeLibraryEnvironment {
     /// A workspace that reads and writes only this environment's mocks.
     func makeWorkspace() -> CleanupWorkspaceModel {
         CleanupWorkspaceModel(
-            analysisService: analysisService,
+            analysisService: photoLibrary,
             repository: repository,
             reviewRepository: reviewRepository,
             cleanupCategoryRepository: categoryRepository,
@@ -134,7 +162,10 @@ final class FakeLibraryEnvironment {
     }
 
     private func load() async {
-        guard scenario.hasPhotoAccess else { return }
+        if scenario == .freeScanLimitReached {
+            await useAllFreeScans()
+        }
+        guard photoAccess != .denied else { return }
         let photoFolder = scenario == .store ? FakeLibraryPhotoStore.photoFolderFromEnvironment() : nil
         if scenario == .store, photoFolder == nil {
             AppLog.ui.error("Fake library: store needs \(FakeLibraryPhotoStore.photoFolderEnvironmentKey)")
@@ -145,28 +176,16 @@ final class FakeLibraryEnvironment {
             photoFolder: photoFolder
         )
         clusters = Self.makeClusters(for: scenario, from: assets)
-        categoryAssets = Array(assets.suffix(min(scenario.categoryPhotoCount, assets.count)))
+        await photoLibrary.fill(
+            clusters: clusters,
+            categoryAssets: Self.makeCategoryAssets(for: scenario, from: assets)
+        )
 
-        await repository.setLoadClustersResult(.success(clusters))
-        await repository.setGetLastScanDateResult(Self.referenceDate)
+        if scenario.hasCompletedScan {
+            await photoLibrary.saveToRepositories()
+            await repository.setGetLastScanDateResult(Self.referenceDate)
+        }
         await repository.setLibraryFingerprint(token: Data([0xFA, 0x4E]), imageAssetCount: assets.count)
-        await analysisService.setAnalyzePhotoLibraryResult(.success(clusters))
-        await analysisService.setLoadAssetsResult(.success(categoryAssets))
-
-        let snapshots = makeCategorySnapshots()
-        await categoryRepository.setStoredSnapshots(snapshots)
-        await analysisService.setSummarizeCleanupCategoriesResult(.success(
-            CleanupCategoryKind.allCases.compactMap { kind in
-                snapshots[kind].map {
-                    CleanupCategorySummary(
-                        kind: kind,
-                        assetCount: $0.assetCount,
-                        estimatedSavingsBytes: $0.estimatedSavingsBytes
-                    )
-                }
-            }
-        ))
-
         if scenario == .afterCleanup {
             await seedFinishedReviews()
         }
@@ -180,6 +199,13 @@ final class FakeLibraryEnvironment {
                 reviewedClusters: states.values.count { $0.status == .reviewed },
                 estimatedSavingsBytes: states.values.reduce(0) { $0 + $1.estimatedSavingsBytes }
             ))
+        }
+    }
+
+    /// Counts the scans in the current month, because the Scanner reads the real date.
+    private func useAllFreeScans() async {
+        for _ in 0 ..< PremiumAccessPolicy.monthlyFreeScanLimit {
+            _ = await scanUsageRepository.recordCompletedScan(at: Date())
         }
     }
 
@@ -230,29 +256,16 @@ final class FakeLibraryEnvironment {
         UUID(uuidString: String(format: "FA4E0000-0000-4000-8000-%012d", index)) ?? UUID()
     }
 
-    private func makeCategorySnapshots() -> [CleanupCategoryKind: CleanupCategorySnapshot] {
-        Self.makeCategorySnapshots(from: categoryAssets)
-    }
-
-    static func makeCategorySnapshots(
-        from categoryAssets: [PHAsset]
-    ) -> [CleanupCategoryKind: CleanupCategorySnapshot] {
-        guard !categoryAssets.isEmpty else { return [:] }
-        // `MockPhotoAnalysisService.loadAssets(for:)` returns 1 list for every
-        // category, so both categories hold the same photos: each card's count
-        // then matches what its screen shows.
-        var snapshots: [CleanupCategoryKind: CleanupCategorySnapshot] = [:]
-        for kind in CleanupCategoryKind.allCases {
-            let assets = categoryAssets
-            snapshots[kind] = CleanupCategorySnapshot(
-                kind: kind,
-                localIdentifiers: assets.map(\.localIdentifier),
-                assetCount: assets.count,
-                estimatedSavingsBytes: Int64(assets.count) * 2_400_000,
-                refreshedAt: referenceDate
-            )
-        }
-        return snapshots
+    /// The last photos of the library, apart from the groups. Each category gets its own.
+    static func makeCategoryAssets(
+        for scenario: FakeLibraryScenario,
+        from assets: [PHAsset]
+    ) -> [CleanupCategoryKind: [PHAsset]] {
+        let categoryAssets = assets.suffix(scenario.categoryPhotoCount)
+        return [
+            .screenshots: Array(categoryAssets.prefix(FakeLibraryScenario.screenshotCount)),
+            .blurredPhotos: Array(categoryAssets.dropFirst(FakeLibraryScenario.screenshotCount)),
+        ]
     }
 
     /// Half of the groups reviewed and cleaned, with matching history and session.

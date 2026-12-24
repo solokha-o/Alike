@@ -40,6 +40,16 @@
                ReferencedContainer = "container:Alike.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "4010CA7A2000000000000006"
+               BuildableName = "AlikeUITests.xctest"
+               BlueprintName = "AlikeUITests"
+               ReferencedContainer = "container:Alike.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

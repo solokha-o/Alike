@@ -41,6 +41,8 @@ struct FakeLibraryScenarioTests {
         (.afterCleanup, 6, 5),
         (.noPhotosAccess, 0, 0),
         (.store, 12, 4),
+        (.firstLaunch, 3, 4),
+        (.freeScanLimitReached, 1, 4),
     ])
     func testScenarioShape(scenario: FakeLibraryScenario, clusterCount: Int, largestCluster: Int) {
         let assets = (0 ..< 80).map { FakeLibraryTestAsset("asset-\($0)") }
@@ -113,6 +115,60 @@ struct FakeLibraryScenarioTests {
         #expect(!environment.permissionManager.isAuthorized)
     }
 
+    @Test func testPhotoAccessArgument() throws {
+        let defaults = try makeDefaults()
+        #expect(FakePhotoAccess.fromLaunchArguments(defaults) == nil)
+        defaults.set("some", forKey: FakeLibraryScenario.photoAccessLaunchArgumentKey)
+        #expect(FakePhotoAccess.fromLaunchArguments(defaults) == nil)
+        defaults.set("limited", forKey: FakeLibraryScenario.photoAccessLaunchArgumentKey)
+        #expect(FakePhotoAccess.fromLaunchArguments(defaults) == .limited)
+    }
+
+    /// The argument wins over the scenario's own access, for any scenario.
+    @Test(arguments: FakePhotoAccess.allCases)
+    func testPhotoAccessArgumentReplacesTheScenarioAccess(photoAccess: FakePhotoAccess) {
+        for scenario in [FakeLibraryScenario.oneCluster, .noPhotosAccess, .firstLaunch] {
+            let environment = FakeLibraryEnvironment(scenario: scenario, isPremium: false, photoAccess: photoAccess)
+            #expect(environment.permissionManager.authorizationStatus == photoAccess.authorizationStatus, "\(scenario)")
+        }
+        let environment = FakeLibraryEnvironment(scenario: .oneCluster, isPremium: false)
+        #expect(environment.permissionManager.authorizationStatus == .authorized)
+    }
+
+    /// Welcome asks once, and the answer opens the app.
+    @Test func testFirstLaunchStartsAtWelcomeWithoutAScan() async {
+        let environment = FakeLibraryEnvironment(scenario: .firstLaunch, isPremium: false, requestsPhotoAccess: false)
+        let router = AppRouter(permissionManager: environment.permissionManager)
+        await environment.prepare()
+        await router.completeLaunch()
+
+        #expect(router.currentRoute == .welcome(.permissionRequest))
+        #expect(await environment.repository.getLastScanDate() == nil)
+        #expect(await environment.permissionManager.requestAuthorization() == .authorized)
+        #expect(environment.permissionManager.isAuthorized)
+    }
+
+    @Test(arguments: [true, false])
+    func testFreeScanLimitStopsOnlyAFreeUser(isPremium: Bool) async throws {
+        let suiteName = "FakeLibraryScenarioTests.scanUsage.\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suiteName) }
+        let environment = FakeLibraryEnvironment(
+            scenario: .freeScanLimitReached,
+            isPremium: isPremium,
+            requestsPhotoAccess: false,
+            scanUsageSuiteName: suiteName
+        )
+        await environment.prepare()
+
+        let usage = try #require(await environment.scanUsageRepository.loadMonthlyUsage(at: Date()))
+        #expect(usage.remainingFreeScans == 0)
+        let decision = environment.premiumAccess.access(
+            to: .unlimitedScans,
+            context: .scan(completedThisMonth: usage.completedScanCount)
+        )
+        #expect(decision.isAllowed == isPremium)
+    }
+
     /// The fake answer replaces StoreKit's, so `NO` is free even with a sandbox
     /// subscription, and it matches what `AppComposition` hands to the screens.
     @Test(arguments: [true, false])
@@ -141,6 +197,41 @@ struct FakeLibraryScenarioTests {
         #expect(await next.scanUsageRepository.loadMonthlyUsage(at: date) == nil)
     }
 
+    /// A fake session must not read or change the real settings, and the next one
+    /// starts with the defaults again.
+    @Test func testSettingsStayOutOfTheRealDefaults() {
+        let suiteName = "FakeLibraryScenarioTests.settings.\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suiteName) }
+        let key = "FakeLibraryScenarioTests.\(UUID().uuidString)"
+        let environment = FakeLibraryEnvironment(scenario: .oneCluster, isPremium: false, settingsSuiteName: suiteName)
+        let defaults = AppComposition.appStorageDefaults(fake: environment)
+        defaults.set("high", forKey: key)
+
+        #expect(defaults === environment.settingsDefaults)
+        #expect(UserDefaults.standard.object(forKey: key) == nil)
+
+        let next = FakeLibraryEnvironment(scenario: .oneCluster, isPremium: false, settingsSuiteName: suiteName)
+        #expect(next.settingsDefaults.object(forKey: key) == nil)
+    }
+
+    @Test func testNoFakeLibraryKeepsTheRealSettings() {
+        #expect(AppComposition.appStorageDefaults(fake: nil) === UserDefaults.standard)
+        #expect(AppComposition.appStorageDefaults() === UserDefaults.standard)
+    }
+
+    /// The paywall store of a fake session saves the Premium status in its own settings.
+    @Test func testPremiumStatusIsSavedInTheFakeSettings() async {
+        let suiteName = "FakeLibraryScenarioTests.settings.\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suiteName) }
+        let key = AppPreferenceKey.Premium.subscriptionEntitlement
+        let environment = FakeLibraryEnvironment(scenario: .oneCluster, isPremium: false, settingsSuiteName: suiteName)
+        #expect(environment.settingsDefaults.data(forKey: key) == nil)
+
+        await AppComposition.makeSubscriptionStore(fake: environment).refreshEntitlements()
+
+        #expect(environment.settingsDefaults.data(forKey: key) != nil)
+    }
+
     /// What `RootView` gets from `AppComposition`: the fake stores in fake mode, the
     /// shipped ones otherwise.
     @Test func testCompositionHandsTheFakeStoresToTheScreens() {
@@ -165,20 +256,6 @@ struct FakeLibraryScenarioTests {
         #expect(AppComposition.makeLocalAppDataDeleter(fake: environment) is FakeLibraryDataDeleter)
     }
 
-    /// Each category card counts the photos its screen shows: the mock returns 1
-    /// list for any category.
-    @Test func testCategoryCountsMatchTheirScreens() {
-        let shown = (0 ..< 6).map { FakeLibraryTestAsset("category-\($0)") }
-        let snapshots = FakeLibraryEnvironment.makeCategorySnapshots(from: shown)
-
-        #expect(Set(snapshots.keys) == Set(CleanupCategoryKind.allCases))
-        for snapshot in snapshots.values {
-            #expect(snapshot.assetCount == shown.count)
-            #expect(snapshot.localIdentifiers == shown.map(\.localIdentifier))
-        }
-        #expect(FakeLibraryEnvironment.makeCategorySnapshots(from: []).isEmpty)
-    }
-
     @Test func testDrawnPhotosAreJPEGs() {
         let data = FakeLibraryPhotoStore.photoData(index: 5)
         #expect(data.count > 10_000)
@@ -196,7 +273,7 @@ struct FakeLibraryScenarioTests {
     }
 }
 
-private final class FakeLibraryTestAsset: PHAsset, @unchecked Sendable {
+final class FakeLibraryTestAsset: PHAsset, @unchecked Sendable {
     private let identifier: String
 
     init(_ identifier: String) {

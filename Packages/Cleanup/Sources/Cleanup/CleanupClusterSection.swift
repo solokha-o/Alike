@@ -121,6 +121,7 @@ private struct CleanupClusterCard: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text(clusterAccessibilityLabel))
             .accessibilityHint(Text(CleanupL10n.Main.openThisClusterReviewPhotos))
+            .accessibilityIdentifier(AccessibilityID.Cleanup.clusterCard)
 #if os(iOS)
             if imageLoadState.phase == .failed {
                 PhotoLoadFailureView {

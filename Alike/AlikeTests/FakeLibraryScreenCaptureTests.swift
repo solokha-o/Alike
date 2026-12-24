@@ -3,7 +3,6 @@ import Core
 import Launch
 import Photos
 import PurchasesUI
-import Scanner
 import Settings
 import SwiftUI
 import Testing
@@ -12,6 +11,7 @@ import Welcome
 @testable import Alike
 @testable import Cleanup
 @testable import Details
+@testable import Scanner
 
 /// Draws every main screen with fake library data, for the iPad layout audit.
 ///
@@ -78,6 +78,110 @@ struct FakeLibraryScreenCaptureTests {
                 )
             )
         }
+    }
+
+    /// The tab 1 live estimate and "Next step" card (slice 2). Runs only with the debug
+    /// switch: export `TEST_RUNNER_ALIKE_SHOW_TAB1_NEXT_STEP=1` with the screenshot
+    /// folder. Without it the test is skipped, so the iPad capture sets stay as they are.
+    /// A free user sees only similar-photo bytes; AX5 checks that nothing is cut.
+    @Test(
+        .enabled(if: ScannerFeatureFlags.showsNextStepCard, "Export TEST_RUNNER_ALIKE_SHOW_TAB1_NEXT_STEP=1"),
+        arguments: [
+            (false, DynamicTypeSize.large),
+            (true, .large),
+            (false, .accessibility5),
+        ]
+    )
+    func testScannerLiveHero(isPremium: Bool, typeSize: DynamicTypeSize) async throws {
+        let (environment, workspace) = try await prepared(.manyClusters, isPremium: isPremium)
+        let suffix = (isPremium ? "-premium" : "-free") + (typeSize.isAccessibilitySize ? "-ax5" : "")
+        try await capture("scanner-live-hero\(suffix)") {
+            ScannerView(
+                workspace: workspace,
+                sensitivity: .constant(.medium),
+                viewModel: ScannerViewModel(
+                    workspace: workspace,
+                    premiumAccess: environment.premiumAccess,
+                    scanUsageRepository: environment.scanUsageRepository,
+                    premiumPromptHistoryRepository: environment.premiumPromptRepository
+                )
+            )
+            .environment(\.dynamicTypeSize, typeSize)
+        }
+    }
+
+    /// Slice 3: the "all clean" tip after a scan that found nothing, and the
+    /// `cleanupSuccess` reaction in the hero. The reaction is drawn on the hero alone,
+    /// because a capture cannot finish a cleanup after tab 1 loads.
+    @Test(.enabled(if: ScannerFeatureFlags.showsNextStepCard, "Export TEST_RUNNER_ALIKE_SHOW_TAB1_NEXT_STEP=1"))
+    func testScannerAllCleanAndCelebration() async throws {
+        let (environment, workspace) = try await prepared(.empty)
+        try await capture("scanner-all-clean-tip") {
+            ScannerView(
+                workspace: workspace,
+                sensitivity: .constant(.medium),
+                viewModel: ScannerViewModel(
+                    workspace: workspace,
+                    premiumAccess: environment.premiumAccess,
+                    scanUsageRepository: environment.scanUsageRepository,
+                    premiumPromptHistoryRepository: environment.premiumPromptRepository
+                )
+            )
+        }
+
+        let record = CleanupCompletionRecord(sourceClusterID: UUID(), deletedCount: 12, estimatedSavingsBytes: 48_000_000)
+        let cue = try #require(ScannerCleanupCelebration.cue(latest: record, lastSeenID: nil))
+        let presentation = ScannerHomePresentation.resolve(
+            state: .completed(ScanSummary(
+                clusterCount: 0,
+                cleanupCategoryCandidateCount: 0,
+                estimatedSavingsBytes: 0,
+                completedAt: Date()
+            )),
+            hasLibraryChanged: false,
+            hasCompletedScanBaseline: true,
+            scanEventID: UUID()
+        )
+        try await capture("scanner-cleanup-celebration", settle: .seconds(1)) {
+            ScrollView {
+                ScannerHomeHero(presentation: presentation, celebrationCue: cue) { _ in }
+                    .padding()
+            }
+        }
+    }
+
+    /// Tab 1 appear time for the Notion card, slice 3 (acceptance 11): the time from
+    /// a new window to its first drawn frame, 15 times, with 55 groups. Run it once with
+    /// and once without `TEST_RUNNER_ALIKE_SHOW_TAB1_NEXT_STEP=1` and compare the
+    /// printed medians. A simulator number is not the device number.
+    @Test func testScannerAppearTime() async throws {
+        let (environment, workspace) = try await prepared(.manyClusters)
+        try await ScreenCaptureHost.prepareScene()
+        let clock = ContinuousClock()
+        var samples: [Duration] = []
+        for _ in 0 ..< 15 {
+            let start = clock.now
+            let host = try ScreenCaptureHost {
+                ScannerView(
+                    workspace: workspace,
+                    sensitivity: .constant(.medium),
+                    viewModel: ScannerViewModel(
+                        workspace: workspace,
+                        premiumAccess: environment.premiumAccess,
+                        scanUsageRepository: environment.scanUsageRepository,
+                        premiumPromptHistoryRepository: environment.premiumPromptRepository
+                    )
+                )
+            }
+            host.draw()
+            samples.append(clock.now - start)
+            host.close()
+        }
+        let sorted = samples.sorted()
+        let median = sorted[sorted.count / 2]
+        let flag = ScannerFeatureFlags.showsNextStepCard ? "on" : "off"
+        print("ALIKE_TAB1_APPEAR flag=\(flag) median=\(median) min=\(sorted[0]) max=\(sorted[sorted.count - 1])")
+        #expect(median < .seconds(2))
     }
 
     // MARK: - Cleanup

@@ -157,7 +157,8 @@ Skills/GitFlow/ios-git-flow/scripts/bump-ios-version.sh \
 ## 2. Code validation
 
 - [ ] `tools/full` green — whitespace, every package's tests, the full app
-      compile gate with `xcodebuild -scheme Alike`, and `AlikeTests`.
+      compile gate with `xcodebuild -scheme Alike`, `AlikeTests`, and the UI
+      smoke test.
 - [ ] `tools/release-check X.Y.Z N` green — version check, bundle validation,
       Release archive, no-upload IPA export, and the DEBUG-only switch scan.
 - [ ] The lifetime paywall option stays hidden until Experiment B starts on
@@ -166,8 +167,19 @@ Skills/GitFlow/ios-git-flow/scripts/bump-ios-version.sh \
       or IPA contains `-ShowLifetimeOption`, the DEBUG-only launch argument of
       `PaywallFeatureFlags.showsLifetimeOption`. Set
       `ALIKE_ALLOW_LIFETIME_OPTION=1` only for the release that the owner approves
-      to ship the option; the report then records the step as skipped. When the
-      flag is removed from the code, remove the step and this item.
+      to ship the option (`tools/full` reads it too); the scan then accepts that literal and still checks the
+      others. When the flag is removed from the code, remove its entry from
+      `RELEASE_FLAGS` and this item.
+- [ ] The tab 1 "Next step" card stays hidden until the release after
+      16.01.2027 (not on the day window 2 of the lifetime experiment starts).
+      The same step fails when the Release archive or IPA contains
+      `-ShowTab1NextStep`, the DEBUG-only launch argument of
+      `ScannerFeatureFlags.showsNextStepCard`. Set
+      `ALIKE_ALLOW_TAB1_NEXT_STEP=1` only for the release that the owner approves
+      to ship the card.
+- [ ] The fake library (`-AlikeFakeLibrary`, a DEBUG test mode) is not in the
+      app. The same step fails when `AlikeFake` is in the archive or IPA. It has
+      no override.
 - [ ] No leftover debug flags, premium overrides or test endpoints.
 - [ ] Dead code: run `periphery scan` from the repository root (config:
       `.periphery.yml`). File a card for each finding. Do not delete code in

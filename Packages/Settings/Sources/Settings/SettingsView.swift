@@ -265,6 +265,7 @@ public struct SettingsView: View {
             }
             .disabled(viewModel.isUpdatingCleanupReminder)
             .accessibilityHint(Text(SettingsL10n.Main.enableWeeklyReminderComeBack))
+            .accessibilityIdentifier(AccessibilityID.Settings.reminderToggle)
 
             if viewModel.cleanupReminderState.authorizationStatus == .denied {
                 Text(SettingsL10n.Main.notificationsTurnedOffAlikeEnable)
@@ -303,6 +304,7 @@ public struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(Text(SettingsL10n.Main.openPremiumDetailsCustomCleanup))
+                .accessibilityIdentifier(AccessibilityID.Settings.customizeReminderButton)
             } else {
                 HStack {
                     Label {
@@ -376,6 +378,7 @@ public struct SettingsView: View {
                 Text(SettingsL10n.Main.sensitivity)
             }
             .accessibilityHint(Text(SettingsL10n.Main.higherSensitivityFindsMoreSimilar))
+            .accessibilityIdentifier(AccessibilityID.Settings.sensitivityPicker)
             .onChange(of: sensitivity) { _, _ in
                 needsRescan = viewModel.rescanRequiredAfterSensitivityChange()
             }
@@ -403,6 +406,7 @@ public struct SettingsView: View {
             .alikeAnimation(.appInteractive, value: resetBestShotPersonalizationModel.isResetting)
             .disabled(resetBestShotPersonalizationModel.isResetting)
             .accessibilityHint(Text(SettingsL10n.Main.forgetWhatAlikeLearnedFromYour))
+            .accessibilityIdentifier(AccessibilityID.Settings.resetBestShotButton)
         } header: {
             Text(SettingsL10n.Main.analysis)
         } footer: {
@@ -534,6 +538,7 @@ public struct SettingsView: View {
                 }
             }
             .accessibilityHint(Text(SettingsL10n.Main.openUsageInstructionsCleanupWorkflow))
+            .accessibilityIdentifier(AccessibilityID.Settings.guideButton)
 
             ShareLink(item: AppStoreLinks.product) {
                 Label {
@@ -543,6 +548,7 @@ public struct SettingsView: View {
                 }
             }
             .accessibilityHint(Text(SettingsL10n.Main.shareAppUsingAvailableSharing))
+            .accessibilityIdentifier(AccessibilityID.Settings.shareButton)
 
             Button {
                 viewModel.handleRateTapped(openURL: openURL)
@@ -554,6 +560,7 @@ public struct SettingsView: View {
                 }
             }
             .accessibilityHint(Text(SettingsL10n.Main.openAppStoreReviewPage))
+            .accessibilityIdentifier(AccessibilityID.Settings.rateButton)
             .sensoryFeedback(.selection, trigger: viewModel.reviewTrigger)
 
             // The subject is percent-encoded in the literal rather than left to
@@ -568,6 +575,7 @@ public struct SettingsView: View {
                 }
             }
             .accessibilityHint(Text(SettingsL10n.Main.openEmailComposerContactDeveloper))
+            .accessibilityIdentifier(AccessibilityID.Settings.contactLink)
         } header: {
             Text(SettingsL10n.Main.support)
         }
@@ -590,6 +598,7 @@ public struct SettingsView: View {
             .accessibilityHint(
                 Text(SettingsL10n.Main.reviewPermanentlyDeleteDataStored)
             )
+            .accessibilityIdentifier(AccessibilityID.Settings.deleteDataButton)
         } header: {
             Text(SettingsL10n.Main.dataPrivacy)
         } footer: {
@@ -610,6 +619,7 @@ public struct SettingsView: View {
                     }
                 }
                 .accessibilityHint(Text(SettingsL10n.Main.openAlikePrivacyPolicyBrowser))
+                .accessibilityIdentifier(AccessibilityID.Settings.privacyPolicyLink)
             }
 
             if let termsOfUse = legalLinks.termsOfUse {
@@ -621,6 +631,7 @@ public struct SettingsView: View {
                     }
                 }
                 .accessibilityHint(Text(SettingsL10n.Main.openAlikeTermsUseBrowser))
+                .accessibilityIdentifier(AccessibilityID.Settings.termsOfUseLink)
             }
         } header: {
             Text(SettingsL10n.Main.legal)
@@ -654,6 +665,7 @@ public struct SettingsView: View {
                 }
             }
             .accessibilityHint(Text(SettingsL10n.Main.openSystemSettingsChangeApp))
+            .accessibilityIdentifier(AccessibilityID.Settings.languageButton)
         } header: {
             Text(SettingsL10n.Main.language)
         }
@@ -792,6 +804,7 @@ private struct DeleteAllDataView: View {
                 .accessibilityHint(
                     Text(SettingsL10n.Main.permanentlyDeleteAlikeDataAfter)
                 )
+                .accessibilityIdentifier(AccessibilityID.Settings.confirmDeleteDataButton)
             } footer: {
                 Text(SettingsL10n.Main.thisActionCantBeUndone)
             }

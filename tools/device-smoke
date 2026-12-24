@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Runs the read-only DeviceSmoke suite on a real iPhone. It replaces the Alike that is
+# installed there with a Debug build. Rules: Docs/testing/ui-tests.md.
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec "$ROOT_DIR/tools/local_ci.sh" device-smoke "$@"

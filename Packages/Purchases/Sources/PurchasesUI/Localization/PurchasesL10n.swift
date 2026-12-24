@@ -118,8 +118,12 @@ public enum PurchasesL10n {
         public static var lifetimeOneTimePurchaseNeverRenews: String { PurchasesL10n.string("purchases.subscriptionPaywall.lifetimeOneTimePurchaseNeverRenews") }
         /// Pay once. No renewals.
         public static var lifetimePayOnceNoRenewals: String { PurchasesL10n.string("purchases.subscriptionPaywall.lifetimePayOnceNoRenewals") }
+        /// Your Alike Pro subscription can still renew, so lifetime access isn't available. Cancel the...
+        public static var lifetimeBlockedByRenewingSubscription: String { PurchasesL10n.string("purchases.subscriptionPaywall.lifetimeBlockedByRenewingSubscription") }
         /// Loading App Store plans…
         public static var loadingAppStorePlans: String { PurchasesL10n.string("purchases.subscriptionPaywall.loadingAppStorePlans") }
+        /// Manage Subscription
+        public static var manageSubscription: String { PurchasesL10n.string("purchases.subscriptionPaywall.manageSubscription") }
         /// No active Alike Pro subscription was found.
         public static var noActiveAlikeProSubscription: String { PurchasesL10n.string("purchases.subscriptionPaywall.noActiveAlikeProSubscription") }
         /// Pay for one month at a time

@@ -27,17 +27,33 @@ enum PaywallOption: Hashable, Sendable {
     static let `default` = PaywallOption.plan(.yearly)
 
     /// The options the paywall shows, in order: the plans StoreKit returned, then
-    /// the lifetime purchase when the flag is on and StoreKit returned it too.
+    /// the lifetime purchase when the flag is on, StoreKit returned it too, and
+    /// the status check found no own subscription that can still charge.
     static func visibleOptions(
         loadedPlans: Set<SubscriptionPlan>,
         hasLifetimeProduct: Bool,
-        showsLifetimeOption: Bool
+        showsLifetimeOption: Bool,
+        lifetimeEligibility: LifetimeEligibility
     ) -> [PaywallOption] {
         let plans = SubscriptionPlan.presentationOrder
             .filter(loadedPlans.contains)
             .map(PaywallOption.plan)
-        guard showsLifetimeOption, hasLifetimeProduct else { return plans }
+        guard
+            showsLifetimeOption,
+            hasLifetimeProduct,
+            lifetimeEligibility.allowsLifetimePurchase
+        else { return plans }
         return plans + [.lifetime]
+    }
+
+    /// Whether the paywall replaces the lifetime card with the Manage
+    /// Subscription notice. Always `false` while the experiment flag is off.
+    static func showsManageSubscriptionNotice(
+        hasLifetimeProduct: Bool,
+        showsLifetimeOption: Bool,
+        lifetimeEligibility: LifetimeEligibility
+    ) -> Bool {
+        showsLifetimeOption && hasLifetimeProduct && lifetimeEligibility == .blockedByRenewingSubscription
     }
 
     /// The selection to keep after the visible options change: the current one

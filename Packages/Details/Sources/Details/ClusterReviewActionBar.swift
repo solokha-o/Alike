@@ -1,3 +1,4 @@
+import Core
 import DesignSystem
 import SwiftUI
 
@@ -47,6 +48,7 @@ struct ClusterReviewActionBar: View {
         .alikeGlassButton(isProminent: true, usesGlass: usesGlass)
         .disabled(isDeleting)
         .accessibilityHint(Text(DetailsL10n.Common.moveCurrentlySelectedPhotosRecently))
+        .accessibilityIdentifier(AccessibilityID.Details.moveButton)
     }
 
     private var allowsWrapping: Bool {

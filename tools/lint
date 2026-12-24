@@ -256,7 +256,7 @@ check_swiftlint_status() {
 
 is_test_path() {
   case "$1" in
-    Packages/*/Tests/*|Alike/AlikeTests/*) return 0 ;;
+    Packages/*/Tests/*|Alike/AlikeTests/*|Alike/AlikeUITests/*) return 0 ;;
   esac
   return 1
 }

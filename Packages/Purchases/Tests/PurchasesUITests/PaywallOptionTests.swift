@@ -9,7 +9,8 @@ struct PaywallOptionTests {
         let options = PaywallOption.visibleOptions(
             loadedPlans: [.monthly, .yearly],
             hasLifetimeProduct: true,
-            showsLifetimeOption: false
+            showsLifetimeOption: false,
+            lifetimeEligibility: .eligible
         )
 
         #expect(options == [.plan(.yearly), .plan(.monthly)])
@@ -19,7 +20,8 @@ struct PaywallOptionTests {
         let options = PaywallOption.visibleOptions(
             loadedPlans: [.monthly, .yearly],
             hasLifetimeProduct: false,
-            showsLifetimeOption: true
+            showsLifetimeOption: true,
+            lifetimeEligibility: .eligible
         )
 
         #expect(options == [.plan(.yearly), .plan(.monthly)])
@@ -29,10 +31,42 @@ struct PaywallOptionTests {
         let options = PaywallOption.visibleOptions(
             loadedPlans: [.monthly, .yearly],
             hasLifetimeProduct: true,
-            showsLifetimeOption: true
+            showsLifetimeOption: true,
+            lifetimeEligibility: .eligible
         )
 
         #expect(options == [.plan(.yearly), .plan(.monthly), .lifetime])
+    }
+
+    /// Billing retry, a renewing subscription, an unchecked or failed status:
+    /// lifetime stays off the paywall.
+    @Test func testLifetimeNeedsAnEligibleStatus() {
+        for eligibility in [
+            LifetimeEligibility.unknown, .unavailable, .blockedByRenewingSubscription, .blockedByActivePremium,
+        ] {
+            let options = PaywallOption.visibleOptions(
+                loadedPlans: [.monthly, .yearly],
+                hasLifetimeProduct: true,
+                showsLifetimeOption: true,
+                lifetimeEligibility: eligibility
+            )
+            #expect(options == [.plan(.yearly), .plan(.monthly)])
+        }
+    }
+
+    @Test func testManageSubscriptionNoticeOnlyForARenewingSubscriptionWithTheFlagOn() {
+        #expect(PaywallOption.showsManageSubscriptionNotice(
+            hasLifetimeProduct: true, showsLifetimeOption: true, lifetimeEligibility: .blockedByRenewingSubscription
+        ))
+        #expect(!PaywallOption.showsManageSubscriptionNotice(
+            hasLifetimeProduct: true, showsLifetimeOption: false, lifetimeEligibility: .blockedByRenewingSubscription
+        ))
+        #expect(!PaywallOption.showsManageSubscriptionNotice(
+            hasLifetimeProduct: false, showsLifetimeOption: true, lifetimeEligibility: .blockedByRenewingSubscription
+        ))
+        #expect(!PaywallOption.showsManageSubscriptionNotice(
+            hasLifetimeProduct: true, showsLifetimeOption: true, lifetimeEligibility: .unavailable
+        ))
     }
 
     @Test func testDefaultSelectionStaysYearly() {
@@ -43,7 +77,8 @@ struct PaywallOptionTests {
         let options = PaywallOption.visibleOptions(
             loadedPlans: [.yearly],
             hasLifetimeProduct: false,
-            showsLifetimeOption: false
+            showsLifetimeOption: false,
+            lifetimeEligibility: .eligible
         )
 
         #expect(options == [.plan(.yearly)])

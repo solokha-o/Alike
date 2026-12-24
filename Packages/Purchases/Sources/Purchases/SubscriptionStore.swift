@@ -16,6 +16,10 @@ public final class SubscriptionStore: PremiumAccessControlling {
     /// offline alike — so a failed check falls back to the cached state rather than
     /// holding callers forever. See `PremiumAccessControlling.isEntitlementSettled`.
     public private(set) var isEntitlementSettled = false
+    /// Whether the lifetime purchase may be sold now. Only
+    /// `refreshLifetimeEligibility()` changes it, so it stays `.unknown` until
+    /// the paywall asks: nothing checks it while the lifetime option is off.
+    public private(set) var lifetimeEligibility: LifetimeEligibility = .unknown
 
     private let catalog: SubscriptionCatalog
     private let client: any StoreKitClient
@@ -24,6 +28,7 @@ public final class SubscriptionStore: PremiumAccessControlling {
     private var updatesTask: Task<Void, Never>?
     private var hasStarted = false
     private var reconciliationGeneration = 0
+    private var eligibilityGeneration = 0
 
     public init(catalog: SubscriptionCatalog = .production) {
         self.catalog = catalog
@@ -153,6 +158,13 @@ public final class SubscriptionStore: PremiumAccessControlling {
             let error = SubscriptionStoreError.purchaseFailed("The lifetime purchase is unavailable.")
             lastError = error
             throw error
+        }
+        // Check again right before the purchase: the status can change while the
+        // paywall is open, and Apple never cancels a subscription for us.
+        // Use this check's own answer: a newer refresh may still be in flight.
+        guard await refreshLifetimeEligibility().allowsLifetimePurchase else {
+            lastError = nil
+            return .lifetimeNotEligible
         }
         return try await purchase(productID: productID)
     }
@@ -307,7 +319,66 @@ public final class SubscriptionStore: PremiumAccessControlling {
     }
 }
 
+// MARK: - Lifetime eligibility
+
+extension SubscriptionStore {
+    /// Reads the status of every known subscription group from StoreKit and
+    /// updates `lifetimeEligibility`. Any failure leaves lifetime blocked.
+    @discardableResult
+    public func refreshLifetimeEligibility() async -> LifetimeEligibility {
+        guard catalog.lifetimeProductID != nil else {
+            lifetimeEligibility = .unavailable
+            return .unavailable
+        }
+        eligibilityGeneration &+= 1
+        let generation = eligibilityGeneration
+
+        let groups: [SubscriptionGroupStatusLookup]
+        do {
+            let productIDs = catalog.subscriptionProductIDs
+            let groupsByProduct = try await client.subscriptionGroupIDs(productIDs: productIDs)
+            var lookups: [SubscriptionGroupStatusLookup] = []
+            // A product StoreKit left out may be the only one in its group.
+            if !productIDs.isSubset(of: groupsByProduct.keys) { lookups.append(.failed) }
+            for groupID in Set(groupsByProduct.values).sorted() {
+                do {
+                    lookups.append(.loaded(try await client.subscriptionStatuses(groupID: groupID)))
+                } catch {
+                    lookups.append(.failed)
+                }
+            }
+            groups = lookups
+        } catch {
+            groups = [.failed]
+        }
+        let eligibility = LifetimeEligibilityRule.evaluate(
+            groups: groups,
+            hasActivePremium: entitlementState.isPremium
+        )
+        // A newer check started meanwhile: it owns the stored answer.
+        if generation == eligibilityGeneration { lifetimeEligibility = eligibility }
+        return eligibility
+    }
+
+    /// Refreshes `lifetimeEligibility` on every subscription status change until
+    /// the calling task is cancelled. The paywall runs it while it is on screen.
+    public func observeSubscriptionStatusUpdates() async {
+        for await _ in client.subscriptionStatusUpdates() {
+            guard !Task.isCancelled else { return }
+            await refreshLifetimeEligibility()
+        }
+    }
+}
+
 #if DEBUG
+extension SubscriptionStore {
+    /// The App Store answer with the saved Premium status in `defaults`, so a fake
+    /// library session does not read or change the status of the real app.
+    public convenience init(catalog: SubscriptionCatalog, defaults: UserDefaults) {
+        self.init(catalog: catalog, client: AppStoreKitClient(), defaults: defaults)
+    }
+}
+
 @MainActor
 public final class DebugPremiumAccessController: PremiumAccessControlling {
     private let base: any PremiumAccessControlling

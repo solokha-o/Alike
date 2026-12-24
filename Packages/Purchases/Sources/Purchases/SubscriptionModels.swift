@@ -111,6 +111,12 @@ public struct SubscriptionCatalog: Equatable, Sendable {
         Set(productIDs.values)
     }
 
+    /// Every subscription product that ever shipped: the plans sold today and the
+    /// additional IDs. Their subscription groups decide lifetime eligibility.
+    var subscriptionProductIDs: Set<String> {
+        allProductIDs.union(additionalProductIDs.values.flatMap { $0 })
+    }
+
     /// Everything the paywall may ask StoreKit for: the plans and the lifetime product.
     var storefrontProductIDs: Set<String> {
         allProductIDs.union(lifetimeProductID.map { [$0] } ?? [])
@@ -145,6 +151,10 @@ public enum PurchaseOutcome: Equatable, Sendable {
     case purchased
     case pending
     case cancelled
+    /// The lifetime purchase did not start: the check right before it found an
+    /// own subscription that can still renew, or could not verify the status.
+    /// `SubscriptionStore.lifetimeEligibility` says which.
+    case lifetimeNotEligible
 }
 
 public enum SubscriptionStoreError: Error, Equatable, LocalizedError, Sendable {

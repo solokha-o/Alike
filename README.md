@@ -231,7 +231,7 @@ Only BestShotCalibration, Core, NavigationKit, and PhotoAnalysis run with
 `swift test --package-path Packages/<Name>`. `tools/local_ci.sh` picks the route.
 
 `tools/full` runs the tests of every package on the same routes, the app compile
-gate, and `AlikeTests`. See [`Docs/ci-cd.md`](Docs/ci-cd.md).
+gate, `AlikeTests`, and a short UI smoke test. See [`Docs/ci-cd.md`](Docs/ci-cd.md).
 
 SwiftUI `#Preview` blocks accompany the screens in each feature package; use one of
 the verbose Debug schemes for previews and the debug menu.
@@ -250,7 +250,7 @@ tools/full
 
 `tools/quick` runs whitespace checks, the seven package suites above, and App Store
 metadata bundle validation. `tools/full` adds every remaining package, the app
-compile gate, and `AlikeTests`. Release preflight, metadata upload, and TestFlight upload live behind
+compile gate, `AlikeTests`, and a short UI smoke test. Release preflight, metadata upload, and TestFlight upload live behind
 `tools/release-check`, `tools/upload`, and `tools/upload-build`. `tools/symbolicate`
 turns a crash report a user emailed into a readable stack.
 

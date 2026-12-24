@@ -44,6 +44,7 @@ struct FullscreenPhotoPagerView: View {
                     .padding()
             }
             .accessibilityLabel(Text(DetailsL10n.Common.close))
+            .accessibilityIdentifier(AccessibilityID.Details.pagerCloseButton)
         }
     }
 }

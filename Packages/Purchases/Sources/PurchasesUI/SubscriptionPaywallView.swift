@@ -68,13 +68,17 @@ public struct SubscriptionPaywallView: View {
                         plans
                             .transition(.opacity)
 
+                        if let store, PaywallManageSubscriptionNotice.isShown(for: store, showsLifetimeOption: showsLifetimeOption) {
+                            PaywallManageSubscriptionNotice(store: store, isDisabled: isPurchasing || isRestoring)
+                        }
+
                         if let purchaseFeedback {
                             feedbackView(purchaseFeedback)
                                 .transition(feedbackTransition)
                         }
                     }
 
-                    disclosure
+                    PaywallDisclosure(showsLifetimeParagraph: showsLifetimeCard, legalLinks: legalLinks)
                 }
                 .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity)
@@ -89,6 +93,7 @@ public struct SubscriptionPaywallView: View {
                     if let options { selectedOption = selectedOption.keptSelection(in: options) }
                 }
             }
+            .modifier(LifetimeEligibilityRefresh(store: showsLifetimeOption ? store : nil))
             .safeAreaInset(edge: .bottom) {
                 if !isPremium {
                     purchaseActions
@@ -108,6 +113,7 @@ public struct SubscriptionPaywallView: View {
                         Image(systemName: "xmark")
                     }
                     .accessibilityLabel(Text(PurchasesL10n.SubscriptionPaywall.close))
+                    .accessibilityIdentifier(AccessibilityID.Paywall.closeButton)
                     .disabled(isPurchasing)
                 }
             }
@@ -222,7 +228,8 @@ public struct SubscriptionPaywallView: View {
         PaywallOption.visibleOptions(
             loadedPlans: Set(store?.products.keys.map { $0 } ?? []),
             hasLifetimeProduct: store?.lifetimeProduct != nil,
-            showsLifetimeOption: showsLifetimeOption
+            showsLifetimeOption: showsLifetimeOption,
+            lifetimeEligibility: store?.lifetimeEligibility ?? .unknown
         )
     }
 
@@ -267,6 +274,7 @@ public struct SubscriptionPaywallView: View {
         ) {
             select(.plan(product.plan))
         }
+        .accessibilityIdentifier(product.plan == .yearly ? AccessibilityID.Paywall.yearlyPlan : AccessibilityID.Paywall.monthlyPlan)
     }
 
     private func lifetimeCard(_ product: LifetimeProduct, usesGlass: Bool) -> some View {
@@ -284,6 +292,7 @@ public struct SubscriptionPaywallView: View {
         ) {
             select(.lifetime)
         }
+        .accessibilityIdentifier(AccessibilityID.Paywall.lifetimePlan)
     }
 
     private func planValueDescription(for product: SubscriptionProduct) -> String {
@@ -350,6 +359,7 @@ public struct SubscriptionPaywallView: View {
             .alikeGlassButton(isProminent: true, usesGlass: usesGlass)
             .controlSize(.large)
             .disabled(!canPurchase || isPurchasing || isRestoring)
+            .accessibilityIdentifier(AccessibilityID.Paywall.purchaseButton)
 
             Button(action: restorePurchases) {
                 if isRestoring {
@@ -362,12 +372,9 @@ public struct SubscriptionPaywallView: View {
             }
             .alikeGlassButton(regularFallback: .borderless, usesGlass: usesGlass)
             .disabled(store == nil || isPurchasing || isRestoring)
+            .accessibilityIdentifier(AccessibilityID.Paywall.restoreButton)
             .animation(stateAnimation, value: isRestoring)
         }
-    }
-
-    private var disclosure: some View {
-        PaywallDisclosure(showsLifetimeParagraph: showsLifetimeCard, legalLinks: legalLinks)
     }
 
     private var activeStatus: some View {
@@ -528,6 +535,10 @@ public struct SubscriptionPaywallView: View {
                     purchaseFeedback = .pending(PurchasesL10n.SubscriptionPaywall.purchasePendingAppStoreApproval)
                 case .cancelled:
                     purchaseFeedback = nil
+                case .lifetimeNotEligible:
+                    // A renewing subscription shows the Manage Subscription notice instead.
+                    let isBlocked = store.lifetimeEligibility == .blockedByRenewingSubscription
+                    purchaseFeedback = isBlocked ? nil : .failure(PurchasesL10n.SubscriptionPaywall.weCouldntCompletePurchaseCheck)
                 }
             } catch {
                 logFailure(operation: "purchase", details: error.localizedDescription)

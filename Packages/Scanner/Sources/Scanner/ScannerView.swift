@@ -12,11 +12,14 @@ public struct ScannerView: View {
     @State private var viewModel: ScannerViewModel
     @State private var paywall: PresentedPaywall?
     @State private var isGuidePresented = false
+    @State private var celebrationTracker = ScannerCleanupCelebrationTracker()
+    @State private var celebrationCue: AlikeReactionCue?
     @Binding private var sensitivity: SensitivityLevel
     @Binding private var shouldStartScan: Bool
     @Binding private var isModalPresented: Bool
     private let subscriptionStore: SubscriptionStore?
     private let onOpenCleanup: () -> Void
+    private let onOpenNextStep: (ScannerNextStepRoute) -> Void
 
     public init(
         workspace: CleanupWorkspaceModel,
@@ -25,6 +28,7 @@ public struct ScannerView: View {
         isModalPresented: Binding<Bool> = .constant(false),
         subscriptionStore: SubscriptionStore? = nil,
         onOpenCleanup: @escaping () -> Void = {},
+        onOpenNextStep: @escaping (ScannerNextStepRoute) -> Void = { _ in },
         viewModel: ScannerViewModel? = nil
     ) {
         _sensitivity = sensitivity
@@ -32,6 +36,7 @@ public struct ScannerView: View {
         _isModalPresented = isModalPresented
         self.subscriptionStore = subscriptionStore
         self.onOpenCleanup = onOpenCleanup
+        self.onOpenNextStep = onOpenNextStep
         _viewModel = State(initialValue: viewModel ?? ScannerViewModel(
             workspace: workspace,
             sensitivity: sensitivity.wrappedValue
@@ -44,8 +49,18 @@ public struct ScannerView: View {
                 VStack(spacing: Spacing.medium) {
                     ScannerHomeHero(
                         presentation: homePresentation,
+                        estimate: heroEstimate.map { ScannerHeroEstimateContent.resolve($0) },
+                        celebrationCue: celebrationCue,
                         onAction: perform
                     )
+
+                    if homePresentation.progress == nil,
+                       let nextStep,
+                       let content = ScannerNextStepContent.resolve(nextStep)
+                    {
+                        ScannerNextStepCard(content: content) { perform(nextStep) }
+                            .alikeTransition(.alikeRise)
+                    }
 
                     if homePresentation.progress == nil {
                         supportingContent
@@ -69,7 +84,18 @@ public struct ScannerView: View {
 #endif
             .toolbar { guideToolbarItem }
         }
-        .task { await viewModel.load() }
+        .task {
+            await viewModel.load()
+            recordCleanupBaseline()
+        }
+        .onAppear {
+            celebrationTracker.setVisible(true)
+            celebrateNewCleanup()
+        }
+        .onDisappear { celebrationTracker.setVisible(false) }
+        .onChange(of: observedCleanupID) { _, _ in
+            celebrateNewCleanup()
+        }
         .onChange(of: sensitivity) { _, value in viewModel.sensitivity = value }
         .onChange(of: shouldStartScan) { _, requested in
             guard requested else { return }
@@ -99,6 +125,7 @@ public struct ScannerView: View {
             } label: {
                 Image(systemName: "questionmark.circle")
             }
+            .accessibilityIdentifier(AccessibilityID.Scanner.guideButton)
             .accessibilityLabel(Text(ScannerL10n.Main.howToUse))
             .accessibilityHint(
                 Text(ScannerL10n.Main.openUsageInstructionsCleanupWorkflow)
@@ -115,6 +142,62 @@ public struct ScannerView: View {
         )
     }
 
+    private var includesCategoryBytes: Bool {
+        let premiumAccess = viewModel.premiumAccess
+        return ScannerHeroEstimate.includesCategoryBytes { premiumAccess.hasAccess(to: $0) }
+    }
+
+    /// The Library Status figure follows the hero, so a free user never sees a total
+    /// with Premium bytes in it. `nil` whenever the flag is off: the card keeps its old figure.
+    private var statusCardReclaimableBytes: Int64? {
+        guard ScannerFeatureFlags.showsNextStepCard else { return nil }
+        return ScannerHeroEstimate.visibleBytes(
+            viewModel.workspace.reclaimableEstimate,
+            includesCategoryBytes: includesCategoryBytes
+        )
+    }
+
+    /// `nil` whenever the flag is off, so the release hero keeps its old title.
+    private var heroEstimate: ScannerHeroEstimate? {
+        guard ScannerFeatureFlags.showsNextStepCard else { return nil }
+        return .resolve(ScannerHeroEstimate.Input(
+            visualPhase: homePresentation.visualPhase,
+            estimate: viewModel.workspace.reclaimableEstimate,
+            includesCategoryBytes: includesCategoryBytes,
+            scanDate: viewModel.librarySummary?.completedAt,
+            isLibraryChanged: viewModel.workspace.shouldShowRescanPrompt
+        ))
+    }
+
+    /// `nil` whenever the flag is off, so the release screen has no new view at all.
+    private var nextStep: ScannerNextStep? {
+        guard ScannerFeatureFlags.showsNextStepCard else { return nil }
+        let workspace = viewModel.workspace
+        let progress = workspace.sessionProgress()
+        let premiumAccess = viewModel.premiumAccess
+        let accessibleCategories = Set(
+            PremiumFeature.allCases
+                .filter { $0.categoryKind != nil && premiumAccess.hasAccess(to: $0) }
+                .compactMap(\.categoryKind)
+        )
+        return .resolve(ScannerNextStep.Input(
+            visualPhase: homePresentation.visualPhase,
+            isPremiumOfferPending: viewModel.pendingPostScanPremiumOffer != nil,
+            reviewedGroups: progress.reviewedCount,
+            inReviewGroups: progress.inReviewCount,
+            needsReReviewGroups: progress.needsReReviewCount,
+            notReviewedGroups: progress.notReviewedCount,
+            clusterBytes: workspace.reclaimableEstimate.clusterBytes,
+            categories: workspace.cleanupCategories,
+            accessibleCategories: accessibleCategories,
+            isLibraryChanged: workspace.shouldShowRescanPrompt,
+            hasUnlimitedScans: viewModel.hasUnlimitedScanAccess,
+            remainingFreeScans: viewModel.remainingFreeScans,
+            totalFreeScans: PremiumAccessPolicy.monthlyFreeScanLimit,
+            dayOfYear: Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
+        ))
+    }
+
     private var allowancePresentation: ScannerAllowancePresentation? {
         .resolve(
             hasUnlimitedAccess: viewModel.hasUnlimitedScanAccess,
@@ -129,7 +212,8 @@ public struct ScannerView: View {
             ScannerLibraryStatusCard(
                 summary: summary,
                 isStale: viewModel.workspace.shouldShowRescanPrompt,
-                allowance: allowancePresentation
+                allowance: allowancePresentation,
+                reclaimableBytes: statusCardReclaimableBytes
             )
         } else {
             ScannerScanScopeCard(allowance: allowancePresentation)
@@ -142,6 +226,42 @@ public struct ScannerView: View {
             Task { await startScan() }
         case .openCleanup:
             onOpenCleanup()
+        }
+    }
+
+    /// A route opens the same place as the widget link of the same name. A refresh uses
+    /// the scan action of the hero, with its own allowance check.
+    private func perform(_ step: ScannerNextStep) {
+        if let route = step.route {
+            onOpenNextStep(route)
+        } else if case .refreshScan = step {
+            Task { await startScan() }
+        }
+    }
+
+    /// Read only with the flag on, so the release screen observes nothing new.
+    private var observedCleanupID: UUID? {
+        guard ScannerFeatureFlags.showsNextStepCard else { return nil }
+        return viewModel.workspace.cleanupInsights.latestCleanup?.id
+    }
+
+    /// The latest cleanup when tab 1 first loaded. Later loads keep it, so only a
+    /// cleanup from this launch can play the reaction.
+    private func recordCleanupBaseline() {
+        guard ScannerFeatureFlags.showsNextStepCard else { return }
+        celebrationTracker.recordBaseline(latestCleanupID: viewModel.workspace.cleanupInsights.latestCleanup?.id)
+    }
+
+    /// Plays `cleanupSuccess` once for a cleanup tab 1 has not seen, and only while the
+    /// tab is on screen: a cleanup on another tab plays when the user comes back.
+    private func celebrateNewCleanup() {
+        guard ScannerFeatureFlags.showsNextStepCard,
+              let cue = celebrationTracker.cue(latest: viewModel.workspace.cleanupInsights.latestCleanup)
+        else { return }
+        celebrationCue = cue
+        Task {
+            try? await Task.sleep(for: ScannerCleanupCelebration.duration)
+            if celebrationCue?.id == cue.id { celebrationCue = nil }
         }
     }
 

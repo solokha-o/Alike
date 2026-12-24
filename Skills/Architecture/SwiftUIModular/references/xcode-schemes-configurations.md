@@ -352,34 +352,9 @@ class UserServiceTests: XCTestCase {
 
 ### UI Tests
 
-Use dedicated scheme with test data:
-
-```swift
-// MARK: - UI Test Setup
-
-class AppUITests: XCTestCase {
-    let app = XCUIApplication()
-    
-    override func setUp() {
-        super.setUp()
-        app.launchArguments = [
-            "-UITestingEnabled",
-            "-USE_MOCK_DATA",
-            "-DISABLE_ANIMATIONS"
-        ]
-        app.launch()
-    }
-    
-    func testUserListLoadsTestData() {
-        // App uses mock data, assertions are predictable
-        XCTAssertTrue(app.staticTexts["John Doe"].exists)
-    }
-}
-```
-
-**Scheme settings:**
-- Create `MyApp (UI Testing)` scheme
-- Test action → Arguments: `-UITestingEnabled -USE_MOCK_DATA`
+UI tests use Swift Testing with `XCUIAutomation`, not XCTest, and run from the `Alike`
+scheme with the debug fake library. Follow `Docs/testing/ui-tests.md`. Do not add a
+separate UI testing scheme.
 
 ### Integration Tests (Staging Environment)
 

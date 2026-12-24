@@ -1,3 +1,4 @@
+import Core
 import DesignSystem
 import SwiftUI
 
@@ -29,6 +30,7 @@ struct ClusterReviewToggle: View {
         ))
         .accessibilityValue(Text(keepSummaryText))
         .accessibilityHint(Text(hint))
+        .accessibilityIdentifier(AccessibilityID.Details.reviewedToggle)
         .accessibilityAddTraits(isConfirmed ? [.isSelected] : [])
     }
 
@@ -79,6 +81,7 @@ struct ClusterDetailsOverflowMenu: View {
         }
         .accessibilityLabel(Text(DetailsL10n.ClusterDetails.moreOptions))
         .accessibilityHint(Text(DetailsL10n.ClusterDetails.selectionShortcutsAndGridLayout))
+        .accessibilityIdentifier(AccessibilityID.Details.moreMenu)
     }
 }
 
