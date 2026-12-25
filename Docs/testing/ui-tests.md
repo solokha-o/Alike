@@ -64,9 +64,10 @@ resets Best Shot, or deletes data. The app itself still writes a little: its cac
 the fake library, which are apart from the real ones. The suite also runs on the simulator with the other suites.
 
 The first run on an iPhone 13 mini (iOS 27.2.1, Debug build installed just before) took 54 s: 35 s
-of that was the launch, and the suite had only `opensEveryTab`. On a simulator, the second app after
-such a launch stops after about 30 s (see "Write"). So the command runs each test in its own
-`xcodebuild` run. On the same iPhone, `opensEveryTab` then took 60 s, 48 s of that for the launch,
+of that was the launch, and the suite had only `opensEveryTab`. With a screen recording, the test
+after such a launch can fail after about 30 s (see "Write"). So the command runs each test in its own
+`xcodebuild` run. The scheme no longer records, but the separate runs stay: nobody checked an iPhone
+without them. On the same iPhone, `opensEveryTab` then took 60 s, 48 s of that for the launch,
 and `swipeSelectsAPhotoAndKeepsIt` took 22 s.
 
 The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/quick` and
@@ -78,10 +79,16 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
   `.serialized`, because all tests drive one app on one device.
 - Start the app only with `withLaunchedApp`. It terminates the app after the test, also when the
   test fails or throws. Without that, the next `launch()` leaves the app not running (FB25692723).
-- Keep each test under 30 s. When a 45 s launch was followed by a second long one, the second app
-  stopped after about 31 s in 8 of 8 runs, as 2 arguments of one test and as 2 tests. The simulator
-  log says `SIGTERM | sent by xcodebuild` (Xcode 27.3), and the test reports missing elements. The
-  cause is not known.
+- Keep `preferredScreenCaptureFormat = "screenshots"` in the test action of the scheme `Alike`. With
+  the default, a screen recording, a test that is not the first one of a run can fail after about 30.3 s:
+  XCTest waits up to 30 s for the recording of the previous test to stop, and the next test can run inside
+  that wait. Each argument of a test counts as a test. When the wait ends, it interrupts the test. The
+  test then reports missing elements and `Failed to terminate com.alike.app`, and the simulator log
+  says `SIGTERM | sent by xcodebuild`. The app did not crash. A test of 36 s failed with the recording,
+  and passed in 3 of 3 cases without it (iPhone Duo, Xcode 27.3, iOS 27.3).
+  A failed test has screenshots, but no video.
+- Keep each test short all the same: on a busy Mac, a test took twice as long. `ClusterReviewTests`
+  reads a group from one `app.snapshot()`, because a query for each tile is slower.
 - A failed action on a missing element, for example `tap()`, stops the test runner. Xcode starts
   it again and runs the next test, but the log and its last summary line then have 2 parts. Read
   the result from the `.xcresult`. To keep one run, check `waitForExistence(timeout:)` first.

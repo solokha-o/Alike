@@ -85,7 +85,7 @@ extension UITests {
         }
 
         /// Nothing tells the photos apart in the tree, so this checks how many are left. It
-        /// reads the number on the card: to open the group again takes the test near 30 s.
+        /// reads the number on the card, which is faster than to open the group again.
         ///
         /// Only a fake library may run this: its photos stay in the photo library.
         @Test func moveRemovesOnePhoto() async throws {
@@ -107,19 +107,18 @@ extension UITests {
                 let photos = try otherPhotos(in: app)
                 try #require(photos.count == 3)
                 try makeBestShot(photos[0], with: .swipe, in: app)
-                #expect(try bestShot(in: app) == photos[0])
                 tiles(in: app).element(boundBy: photos[1]).tap()
-                try expectSelection([photos[1]], in: app)
+                try expectReview(bestShot: photos[0], selected: photos[1], in: app)
 
                 // iPhone Duo has this button at the side, not in the navigation bar.
                 let backButton = app.buttons["BackButton"].firstMatch
                 try #require(backButton.exists)
                 backButton.tap()
-                #expect(app.element(AccessibilityID.Details.photoTile).waitForNonExistence(timeout: 10))
+                let tile = app.element(AccessibilityID.Details.photoTile)
+                try #require(!tile.exists || tile.waitForNonExistence(timeout: 10), "The group did not close")
                 try openGroup(in: app)
 
-                #expect(try bestShot(in: app) == photos[0])
-                try expectSelection([photos[1]], in: app)
+                try expectReview(bestShot: photos[0], selected: photos[1], in: app)
             }
         }
 
@@ -378,6 +377,46 @@ extension UITests {
             let selected = (0 ..< tiles(in: app).count).filter { tiles(in: app).element(boundBy: $0).isSelected }
             #expect(selected == photos, sourceLocation: sourceLocation)
         }
+    }
+}
+
+extension UITests.ClusterReviewTests {
+    /// The Best Shot and the 1 selected photo of the group, read from one snapshot. It checks
+    /// the same as `bestShot(in:)` and `expectSelection(_:in:)`, which send a query for each tile.
+    private func expectReview(
+        bestShot: Int,
+        selected: Int,
+        in app: XCUIApplication,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) throws {
+        try app.requireElement(AccessibilityID.Details.moveButton, sourceLocation: sourceLocation)
+        // The badge appears when the ranking ends, and it fades in.
+        let badge = tiles(in: app).element(boundBy: bestShot).images["star.fill"]
+        try #require(
+            badge.exists || badge.waitForExistence(timeout: 10),
+            "Photo \(bestShot) has no Best Shot badge",
+            sourceLocation: sourceLocation
+        )
+
+        let elements = try app.snapshot().withDescendants
+        let photos = elements.filter {
+            $0.elementType == .button && $0.identifier == AccessibilityID.Details.photoTile
+        }
+        let marked = photos.indices.filter { index in
+            photos[index].withDescendants.contains { $0.elementType == .image && $0.identifier == "star.fill" }
+        }
+        let moveButton = elements.first { $0.identifier == AccessibilityID.Details.moveButton }
+        #expect(photos.count == 4, sourceLocation: sourceLocation)
+        #expect(marked == [bestShot], sourceLocation: sourceLocation)
+        #expect(photos.indices.filter { photos[$0].isSelected } == [selected], sourceLocation: sourceLocation)
+        #expect(moveButton?.label.contains("1") == true, sourceLocation: sourceLocation)
+    }
+}
+
+extension XCUIElementSnapshot {
+    /// The element and everything in it, in the order of the queries.
+    fileprivate var withDescendants: [any XCUIElementSnapshot] {
+        [self] + children.flatMap(\.withDescendants)
     }
 }
 
