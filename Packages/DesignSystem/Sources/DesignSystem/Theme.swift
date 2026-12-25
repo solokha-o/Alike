@@ -20,6 +20,13 @@ extension Color {
     public static let statusSavings = Color(red: 0.16, green: 0.72, blue: 0.64)
     public static let statusNew = Color(red: 0.19, green: 0.73, blue: 0.66)
 
+    /// Darker versions of the accent and status colors. Each has a contrast of at
+    /// least 4.5:1 with white, and with the light gray of a card in light mode. Use
+    /// them for small text there, and behind white text.
+    public static let accentHighContrast = Color(red: 22 / 255, green: 112 / 255, blue: 130 / 255)
+    public static let statusNeedsReviewHighContrast = Color(red: 150 / 255, green: 87 / 255, blue: 38 / 255)
+    public static let statusReviewedHighContrast = Color(red: 37 / 255, green: 117 / 255, blue: 64 / 255)
+
     // Card background
     #if os(iOS)
     public static let cardBackground = Color(.systemBackground)
