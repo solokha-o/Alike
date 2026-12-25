@@ -40,8 +40,11 @@ extension UITests {
         ///
         /// A bar over the center of the card takes the tap, or makes XCUITest scroll again
         /// before the tap and put the card under the other bar. A swipe goes a different
-        /// distance each time, so this drags by the distance that is missing, and holds at
-        /// the end to stop the scroll.
+        /// distance each time, so this drags by the distance that is missing.
+        ///
+        /// The drag is slow, because at the default speed the scroll often goes on after it,
+        /// also with a hold at the end. On iPhone Duo that was up to 186 points, more than the
+        /// room around the card, so the card went from under one bar to under the other.
         private func scroll(
             _ card: XCUIElement,
             clearOfTheBarsIn app: XCUIApplication,
@@ -74,7 +77,7 @@ extension UITests {
                 center.withOffset(CGVector(dx: 0, dy: distance / 2)).press(
                     forDuration: 0.05,
                     thenDragTo: center.withOffset(CGVector(dx: 0, dy: -distance / 2)),
-                    withVelocity: .default,
+                    withVelocity: .slow,
                     thenHoldForDuration: 0.2
                 )
             }

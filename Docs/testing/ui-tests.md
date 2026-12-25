@@ -99,6 +99,9 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
   Scroll the element clear of the bar, and check the result of the tap, for example `isSelected`.
   Do not use `swipeUp()` for that: its distance changes, and it can put the element under the top bar.
   XCUITest then scrolls again before the tap. Drag by the missing distance, as `PaywallPlanTests` does.
+  Drag with the velocity `.slow`: at `.default`, 17 of 28 drags on iPhone Duo went 144 to 186 points
+  too far, also with a hold of 1 s at the end. At `.slow`, the scroll was always 10 points shorter
+  than the drag (Xcode 27.3, iOS 27.3).
 - After a move that leaves a group with 2 or more photos, its card in Cleanup still opens the old
   group. Cleanup updates its cards when the group IDs or the filters change, or when the tab opens,
   but not when only the photos of a group change. A real scan makes new IDs, and the fake library
