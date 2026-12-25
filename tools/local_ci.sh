@@ -880,8 +880,8 @@ stop_device_smoke() {
 }
 
 # The build is a step of its own, because the iPhone can lock itself during it.
-# Each test has its own xcodebuild run. After a slow first launch, which an iPhone has, Xcode
-# stops the second app of the same run after about 30 s (Docs/testing/ui-tests.md).
+# Each test has its own xcodebuild run. The launch on an iPhone is slow, and with a screen recording
+# a test that is not the first of a run fails after about 30 s (Docs/testing/ui-tests.md).
 run_device_smoke() {
   local udid destination name
   require_no_running_tests || stop_device_smoke
