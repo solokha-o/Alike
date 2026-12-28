@@ -3,14 +3,6 @@ import XCUIAutomation
 
 extension UITests {
     @MainActor struct ScannerTests {
-        /// One setting at a time, and each test checks that its setting is active.
-        enum Appearance: CaseIterable {
-            case standard
-            case xxxLargeText
-            case arabic
-            case dark
-        }
-
         @Test func reviewButtonOpensCleanup() async throws {
             try await withLaunchedApp(AppLaunch(fakeLibrary: "oneCluster")) { app in
                 try app.requireElement(AccessibilityID.Scanner.openCleanupButton, timeout: 30)

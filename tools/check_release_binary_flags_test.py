@@ -85,7 +85,7 @@ class StreamTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[1]
         source = (root / "Alike/Alike/Debug/FakeLibrary/FakeLibraryScenario.swift").read_text()
         keys = re.findall(r'static let \w*[lL]aunchArgumentKey = "(\w+)"', source)
-        self.assertEqual(len(keys), 5)
+        self.assertEqual(len(keys), 6)
         for key in keys:
             with self.subTest(key=key):
                 self.assertTrue(key.startswith(FAKE_MARKER.decode()))

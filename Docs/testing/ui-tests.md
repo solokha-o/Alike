@@ -99,15 +99,26 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
   does not have to put it back.
 - A fake scan ends at once, so a test cannot see it. With `-AlikeFakeSlowScan YES` it takes about 3 s,
   and `Scanner.scanProgress` is there during that time. `ScannerTests` proves with it that a scan ran.
-- To test a purchase, create a `SKTestSession` from `Alike/Configuration/Alike.storekit` before the
-  app starts, as `PaywallPlanTests` does. It also controls StoreKit in the app, so no scheme needs a
-  StoreKit configuration (checked on Xcode 27.3, iOS 27.3). Clear its transactions after the test:
-  they stay on the simulator, and with Pro active the next test finds no paywall.
-  If a run stops before that, run `UITests/PaywallPlanTests` once: it also clears them at the start.
+- To test a purchase, start the app with `withStoreKitTestApp`, or with `withPaywall` to open the
+  paywall from Settings too. They create a `SKTestSession` from `Alike/Configuration/Alike.storekit`
+  before the app starts. It also controls StoreKit in the app, so no scheme needs a StoreKit
+  configuration (checked on Xcode 27.3, iOS 27.3). They clear its transactions and simulated errors
+  before and after the test: these stay on the simulator, and with Pro active the next test finds no
+  paywall. If a run stops before that, run `UITests/PaywallPlanTests` once: it also clears them at
+  the start.
+- No test opens the system sheet of a purchase: with `disableDialogs = false`, iOS asks to sign in to
+  an Apple Account. For a cancelled or failed purchase, and for a failed restore, use
+  `setSimulatedError(_:forAPI:)`. `failTransactionsEnabled` is deprecated, and a warning stops the build.
+- The app sees a new purchase at once, without Restore. To test Restore, set a simulated error for
+  `.verification` **before** `buyProduct`, and remove it after the launch. With the error set after
+  `buyProduct`, the app accepted the purchase at launch.
+- The accessibility audit does not find every cut text, and it can report a whole text as cut. For a
+  text of several lines, compare its height with the needed one, as `termsAreNotCut` does.
+- In a fake session a purchase opens no feature, unless you add `-AlikeFakePremiumFromStore YES`.
 - A pinned bar can cover an element that `exists`, and `tap()` then hits the bar without a warning.
   Scroll the element clear of the bar, and check the result of the tap, for example `isSelected`.
   Do not use `swipeUp()` for that: its distance changes, and it can put the element under the top bar.
-  XCUITest then scrolls again before the tap. Drag by the missing distance, as `PaywallPlanTests` does.
+  XCUITest then scrolls again before the tap. Drag by the missing distance, as `scrollClearOfPaywallBars` does.
   Drag with the velocity `.slow`: at `.default`, 17 of 28 drags on iPhone Duo went 144 to 186 points
   too far, also with a hold of 1 s at the end. At `.slow`, the scroll was always 10 points shorter
   than the drag (Xcode 27.3, iOS 27.3).

@@ -38,6 +38,9 @@ enum FakeLibraryScenario: String, CaseIterable, Sendable {
 
     static let launchArgumentKey = "AlikeFakeLibrary"
     static let premiumLaunchArgumentKey = "AlikeFakePremium"
+    /// `YES` unlocks the features by the real `SubscriptionStore`, so a purchase in the
+    /// paywall opens them. It replaces `AlikeFakePremium`.
+    static let premiumFromStoreLaunchArgumentKey = "AlikeFakePremiumFromStore"
     /// Replaces the photo access of the scenario, see `FakePhotoAccess`.
     static let photoAccessLaunchArgumentKey = "AlikeFakePhotoAccess"
     /// An `alike://` link to follow at launch, as a widget tap would, for example
@@ -60,6 +63,10 @@ enum FakeLibraryScenario: String, CaseIterable, Sendable {
 
     static func isPremiumFromLaunchArguments(_ defaults: UserDefaults = .standard) -> Bool {
         defaults.bool(forKey: premiumLaunchArgumentKey)
+    }
+
+    static func isPremiumFromStoreFromLaunchArguments(_ defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: premiumFromStoreLaunchArgumentKey)
     }
 
     static func scanDurationFromLaunchArguments(_ defaults: UserDefaults = .standard) -> Duration {

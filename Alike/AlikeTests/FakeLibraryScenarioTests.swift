@@ -131,6 +131,13 @@ struct FakeLibraryScenarioTests {
         #expect(FakeLibraryScenario.scanDurationFromLaunchArguments(defaults) == FakeLibraryScenario.slowScanDuration)
     }
 
+    @Test func testPremiumFromStoreArgument() throws {
+        let defaults = try makeDefaults()
+        #expect(!FakeLibraryScenario.isPremiumFromStoreFromLaunchArguments(defaults))
+        defaults.set(true, forKey: FakeLibraryScenario.premiumFromStoreLaunchArgumentKey)
+        #expect(FakeLibraryScenario.isPremiumFromStoreFromLaunchArguments(defaults))
+    }
+
     /// The argument wins over the scenario's own access, for any scenario.
     @Test(arguments: FakePhotoAccess.allCases)
     func testPhotoAccessArgumentReplacesTheScenarioAccess(photoAccess: FakePhotoAccess) {
@@ -249,6 +256,13 @@ struct FakeLibraryScenarioTests {
         #expect(fakeAccess is MockPremiumAccessController)
         #expect(!fakeAccess.entitlementState.isPremium)
         #expect(AppComposition.makePremiumAccess(base: store, fake: nil) is DebugPremiumAccessController)
+        let environmentWithStore = FakeLibraryEnvironment(
+            scenario: .oneCluster,
+            isPremium: false,
+            isPremiumFromStore: true
+        )
+        let storeAccess = AppComposition.makePremiumAccess(base: store, fake: environmentWithStore)
+        #expect((storeAccess as? SubscriptionStore) === store)
 
         let stores = AppComposition.scannerStores(fake: environment)
         #expect((stores?.scanUsage as? UserDefaultsScanUsageRepository) === environment.scanUsageRepository)

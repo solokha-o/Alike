@@ -14,6 +14,7 @@ a shorter literal into the code, where the scan does not find it.
 |---|---|
 | `-AlikeFakeLibrary` | `empty`, `oneCluster`, `manyClusters` (55 groups), `largeCluster` (32 photos), `afterCleanup`, `noPhotosAccess`, `store` (App Store screenshots), `firstLaunch` (Welcome, no scan yet), `freeScanLimitReached` (all free scans of the month used) |
 | `-AlikeFakePremium` | `YES` or `NO` (default `NO`) |
+| `-AlikeFakePremiumFromStore` | `YES`: the real `SubscriptionStore` unlocks the features, and `-AlikeFakePremium` has no effect. For purchase tests with a `SKTestSession`. Default `NO` |
 | `-AlikeFakePhotoAccess` | `authorized`, `limited`, `notDetermined`, `denied`. Replaces the photo access of any scenario |
 | `-AlikeFakeOpenURL` | An `alike://` link to follow at launch, as a widget tap does: `alike://cleanup`, `alike://resume`. No "Open in Alike?" prompt, unlike `simctl openurl` |
 | `-AlikeFakeSlowScan` | `YES`: each scan takes about 3 s and stays at 40%. Default `NO`: a scan ends at once |
@@ -34,7 +35,8 @@ xcrun simctl launch <udid> com.alike.app -AlikeFakeLibrary manyClusters -AlikeFa
   the saved Premium status go to the suite `com.alike.fake-library.settings`, also
   emptied at each launch. So each launch starts with the defaults, and the real
   values are not read or changed.
-- Premium comes from `MockPremiumAccessController`, not StoreKit, so `NO` stays
+- Without `-AlikeFakePremiumFromStore YES`, Premium comes from
+  `MockPremiumAccessController`, not StoreKit, so `NO` stays
   free with a sandbox subscription. The paywall and the Settings plan row still
   read the real `SubscriptionStore`. The `DebugPremium` toggles have no effect.
 - Enhance edits only the drawn album photos on the simulator. On a device it is

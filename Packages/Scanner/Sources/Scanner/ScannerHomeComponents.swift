@@ -322,6 +322,7 @@ struct ScannerPremiumOfferCard: View {
         .buttonStyle(.plain)
         .alikeGlassSurface(cornerRadius: CornerRadius.large)
         .accessibilityHint(Text(ScannerL10n.ScannerHomeComponents.opensTheUpgradeOptions))
+        .accessibilityIdentifier(AccessibilityID.Scanner.premiumOfferButton)
     }
 }
 

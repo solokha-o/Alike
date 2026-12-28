@@ -32,11 +32,13 @@ final class FakeLibraryEnvironment {
         let environment = FakeLibraryEnvironment(
             scenario: scenario,
             isPremium: FakeLibraryScenario.isPremiumFromLaunchArguments(),
+            isPremiumFromStore: FakeLibraryScenario.isPremiumFromStoreFromLaunchArguments(),
             photoAccess: photoAccess,
             scanDuration: FakeLibraryScenario.scanDurationFromLaunchArguments()
         )
         AppLog.ui.info("""
         Fake library: \(scenario.rawValue), premium \(environment.isPremium), \
+        premium from store \(environment.isPremiumFromStore), \
         photo access \(environment.photoAccess.rawValue)
         """)
         return environment
@@ -47,6 +49,8 @@ final class FakeLibraryEnvironment {
 
     let scenario: FakeLibraryScenario
     let isPremium: Bool
+    /// `true` when `SubscriptionStore` unlocks the features instead of `premiumAccess`.
+    let isPremiumFromStore: Bool
     /// The photo access at launch.
     let photoAccess: FakePhotoAccess
     /// `false` in tests: an access prompt there has no one to answer it.
@@ -85,6 +89,7 @@ final class FakeLibraryEnvironment {
     init(
         scenario: FakeLibraryScenario,
         isPremium: Bool,
+        isPremiumFromStore: Bool = false,
         photoAccess: FakePhotoAccess? = nil,
         scanDuration: Duration = .zero,
         requestsPhotoAccess: Bool = true,
@@ -93,6 +98,7 @@ final class FakeLibraryEnvironment {
     ) {
         self.scenario = scenario
         self.isPremium = isPremium
+        self.isPremiumFromStore = isPremiumFromStore
         self.requestsPhotoAccess = requestsPhotoAccess
         let photoAccess = photoAccess ?? scenario.defaultPhotoAccess
         self.photoAccess = photoAccess
@@ -125,7 +131,7 @@ final class FakeLibraryEnvironment {
     /// Premium access for every fake screen. It replaces the StoreKit answer for
     /// feature gates, so `NO` stays free even with an active sandbox subscription.
     /// Screens that read `SubscriptionStore` directly (the paywall, the Settings
-    /// plan row) still show the real store.
+    /// plan row) still show the real store. Not used with `isPremiumFromStore`.
     var premiumAccess: MockPremiumAccessController {
         MockPremiumAccessController(unlockedFeatures: isPremium ? Set(PremiumFeature.allCases) : [])
     }

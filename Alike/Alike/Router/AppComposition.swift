@@ -69,7 +69,7 @@ enum AppComposition {
     }
 
     /// DEBUG keeps the Premium debug toggles on top of StoreKit; a fake library
-    /// answers from its scenario instead. Release uses StoreKit alone.
+    /// answers from its launch arguments instead. Release uses StoreKit alone.
     static func makePremiumAccess(base: SubscriptionStore) -> any PremiumAccessControlling {
 #if DEBUG
         makePremiumAccess(base: base, fake: FakeLibraryEnvironment.current)
@@ -129,7 +129,7 @@ enum AppComposition {
         fake: FakeLibraryEnvironment?
     ) -> any PremiumAccessControlling {
         if let fake {
-            return fake.premiumAccess
+            return fake.isPremiumFromStore ? base : fake.premiumAccess
         }
         return DebugPremiumAccessController(base: base)
     }
