@@ -92,6 +92,7 @@ struct ScannerHomeHero: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(ScannerL10n.ScannerHomeComponents.scanningProgress))
         .accessibilityValue(Text(progress.formatted(.alikePercent)))
+        .accessibilityIdentifier(AccessibilityID.Scanner.scanProgress)
     }
 
     @ViewBuilder

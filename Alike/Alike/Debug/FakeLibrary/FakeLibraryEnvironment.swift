@@ -32,7 +32,8 @@ final class FakeLibraryEnvironment {
         let environment = FakeLibraryEnvironment(
             scenario: scenario,
             isPremium: FakeLibraryScenario.isPremiumFromLaunchArguments(),
-            photoAccess: photoAccess
+            photoAccess: photoAccess,
+            scanDuration: FakeLibraryScenario.scanDurationFromLaunchArguments()
         )
         AppLog.ui.info("""
         Fake library: \(scenario.rawValue), premium \(environment.isPremium), \
@@ -85,6 +86,7 @@ final class FakeLibraryEnvironment {
         scenario: FakeLibraryScenario,
         isPremium: Bool,
         photoAccess: FakePhotoAccess? = nil,
+        scanDuration: Duration = .zero,
         requestsPhotoAccess: Bool = true,
         scanUsageSuiteName: String = FakeLibraryEnvironment.scanUsageSuiteName,
         settingsSuiteName: String = FakeLibraryEnvironment.settingsSuiteName
@@ -98,7 +100,11 @@ final class FakeLibraryEnvironment {
         if photoAccess == .notDetermined {
             permissionManager.requestAuthorizationResult = .authorized
         }
-        let photoLibrary = FakePhotoLibrary(clusterRepository: repository, categoryRepository: categoryRepository)
+        let photoLibrary = FakePhotoLibrary(
+            clusterRepository: repository,
+            categoryRepository: categoryRepository,
+            scanDuration: scanDuration
+        )
         self.photoLibrary = photoLibrary
         cleanupService = scenario == .store ? HoldingPhotoCleanupService() : photoLibrary
         scanUsageRepository = UserDefaultsScanUsageRepository(

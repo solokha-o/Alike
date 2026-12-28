@@ -1,3 +1,4 @@
+import Core
 import DesignSystem
 import NavigationKit
 import SwiftUI
@@ -25,6 +26,7 @@ public struct UserGuideSheet: View {
                             Image(systemName: "xmark")
                         }
                         .accessibilityLabel(Text(UserGuideL10n.UserGuideSheet.close))
+                        .accessibilityIdentifier(AccessibilityID.UserGuide.closeButton)
                     }
                 }
         } destination: { route, _ in

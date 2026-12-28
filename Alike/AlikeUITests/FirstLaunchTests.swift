@@ -22,7 +22,8 @@ extension UITests {
                 try app.requireElement(AccessibilityID.Scanner.scanButton)
                 #expect(!app.element(AccessibilityID.Scanner.openCleanupButton).exists)
                 try app.tapElement(AccessibilityID.Scanner.scanButton)
-                try app.requireElement(AccessibilityID.Scanner.openCleanupButton)
+                try app.tapElement(AccessibilityID.Scanner.openCleanupButton)
+                try app.requireElement(AccessibilityID.Cleanup.clusterCard)
             }
         }
 

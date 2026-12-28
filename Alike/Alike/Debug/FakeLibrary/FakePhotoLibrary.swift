@@ -14,11 +14,15 @@ actor FakePhotoLibrary: PhotoAnalysisService, PhotoCleanupService {
 
     private let clusterRepository: MockPhotoClusterRepository
     private let categoryRepository: MockCleanupCategorySnapshotRepository
+    /// How long a scan stays at half of its progress.
+    private let scanDuration: Duration
 
     init(
         clusterRepository: MockPhotoClusterRepository,
-        categoryRepository: MockCleanupCategorySnapshotRepository
+        categoryRepository: MockCleanupCategorySnapshotRepository,
+        scanDuration: Duration = .zero
     ) {
+        self.scanDuration = scanDuration
         self.clusterRepository = clusterRepository
         self.categoryRepository = categoryRepository
     }
@@ -87,6 +91,10 @@ actor FakePhotoLibrary: PhotoAnalysisService, PhotoCleanupService {
         sensitivity _: Float,
         progress: @escaping @Sendable (Double) -> Void
     ) async throws -> [PhotoCluster] {
+        if scanDuration > .zero {
+            progress(0.5)
+            try await Task.sleep(for: scanDuration)
+        }
         progress(1)
         await saveToRepositories()
         return clusters

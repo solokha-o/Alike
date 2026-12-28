@@ -345,7 +345,7 @@ public struct CleanupView<ClusterDestination: View, ScreenshotDestination: View>
             hasCategories: !workspace.cleanupCategories.isEmpty
         ) {
             ContentUnavailableView {
-                Label(CleanupL10n.Main.noCleanupOpportunities, systemImage: "checkmark.seal")
+                Label(CleanupL10n.Main.noCleanupOpportunities, systemImage: "checkmark.seal").accessibilityIdentifier(AccessibilityID.Cleanup.noOpportunitiesTitle)
             } description: { Text(CleanupL10n.Main.latestScanDidNotFind) }
                 .padding(.top, Spacing.xxLarge)
         } else if arrangement.isEmptyAfterFiltering {
