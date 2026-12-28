@@ -21,6 +21,8 @@ public enum AccessibilityID {
         public static let openCleanupButton = "scanner.home.openCleanupButton"
         /// There only while a scan that the user started runs.
         public static let scanProgress = "scanner.home.scanProgress"
+        /// The button of the card that offers Pro after the first useful scan.
+        public static let premiumOfferButton = "scanner.home.premiumOfferButton"
     }
 
     public enum Cleanup {
@@ -28,6 +30,8 @@ public enum AccessibilityID {
         /// Every cluster card has this identifier.
         public static let clusterCard = "cleanup.home.clusterCard"
         public static let rescanButton = "cleanup.home.rescanButton"
+        public static let screenshotsCategory = "cleanup.home.screenshotsCategory"
+        public static let blurredPhotosCategory = "cleanup.home.blurredPhotosCategory"
         /// The title of the empty state after a scan that found nothing.
         public static let noOpportunitiesTitle = "cleanup.home.noOpportunitiesTitle"
         /// Before iOS 27 only: later the button is an item of the system overflow menu,
@@ -64,6 +68,18 @@ public enum AccessibilityID {
         public static let purchaseButton = "purchases.paywall.purchaseButton"
         public static let restoreButton = "purchases.paywall.restoreButton"
         public static let closeButton = "purchases.paywall.closeButton"
+        /// The title and the message of the paywall. They name the feature that opened it.
+        public static let hero = "purchases.paywall.hero"
+        /// There only while Pro is active.
+        public static let activeTitle = "purchases.paywall.activeTitle"
+        /// The message after a failed purchase or restore.
+        public static let errorMessage = "purchases.paywall.errorMessage"
+        /// Any other message, for example after a restore that found nothing.
+        public static let noticeMessage = "purchases.paywall.noticeMessage"
+        public static let renewalTerms = "purchases.paywall.renewalTerms"
+        public static let trialTerms = "purchases.paywall.trialTerms"
+        /// The card that offers Pro for more than one selected photo.
+        public static let batchUpsellButton = "purchases.batchUpsell.viewProButton"
     }
 
     public enum Settings {

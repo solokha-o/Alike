@@ -73,7 +73,7 @@ public struct SubscriptionPaywallView: View {
                         }
 
                         if let purchaseFeedback {
-                            feedbackView(purchaseFeedback)
+                            PurchaseFeedbackView(feedback: purchaseFeedback)
                                 .transition(feedbackTransition)
                         }
                     }
@@ -139,6 +139,7 @@ public struct SubscriptionPaywallView: View {
                 .multilineTextAlignment(.center)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(AccessibilityID.Paywall.hero)
         .task {
             guard !reduceMotion else { return }
             await Task.yield()
@@ -382,6 +383,7 @@ public struct SubscriptionPaywallView: View {
             VStack(alignment: .leading, spacing: Spacing.xxSmall) {
                 Text(PurchasesL10n.Common.alikeProIsActive)
                     .font(.appHeadline)
+                    .accessibilityIdentifier(AccessibilityID.Paywall.activeTitle)
                 Text(activePlanDescription)
                     .font(.appSubheadline)
                     .foregroundStyle(.secondary)
@@ -392,15 +394,6 @@ public struct SubscriptionPaywallView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.medium)
         .background(Color.secondaryBackground, in: RoundedRectangle(cornerRadius: CornerRadius.large))
-    }
-
-    private func feedbackView(_ feedback: PurchaseFeedback) -> some View {
-        Label(feedback.message, systemImage: feedback.icon)
-            .font(.appSubheadline)
-            .foregroundStyle(feedback.isError ? Color.red : Color.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Spacing.small)
-            .background(Color.secondaryBackground, in: RoundedRectangle(cornerRadius: CornerRadius.medium))
     }
 
     private var isPremium: Bool {
@@ -585,22 +578,4 @@ public struct SubscriptionPaywallView: View {
             estimatedSavings: "480 MB"
         )
     )
-}
-
-private struct PurchaseFeedback: Equatable {
-    let message: String
-    let icon: String
-    let isError: Bool
-
-    static func success(_ message: String) -> PurchaseFeedback {
-        PurchaseFeedback(message: message, icon: "checkmark.seal.fill", isError: false)
-    }
-
-    static func pending(_ message: String) -> PurchaseFeedback {
-        PurchaseFeedback(message: message, icon: "clock.badge.questionmark", isError: false)
-    }
-
-    static func failure(_ message: String) -> PurchaseFeedback {
-        PurchaseFeedback(message: message, icon: "exclamationmark.triangle.fill", isError: true)
-    }
 }

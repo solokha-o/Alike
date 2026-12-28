@@ -47,10 +47,18 @@ struct CleanupCategoriesCard: View {
                             : CleanupL10n.Main.openThisCleanupCategory
                     )
                 )
+                .accessibilityIdentifier(accessibilityIdentifier(for: category.kind))
             }
         }
         .padding(Spacing.medium)
         .alikeGlassSurface()
+    }
+
+    private func accessibilityIdentifier(for kind: CleanupCategoryKind) -> String {
+        switch kind {
+        case .screenshots: AccessibilityID.Cleanup.screenshotsCategory
+        case .blurredPhotos: AccessibilityID.Cleanup.blurredPhotosCategory
+        }
     }
 }
 

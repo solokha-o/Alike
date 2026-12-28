@@ -1,3 +1,4 @@
+import Core
 import DesignSystem
 import SwiftUI
 
@@ -11,7 +12,9 @@ struct PaywallDisclosure: View {
     var body: some View {
         VStack(spacing: Spacing.xSmall) {
             paragraph(PurchasesL10n.SubscriptionPaywall.subscriptionsRenewAutomaticallyUnlessCancelled)
+                .accessibilityIdentifier(AccessibilityID.Paywall.renewalTerms)
             paragraph(PurchasesL10n.SubscriptionPaywall.yearlyPlanIncludes7Day)
+                .accessibilityIdentifier(AccessibilityID.Paywall.trialTerms)
 
             if showsLifetimeParagraph {
                 paragraph(PurchasesL10n.SubscriptionPaywall.lifetimeOneTimePurchaseNeverRenews)

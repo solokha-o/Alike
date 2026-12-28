@@ -177,6 +177,7 @@ public struct BatchCleanupUpsellCard: View {
 
             Button(PurchasesL10n.PremiumComponents.viewAlikePro, action: onUpgrade)
                 .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier(AccessibilityID.Paywall.batchUpsellButton)
 
             Button(PurchasesL10n.PremiumComponents.continueWithOnePhoto, action: onContinueFree)
                 .buttonStyle(.borderless)
