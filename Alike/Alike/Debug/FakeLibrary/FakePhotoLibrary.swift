@@ -14,7 +14,7 @@ actor FakePhotoLibrary: PhotoAnalysisService, PhotoCleanupService {
 
     private let clusterRepository: MockPhotoClusterRepository
     private let categoryRepository: MockCleanupCategorySnapshotRepository
-    /// How long a scan stays at half of its progress.
+    /// How long the analysis stays at half. The Scanner then shows 40%.
     private let scanDuration: Duration
 
     init(

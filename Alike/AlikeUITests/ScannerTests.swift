@@ -31,7 +31,7 @@ extension UITests {
             try await withLaunchedApp(launch) { app in
                 try app.requireElement(AccessibilityID.Scanner.openCleanupButton, timeout: 30)
                 try scan(in: app)
-                let button = try app.requireElement(AccessibilityID.Scanner.openCleanupButton)
+                let button = try requireFoundGroups(in: app)
                 #expect(
                     try app.backgroundIsDark(besidePhoto: button.frame) == (appearance == .dark),
                     "The appearance is wrong"
@@ -89,7 +89,7 @@ extension UITests {
                 try app.requireElement(AccessibilityID.Scanner.openCleanupButton, timeout: 30)
                 try scan(in: app)
                 #expect(!app.element(AccessibilityID.Paywall.purchaseButton).exists)
-                try app.requireElement(AccessibilityID.Scanner.openCleanupButton)
+                try requireFoundGroups(in: app)
             }
         }
 
@@ -114,6 +114,26 @@ extension UITests {
                 sourceLocation: sourceLocation
             )
             try app.requireElement(AccessibilityID.Scanner.scanButton, sourceLocation: sourceLocation)
+        }
+
+        /// The Scanner after a scan that found groups. After a failed scan both buttons are there
+        /// too, but the scan button, then "Retry", is the first one.
+        @discardableResult
+        private func requireFoundGroups(
+            in app: XCUIApplication,
+            sourceLocation: SourceLocation = #_sourceLocation
+        ) throws -> XCUIElement {
+            let openButton = try app.requireElement(
+                AccessibilityID.Scanner.openCleanupButton,
+                sourceLocation: sourceLocation
+            )
+            let scanButton = try app.requireElement(AccessibilityID.Scanner.scanButton, sourceLocation: sourceLocation)
+            #expect(
+                openButton.frame.minY < scanButton.frame.minY,
+                "The scan failed",
+                sourceLocation: sourceLocation
+            )
+            return openButton
         }
     }
 }

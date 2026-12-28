@@ -16,7 +16,7 @@ a shorter literal into the code, where the scan does not find it.
 | `-AlikeFakePremium` | `YES` or `NO` (default `NO`) |
 | `-AlikeFakePhotoAccess` | `authorized`, `limited`, `notDetermined`, `denied`. Replaces the photo access of any scenario |
 | `-AlikeFakeOpenURL` | An `alike://` link to follow at launch, as a widget tap does: `alike://cleanup`, `alike://resume`. No "Open in Alike?" prompt, unlike `simctl openurl` |
-| `-AlikeFakeSlowScan` | `YES`: each scan takes about 3 s and stays at half of its progress. Default `NO`: a scan ends at once |
+| `-AlikeFakeSlowScan` | `YES`: each scan takes about 3 s and stays at 40%. Default `NO`: a scan ends at once |
 
 Example, in the scheme's Arguments tab or with `simctl launch`:
 
