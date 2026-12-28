@@ -83,7 +83,11 @@ extension UITests {
         private func clippedTexts(in app: XCUIApplication) throws -> Set<String> {
             var labels: Set<String> = []
             try app.performAccessibilityAudit(for: .textClipped) { issue in
-                if let label = issue.element?.label { labels.insert(label) }
+                if let label = issue.element?.label {
+                    labels.insert(label)
+                } else {
+                    Issue.record("A cut text without an element: \(issue.compactDescription)")
+                }
                 return true
             }
             return labels

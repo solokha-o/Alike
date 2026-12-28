@@ -114,6 +114,8 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
   `buyProduct`, the app accepted the purchase at launch.
 - The accessibility audit does not find every cut text, and it can report a whole text as cut. For a
   text of several lines, compare its height with the needed one, as `termsAreNotCut` does.
+- Not covered: the batch offer on the Screenshots screen. Without Pro that screen does not open, and
+  with Pro it has no offer.
 - In a fake session a purchase opens no feature, unless you add `-AlikeFakePremiumFromStore YES`.
 - A pinned bar can cover an element that `exists`, and `tap()` then hits the bar without a warning.
   Scroll the element clear of the bar, and check the result of the tap, for example `isSelected`.

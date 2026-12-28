@@ -10,6 +10,8 @@ struct AppLaunch {
     var usesXXXLargeText = false
     /// Arabic, so the layout is right to left.
     var isRightToLeft = false
+    /// English, for a test that reads a localized text. Otherwise the simulator decides.
+    var isEnglish = false
     var isDark = false
     /// More launch arguments, for example `["-AlikeFakePremium", "YES"]`.
     var extraArguments: [String] = []
@@ -21,6 +23,9 @@ struct AppLaunch {
         }
         if isRightToLeft {
             arguments += ["-AppleLanguages", "(ar)"]
+        }
+        if isEnglish {
+            arguments += ["-AppleLanguages", "(en)"]
         }
         return arguments + extraArguments
     }

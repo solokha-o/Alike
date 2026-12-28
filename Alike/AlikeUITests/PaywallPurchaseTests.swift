@@ -30,17 +30,20 @@ extension UITests {
 
         @Test func cancelledPurchaseShowsNoError() async throws {
             try await withPaywall(prepare: { session in
-                try await session.setSimulatedError(.generic(.userCancelled), forAPI: .purchase)
+                try await session.setSimulatedError(.generic(.unknown), forAPI: .purchase)
             }) { app, session in
+                // A new attempt removes the message of the last one. So the message of a failed
+                // purchase shows that the cancelled purchase really ran.
+                let errorMessage = app.element(AccessibilityID.Paywall.errorMessage)
                 try app.tapElement(AccessibilityID.Paywall.purchaseButton)
-                #expect(!app.element(AccessibilityID.Paywall.errorMessage).waitForExistence(timeout: 3))
+                try app.requireElement(AccessibilityID.Paywall.errorMessage)
+
+                try await session.setSimulatedError(.generic(.userCancelled), forAPI: .purchase)
+                try app.tapElement(AccessibilityID.Paywall.purchaseButton)
+                try #require(errorMessage.waitForNonExistence(timeout: 10), "The second purchase did not run")
+                #expect(!errorMessage.waitForExistence(timeout: 3))
                 #expect(!app.element(AccessibilityID.Paywall.noticeMessage).exists)
                 try requireNoPurchase(in: app, session)
-
-                // The purchase really ran: without the simulated error the same tap buys the plan.
-                try await session.setSimulatedError(nil, forAPI: .purchase)
-                try app.tapElement(AccessibilityID.Paywall.purchaseButton)
-                try app.requireElement(AccessibilityID.Paywall.activeTitle)
             }
         }
 
@@ -67,14 +70,16 @@ extension UITests {
                 #expect(!app.element(AccessibilityID.Paywall.activeTitle).waitForExistence(timeout: 3))
                 try app.tapElement(AccessibilityID.Paywall.restoreButton)
                 try app.requireElement(AccessibilityID.Paywall.activeTitle)
-                #expect(!app.element(AccessibilityID.Paywall.purchaseButton).exists)
+                #expect(app.element(AccessibilityID.Paywall.purchaseButton).waitForNonExistence(timeout: 10))
             }
         }
 
         @Test func restoreWithoutAPurchaseSaysSo() async throws {
-            try await withPaywall { app, session in
+            try await withPaywall(extraArguments: ["-AppleLanguages", "(en)"]) { app, session in
                 try app.tapElement(AccessibilityID.Paywall.restoreButton)
-                try app.requireElement(AccessibilityID.Paywall.noticeMessage)
+                // A successful restore has the same identifier, so the text matters.
+                let notice = try app.requireElement(AccessibilityID.Paywall.noticeMessage)
+                #expect(notice.label == "No active Alike Pro subscription was found.")
                 #expect(!app.element(AccessibilityID.Paywall.errorMessage).exists)
                 try requireNoPurchase(in: app, session)
             }
