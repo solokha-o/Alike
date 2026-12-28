@@ -124,6 +124,13 @@ struct FakeLibraryScenarioTests {
         #expect(FakePhotoAccess.fromLaunchArguments(defaults) == .limited)
     }
 
+    @Test func testSlowScanArgument() throws {
+        let defaults = try makeDefaults()
+        #expect(FakeLibraryScenario.scanDurationFromLaunchArguments(defaults) == .zero)
+        defaults.set(true, forKey: FakeLibraryScenario.slowScanLaunchArgumentKey)
+        #expect(FakeLibraryScenario.scanDurationFromLaunchArguments(defaults) == FakeLibraryScenario.slowScanDuration)
+    }
+
     /// The argument wins over the scenario's own access, for any scenario.
     @Test(arguments: FakePhotoAccess.allCases)
     func testPhotoAccessArgumentReplacesTheScenarioAccess(photoAccess: FakePhotoAccess) {

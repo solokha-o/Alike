@@ -97,6 +97,8 @@ The script tests need no iPhone: `python3 tools/device_smoke_test.py`. `tools/qu
   `Skills/SwiftConcurrency/ios-debugger-agent/references/fake-library.md`.
 - A fake library starts each launch with the default settings, so a test can change a setting and
   does not have to put it back.
+- A fake scan ends at once, so a test cannot see it. With `-AlikeFakeSlowScan YES` it takes about 3 s,
+  and `Scanner.scanProgress` is there during that time. `ScannerTests` proves with it that a scan ran.
 - To test a purchase, create a `SKTestSession` from `Alike/Configuration/Alike.storekit` before the
   app starts, as `PaywallPlanTests` does. It also controls StoreKit in the app, so no scheme needs a
   StoreKit configuration (checked on Xcode 27.3, iOS 27.3). Clear its transactions after the test:

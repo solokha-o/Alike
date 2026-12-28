@@ -43,6 +43,10 @@ enum FakeLibraryScenario: String, CaseIterable, Sendable {
     /// An `alike://` link to follow at launch, as a widget tap would, for example
     /// `-AlikeFakeOpenURL alike://resume`. Read only while a scenario runs.
     static let openURLLaunchArgumentKey = "AlikeFakeOpenURL"
+    /// `YES` makes each scan last `slowScanDuration`. Without it a fake scan ends at once,
+    /// and nobody can see its progress.
+    static let slowScanLaunchArgumentKey = "AlikeFakeSlowScan"
+    static let slowScanDuration: Duration = .seconds(3)
 
     /// The scenario named by the launch arguments, or `nil` for the real library.
     static func fromLaunchArguments(_ defaults: UserDefaults = .standard) -> FakeLibraryScenario? {
@@ -56,6 +60,10 @@ enum FakeLibraryScenario: String, CaseIterable, Sendable {
 
     static func isPremiumFromLaunchArguments(_ defaults: UserDefaults = .standard) -> Bool {
         defaults.bool(forKey: premiumLaunchArgumentKey)
+    }
+
+    static func scanDurationFromLaunchArguments(_ defaults: UserDefaults = .standard) -> Duration {
+        defaults.bool(forKey: slowScanLaunchArgumentKey) ? slowScanDuration : .zero
     }
 
     /// The photo access the app sees when no launch argument names another one.

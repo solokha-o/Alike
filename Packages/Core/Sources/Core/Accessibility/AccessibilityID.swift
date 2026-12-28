@@ -19,6 +19,8 @@ public enum AccessibilityID {
         public static let guideButton = "scanner.home.guideButton"
         public static let scanButton = "scanner.home.scanButton"
         public static let openCleanupButton = "scanner.home.openCleanupButton"
+        /// There only while a scan that the user started runs.
+        public static let scanProgress = "scanner.home.scanProgress"
     }
 
     public enum Cleanup {
@@ -26,6 +28,8 @@ public enum AccessibilityID {
         /// Every cluster card has this identifier.
         public static let clusterCard = "cleanup.home.clusterCard"
         public static let rescanButton = "cleanup.home.rescanButton"
+        /// The title of the empty state after a scan that found nothing.
+        public static let noOpportunitiesTitle = "cleanup.home.noOpportunitiesTitle"
         /// Before iOS 27 only: later the button is an item of the system overflow menu,
         /// and a menu item loses its identifier.
         public static let filterAndSortButton = "cleanup.home.filterAndSortButton"
@@ -78,6 +82,11 @@ public enum AccessibilityID {
         public static let privacyPolicyLink = "settings.home.privacyPolicyLink"
         public static let termsOfUseLink = "settings.home.termsOfUseLink"
         public static let confirmDeleteDataButton = "settings.deleteData.deleteButton"
+    }
+
+    public enum UserGuide {
+        /// Only the sheet has it. In Settings the guide is a pushed screen.
+        public static let closeButton = "userGuide.sheet.closeButton"
     }
 
     public enum TabBar {
