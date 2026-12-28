@@ -40,7 +40,7 @@ extension UITests {
 
                 try await session.setSimulatedError(.generic(.userCancelled), forAPI: .purchase)
                 try app.tapElement(AccessibilityID.Paywall.purchaseButton)
-                try #require(errorMessage.waitForNonExistence(timeout: 10), "The second purchase did not run")
+                try #require(errorMessage.waitForNonExistence(timeout: 10), "The error of the failed purchase stays")
                 #expect(!errorMessage.waitForExistence(timeout: 3))
                 #expect(!app.element(AccessibilityID.Paywall.noticeMessage).exists)
                 try requireNoPurchase(in: app, session)

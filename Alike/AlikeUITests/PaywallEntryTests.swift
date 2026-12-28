@@ -68,8 +68,9 @@ extension UITests {
         }
 
         /// The Scanner offers Pro once, after the first scan that finds groups. It needs the
-        /// answer of the store, that Pro is off, before the scan ends. No screen shows that
-        /// answer, so the slow scan gives the store about 3 s.
+        /// answer of the store, that Pro is off, before the scan ends. Settings shows the
+        /// plans when the store answers. Its answer about Pro can come a moment later, so the
+        /// scan is a slow one.
         @Test func offerAfterTheFirstScan() async throws {
             let launch = AppLaunch(
                 fakeLibrary: "oneCluster",
@@ -77,6 +78,9 @@ extension UITests {
                 extraArguments: ["-AlikeFakePremiumFromStore", "YES", "-AlikeFakeSlowScan", "YES"]
             )
             try await withStoreKitTestApp(launch) { app, _ in
+                try app.tapElement(AccessibilityID.TabBar.settings)
+                try app.requireElement(AccessibilityID.Settings.viewPlansButton)
+                try app.tapElement(AccessibilityID.TabBar.scanner)
                 try app.requireElement(AccessibilityID.Scanner.openCleanupButton)
                 #expect(!app.element(AccessibilityID.Scanner.premiumOfferButton).exists)
                 try app.tapElement(AccessibilityID.Scanner.scanButton)
